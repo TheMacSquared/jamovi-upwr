@@ -1,4 +1,4 @@
-# build.ps1 — natywny (dockerless) build jUPWR na Windows x64, pod R 4.6.
+# build.ps1 — natywny (dockerless) build LOS-stat (dawniej jUPWR) na Windows x64, pod R 4.6.
 #
 # Toolchain mieszany (jak w packaging/20-build-windows.md):
 #   - jamovi.core (Cython)  -> MSVC (VS2022 Build Tools) + Boost 1.84 vc143
@@ -11,7 +11,7 @@
 #
 # Skrypt jest IDEMPOTENTNY tam gdzie to tanie (pomija gotowe kroki). Artefakty:
 #   packaging/build/{stage,dist,deps}/   (ignorowane przez git)
-# Wynik: packaging/build/dist/jUPWR/  + (opcjonalnie) jUPWR-<wersja>-portable-win64.zip
+# Wynik: packaging/build/dist/LOS-stat/  + (opcjonalnie) LOS-stat-<wersja>-portable-win64.zip
 #
 # UWAGA — ten skrypt zaklada, ze w drzewie ZRODLOWYM sa juz nasze patche:
 #   * jamovi-compiler/index.js  (galaz win32 honoruje --rhome)
@@ -39,7 +39,7 @@ $Dist       = Join-Path $BuildDir "dist"
 $Deps       = Join-Path $BuildDir "deps"
 $Scratch    = Join-Path $BuildDir "dl"          # pobierane archiwa
 
-$AppName    = "jUPWR"
+$AppName    = "LOS-stat"
 $JamoviVer  = (Get-Content (Join-Path $RepoRoot "version")).Trim()         # np. 2.7.35.0
 $JupwrVer   = ((Select-String -Path (Join-Path $RepoRoot "client\common\jupwr.ts") -Pattern "JUPWR_VERSION\s*=\s*'([0-9.]+)'").Matches.Groups[1].Value)
 if (-not $JupwrVer) { $JupwrVer = $JamoviVer }
@@ -134,7 +134,7 @@ foreach ($p in @(
 )) { if (-not (Test-Path $p.t)) { throw "BRAK $($p.n): $($p.t)" } ; Info "OK $($p.n)" }
 if (-not (Get-Command node -EA SilentlyContinue)) { throw "BRAK node" }
 if (-not (Get-Command cmake -EA SilentlyContinue)) { throw "BRAK cmake" }
-Info "jUPWR $JupwrVer (jamovi $JamoviVer)"
+Info "LOS-stat $JupwrVer (jamovi $JamoviVer)"
 
 # ---------------------------------------------------------------------------
 # FAZA 1 — Boost mingw (filesystem/system/nowide) z tych samych zrodel co MSVC
@@ -257,7 +257,7 @@ foreach ($m in $Modules) {
 }
 
 # 4e. jRISK jako modul OPCJONALNY — nie preinstalowany; budujemy .jmo do sideloadu
-#     (Moduly -> Sideload w jUPWR). .jmo zawiera pakiet R skompilowany pod Windows.
+#     (Moduly -> Sideload w LOS-stat). .jmo zawiera pakiet R skompilowany pod Windows.
 # wersja modulu: jmc czyta ja wylacznie z jamovi/0000.yaml (index.js:299-306)
 $JriskVer = ((Select-String -Path (Join-Path $RepoRoot "jRISK\jamovi\0000.yaml") -Pattern "^version:\s*([0-9.]+)").Matches.Groups[1].Value)
 $Jmo = "$Dist\jRISK_$JriskVer-win64.jmo"
@@ -522,4 +522,4 @@ if (Test-Path $zip) { Remove-Item $zip -Force }
 Compress-Archive -Path $AppDir -DestinationPath $zip
 Write-Host "`nGOTOWE: $zip" -ForegroundColor Green
 Write-Host "Uruchom: `"$Bin\$AppName.exe`"" -ForegroundColor Green
-# NSIS (opcjonalnie, gdy zainstalowany makensis): makensis packaging\scripts\windows\jUPWR.nsi
+# NSIS (opcjonalnie, gdy zainstalowany makensis): makensis packaging\scripts\windows\LOS-stat.nsi

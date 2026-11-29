@@ -1,5 +1,5 @@
 
-const APP_NAME = 'jUPWR';
+const APP_NAME = 'LOS-stat';
 
 
 let dialogProvider;

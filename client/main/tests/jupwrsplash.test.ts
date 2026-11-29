@@ -21,7 +21,7 @@ describe('loading screen', () => {
         initSplash(Promise.resolve('28.17.0.0'));
         await Promise.resolve();
         const splash = document.getElementById('jupwr-splash')!;
-        expect(splash.textContent).toMatch(/^jUPWR \S+ \(jamovi 28\.17\.0\)$/);
+        expect(splash.textContent).toMatch(/^LOS-stat \S+ \(jamovi 28\.17\.0\)$/);
         hideSplash();
         expect(splash.classList.contains('done')).toBe(true);
         expect(document.getElementById('jupwr-splash')).not.toBeNull();

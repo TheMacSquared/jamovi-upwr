@@ -46,8 +46,8 @@ Toolchain jest **mieszany** (jak na macOS — różne komponenty, różne kompil
 powershell -ExecutionPolicy Bypass -File packaging\scripts\windows\build.ps1
 ```
 
-Wynik: `packaging\build\dist\jUPWR\` + `packaging\build\dist\jUPWR-<wersja>-portable-win64.zip`.
-Uruchomienie: `packaging\build\dist\jUPWR\bin\jUPWR.exe`.
+Wynik: `packaging\build\dist\LOS-stat\` + `packaging\build\dist\LOS-stat-<wersja>-portable-win64.zip`.
+Uruchomienie: `packaging\build\dist\LOS-stat\bin\LOS-stat.exe`.
 
 Katalogi robocze (ignorowane przez git): `packaging\build\{stage,dist,deps,dl}`.
 
@@ -69,7 +69,7 @@ Katalogi robocze (ignorowane przez git): `packaging\build\{stage,dist,deps,dl}`.
 7. **Python + core + server** — rozpakowanie PBS 3.12 → `stage\jamovi\python`; `pip install`
    requirements (BEZ linii nanomsg!), `protobuf`; build core (MSVC/vcvars) + server (protoc)
    → `stage\jamovi\server`; vendorowanie + patch bindingu nanomsg; patch formatio.
-8. **Montaż** — Electron → `bin\jUPWR.exe` + `resources\app.asar`; silnik + DLL do `bin`;
+8. **Montaż** — Electron → `bin\LOS-stat.exe` + `resources\app.asar`; silnik + DLL do `bin`;
    kopia R 4.6 + scalenie user-lib do `Frameworks\R\library`; przeniesienie payloadu do
    `Frameworks`/`Resources`; zapis `bin\env.conf`.
 9. **Pakowanie** — `Compress-Archive` → portable `.zip`.
@@ -77,7 +77,7 @@ Katalogi robocze (ignorowane przez git): `packaging\build\{stage,dist,deps,dl}`.
 Docelowy układ (jak instalka jamovi 2.7.35):
 ```
 jUPWR\
-├─ bin\         jUPWR.exe, jamovi-engine.exe, env.conf, libnanomsg.dll, R*.dll, resources\app.asar, (electron DLL)
+├─ bin\         LOS-stat.exe, jamovi-engine.exe, env.conf, libnanomsg.dll, R*.dll, resources\app.asar, (electron DLL)
 ├─ Frameworks\  R\ (R 4.6 + scalona biblioteka), python\ (PBS 3.12 + nanomsg.dll)
 └─ Resources\   modules\{base,jmv,scatr,jperm,jCI,distrACTION}, client\, i18n\*.json, server\, version
 ```
@@ -172,7 +172,7 @@ binding nanomsg (#8). **Wniosek:** nie ufać wrapperom `jmv::xxx()` do reprodukc
    `Frameworks\python\python.exe -X utf8 -c "import jamovi.core, jamovi.server, nanomsg; print('OK')"`
    (z `PYTHONPATH=Resources\server`, `nanomsg.dll` obok python.exe). Ostrzeżenie o „cpy wrapper" jest OK.
 2. **Pieczęć RProtoBuf:** `is.function(get('RProtoBuf_serialize', asNamespace('jmvcore')))` == TRUE.
-3. **Procesy po starcie `jUPWR.exe`:** widoczne `jUPWR.exe` (Electron) + `python.exe -m jamovi.server`
+3. **Procesy po starcie `LOS-stat.exe`:** widoczne `LOS-stat.exe` (Electron) + `python.exe -m jamovi.server`
    + pula `jamovi-engine.exe`.
 4. **Analiza w GUI:** Eksploracja → Zmienne ilościowe + zmienna → tabela (nie wieczny spinner).
 
@@ -180,7 +180,7 @@ binding nanomsg (#8). **Wniosek:** nie ufać wrapperom `jmv::xxx()` do reprodukc
 Serwer/silnik logują na stdout/stderr przechwytywany przez Electron — NIE ma osobnego pliku logu.
 Uruchom z przechwyceniem:
 ```powershell
-Start-Process bin\jUPWR.exe -WorkingDirectory bin `
+Start-Process bin\LOS-stat.exe -WorkingDirectory bin `
   -RedirectStandardOutput out.log -RedirectStandardError err.log
 ```
 Następnie uruchom analizę i czytaj `out.log`/`err.log`. Globalne wieszanie wszystkich analiz → podejrzewaj

@@ -1,4 +1,4 @@
-# release.ps1 - jedno wejscie do pelnego wydania jUPWR na Windows x64.
+# release.ps1 - jedno wejscie do pelnego wydania LOS-stat (dawniej jUPWR) na Windows x64.
 #
 # Buduje linie wydan wyewidencjonowana w katalogu, w ktorym lezy skrypt. Kazda linia
 # (main = latest, release/X.Y = stable) ma wlasny katalog worktree z wlasnym
@@ -12,7 +12,7 @@
 #   ... -SkipNsis      # bez instalatora .exe (np. tylko portable .zip + .jmo)
 #
 # Wynik: packaging\build\dist\
-#   jUPWR-<wersja>-portable-win64.zip, jUPWR-<wersja>-x64-setup.exe,
+#   LOS-stat-<wersja>-portable-win64.zip, LOS-stat-<wersja>-x64-setup.exe,
 #   <modul>_<wersja>-win64.jmo (moduly opcjonalne pod jamovi z pliku `version` TEJ linii),
 #   RELEASE-INFO-<wersja>.txt (galaz, commit, wersja jamovi, data, lista artefaktow).
 
@@ -49,7 +49,7 @@ $Dist   = Join-Path $Build "dist"
 $Logs   = Join-Path $Build "logs"
 New-Item -ItemType Directory -Force $Dist,$Logs | Out-Null
 
-Step "jUPWR $Jupwr (jamovi $Jamovi) - galaz $Branch @ $Commit"
+Step "LOS-stat $Jupwr (jamovi $Jamovi) - galaz $Branch @ $Commit"
 if ($Branch -ne 'main' -and $Branch -notlike 'release/*') {
     throw "Galaz $Branch nie jest linia wydan (main / release/*) - patrz packaging/CHANNELS.md"
 }
@@ -58,9 +58,9 @@ if ($Branch -ne 'main' -and $Branch -notlike 'release/*') {
 # Pelna kontrola (seria vs galaz, CHANNELS.md, submoduly, .jmo, MODULES.md) to
 # release-check.sh na koncu - tu tylko to, co bez buildu wywrociloby wydanie.
 $compose = (Select-String (Join-Path $RepoRoot "docker-compose.yaml") -Pattern 'image:\s*jupwr/jupwr:([0-9.]+)').Matches.Groups[1].Value
-$nsi     = (Select-String (Join-Path $RepoRoot "packaging\scripts\windows\jUPWR.nsi") -Pattern '!define\s+VERSION\s+"([0-9.]+)"').Matches.Groups[1].Value
+$nsi     = (Select-String (Join-Path $RepoRoot "packaging\scripts\windows\LOS-stat.nsi") -Pattern '!define\s+VERSION\s+"([0-9.]+)"').Matches.Groups[1].Value
 if ($compose -ne $Jupwr) { throw "Niespojna wersja: jupwr.ts=$Jupwr, docker-compose.yaml=$compose" }
-if ($nsi     -ne $Jupwr) { throw "Niespojna wersja: jupwr.ts=$Jupwr, jUPWR.nsi=$nsi" }
+if ($nsi     -ne $Jupwr) { throw "Niespojna wersja: jupwr.ts=$Jupwr, LOS-stat.nsi=$nsi" }
 Info "wersje spojne (klient = Docker = NSIS = $Jupwr)"
 
 # --- submoduly na wlasciwych commitach ---------------------------------------
@@ -123,7 +123,7 @@ if (-not $SkipNsis) {
     $nsis = (Get-Command makensis -ErrorAction SilentlyContinue).Source
     if (-not $nsis) { $nsis = "C:\Program Files (x86)\NSIS\makensis.exe" }
     if (-not (Test-Path $nsis)) { throw "Brak makensis (zainstaluj NSIS albo uzyj -SkipNsis)" }
-    & $nsis (Join-Path $PSScriptRoot "jUPWR.nsi") *> (Join-Path $Logs "nsis-$Jupwr.log")
+    & $nsis (Join-Path $PSScriptRoot "LOS-stat.nsi") *> (Join-Path $Logs "nsis-$Jupwr.log")
     if ($LASTEXITCODE -ne 0) { throw "makensis nieudany (log: $Logs\nsis-$Jupwr.log)" }
     Info "OK"
 }
@@ -131,7 +131,7 @@ if (-not $SkipNsis) {
 # --- artefakty tego przebiegu ---------------------------------------------------
 Step "Artefakty"
 $artifacts = @()
-foreach ($pat in "jUPWR-$Jupwr-portable-win64.zip", "jUPWR-$Jupwr-x64-setup.exe") {
+foreach ($pat in "LOS-stat-$Jupwr-portable-win64.zip", "LOS-stat-$Jupwr-x64-setup.exe") {
     $f = Join-Path $Dist $pat
     if (Test-Path $f) { $artifacts += $f }
     elseif ($pat -like '*setup.exe' -and $SkipNsis) { continue }
@@ -158,7 +158,7 @@ if (Test-Path $gitBash) {
 
 $info = Join-Path $Dist "RELEASE-INFO-$Jupwr.txt"
 @(
-    "jUPWR $Jupwr"
+    "LOS-stat $Jupwr"
     "jamovi $Jamovi (--assume-app-version dla .jmo)"
     "galaz  $Branch"
     "commit $Commit"

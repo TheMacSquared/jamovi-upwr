@@ -145,7 +145,7 @@ Obrazy różnią się tagiem (`jupwr/jupwr:<wersja>`), więc build nie nadpisuje
   „(cherry picked from commit …)”, po którym `release-check.sh` rozpoznaje przeniesienie.
 - Commit, który z założenia dotyczy tylko stable (np. `.gitmodules`), dostaje
   w opisie linię `Tylko-stable: <powód>`. Commity zmieniające wyłącznie pliki
-  wydania (CHANGELOG.md, wersja jUPWR w `jupwr.ts`/`docker-compose.yaml`/`jUPWR.nsi`,
+  wydania (CHANGELOG.md, wersja jUPWR w `jupwr.ts`/`docker-compose.yaml`/`LOS-stat.nsi`,
   `packaging/MODULES.md`) `release-check.sh` pomija sam.
 - Hurtowa synchronizacja stable → main (gdy poprawek jest dużo): zwykły
   `git merge release/1.0` na `main`. Nigdy force push na `main` ani `release/*`.
@@ -170,7 +170,7 @@ Obrazy różnią się tagiem (`jupwr/jupwr:<wersja>`), więc build nie nadpisuje
 
 1. Jesteś w katalogu tej linii (`git rev-parse --abbrev-ref HEAD`).
 2. `git pull --ff-only` w głównym repo, `git submodule update --init --recursive`.
-3. Wersja jUPWR w `client/common/jupwr.ts`, `docker-compose.yaml`, `jUPWR.nsi`
+3. Wersja jUPWR w `client/common/jupwr.ts`, `docker-compose.yaml`, `LOS-stat.nsi`
    (i skryptach macOS, jeśli zawierają wersję) — z serii tej linii.
 4. Wpis w `CHANGELOG.md`, wiersze w `packaging/MODULES.md`.
 5. `packaging/scripts/release-check.sh` bez ostrzeżeń — sprawdza też gałąź vs wersja,

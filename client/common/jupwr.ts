@@ -6,7 +6,12 @@
 //   MAJOR — curriculum-defining / breaking changes
 //   MINOR — new modules or features
 //   PATCH — fixes
-export const JUPWR_VERSION = '1.4.3';
+export const JUPWR_VERSION = '1.5.0';
+
+// The distribution's visible name (task 31: jUPWR became LOS-stat in 1.5.0).
+// Internal identifiers keep the jupwr/JUPWR prefix on purpose: palette and
+// theme keys are stored in .omv files and in the user's settings.
+export const APP_NAME = 'LOS-stat';
 
 // Upstream jmv analyses hidden from the ribbon menus in jUPWR. The analyses
 // still exist (files saved elsewhere open and re-run), they are only not

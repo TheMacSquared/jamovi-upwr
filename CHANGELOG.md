@@ -1,11 +1,40 @@
-# Wydania jUPWR
+# Wydania LOS-stat (dawniej jUPWR)
 
-Numeracja jUPWR jest niezależna od wersji jamovi (plik `version`). Rejestr modułów i macierz
+Do wersji 1.4.3 dystrybucja nazywała się jUPWR; od 1.5.0 nazywa się LOS-stat
+(Laboratorium Obliczeń Steinhausa). Numeracja jest ciągła i niezależna od wersji
+jamovi (plik `version`). Rejestr modułów i macierz
 zgodności modułów opcjonalnych: [`packaging/MODULES.md`](packaging/MODULES.md).
 
-## Niewydane (linia latest, po 1.4.3)
+## 1.5.0 — 2026-11-29 (linia latest, jamovi 28.17)
 
-Moduły: scatr 2.9.17, jTestyT 0.4.9 (wbudowane).
+Pierwsze wydanie pod nazwą **LOS-stat** (dawniej jUPWR).
+
+Moduły: scatr 2.9.17, jTestyT 0.4.9 (wbudowane); jRISK 0.4.7 i jSpace 0.3.4
+bez zmian (`.jmo` do przebudowania pod 1.5.0).
+
+Stan buildów: obraz Dockera — patrz niżej; Windows i macOS — aplikacja i `.jmo`
+do zbudowania.
+
+Zmiana nazwy:
+- Program nazywa się LOS-stat: tytuł okna, ekran startowy, ustawienia,
+  cytowanie programu, nazwy palet i motywów wykresów („LOS-stat — jasny/ciemny”),
+  instalator, skróty i wpis w „Dodaj/usuń programy”. Nowe logo i ikona
+  aplikacji (kostka do gry z pięcioma oczkami, środkowe złote).
+- Windows: instalator LOS-stat wykrywa zainstalowany jUPWR i proponuje jego
+  odinstalowanie, żeby nie zostały dwa programy i dwa skróty. Program instaluje
+  się do `%LOCALAPPDATA%\Programs\LOS-stat`.
+- macOS: aplikacja nazywa się `LOS-stat.app`. Stary `jUPWR.app` trzeba usunąć
+  z Programów ręcznie.
+- Bez zmian, żeby nic nie zginęło: preferencje (paleta, motyw, wygląd
+  interfejsu, interwał kopii odzyskiwania), kopie odzyskiwania i zainstalowane
+  moduły. Pliki `.omv` zapisane w jUPWR otwierają się z tą samą paletą i motywem.
+
+Zmienione:
+- Domyślny wygląd interfejsu to „Lekki (A)”. Kto wybrał wcześniej „Klasyczny”,
+  zostaje przy nim; wygląd zmienia się w Ustawieniach → Wygląd interfejsu.
+- Wygląd lekki: pasek pod zakładkami (kategorie analiz i wykresów, narzędzia
+  danych) jest niższy, 50 zamiast 60 px, a wszystkie zakładki mają tę samą
+  wysokość, więc arkusz nie przesuwa się przy przełączaniu.
 
 Nowe:
 - Wykres słupkowy: tryb „Kilka zmiennych” dla kilku kolumn jakościowych

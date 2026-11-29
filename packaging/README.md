@@ -39,9 +39,9 @@ i SmartScreen (Windows). Obejścia dla studentów: [`30-distribution.md`](30-dis
 25-i18n.sh         kompilacja tłumaczeń
 30-server.sh       venv 3.12 + requirements + jamovi.core/server/readstat
 40-engine.sh       kompilacja silnika C++
-50-assemble-app.sh montaż jUPWR.app (wariant DEV)
+50-assemble-app.sh montaż LOS-stat.app (wariant DEV)
 55-relocate.sh     RELOKACJA: wbuduj R + Python-standalone + dyliby (dla czystej maszyny)
-60-package-dmg.sh  jUPWR.dmg
+60-package-dmg.sh  LOS-stat.dmg
 lib.sh             wspólne ścieżki/zmienne (sourcowane przez resztę)
 ```
 
@@ -84,5 +84,5 @@ cd packaging/scripts/macos
 for s in 00-prereqs 10-client 20-modules 25-i18n 30-server 40-engine 50-assemble-app 55-relocate 60-package-dmg; do
     ./$s.sh || { echo "FAIL: $s"; break; }
 done
-open ../../build/dist/jUPWR.app     # uruchom zbudowaną aplikację
+open ../../build/dist/LOS-stat.app     # uruchom zbudowaną aplikację
 ```

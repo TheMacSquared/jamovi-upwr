@@ -1,6 +1,6 @@
-# jUPWR
+# LOS-stat
 
-Fork [jamovi](https://www.jamovi.org) przygotowany na potrzeby dydaktyki statystyki na **Uniwersytecie Przyrodniczym we Wrocławiu**.
+**LOS-stat** (Laboratorium Obliczeń Steinhausa, do wersji 1.4.3: jUPWR) to fork [jamovi](https://www.jamovi.org) przygotowany na potrzeby dydaktyki statystyki na **Uniwersytecie Przyrodniczym we Wrocławiu**.
 
 Bieżąca wersja dystrybucji: [`client/common/jupwr.ts`](client/common/jupwr.ts).
 Wersje modułów i skład wydania: [`packaging/MODULES.md`](packaging/MODULES.md).
@@ -8,13 +8,13 @@ Historia wydań: [`CHANGELOG.md`](CHANGELOG.md).
 
 ## Co dodaje ten fork?
 
-### Analizy kursu podstawowego w modułach jUPWR
-Każde menu kursu podstawowego ma własne analizy jUPWR. Panel pokazuje od razu
+### Analizy kursu podstawowego w modułach LOS-stat
+Każde menu kursu podstawowego ma własne analizy LOS-stat. Panel pokazuje od razu
 opcje potrzebne na zajęciach, a pozostałe grupuje w sekcji „Zaawansowane”.
 Każda analiza może dopisać do wyników „Opis zastosowanych metod”: co policzono,
 z jakimi parametrami i jak przedstawiono.
 
-Analizy jmv zastąpione przez moduły jUPWR są ukryte w menu, ale ich kod zostaje,
+Analizy jmv zastąpione przez moduły LOS-stat są ukryte w menu, ale ich kod zostaje,
 więc zapisane wcześniej pliki `.omv` nadal się otwierają. Analizy spoza kursu
 (np. MANCOVA, regresja wielomianowa i porządkowa, modele log-liniowe) pozostają
 widoczne jako jmv.
@@ -97,7 +97,9 @@ Wynik trafia do `packaging/build/dist/`. Rejestr modułów i macierz zgodności:
 [`packaging/MODULES.md`](packaging/MODULES.md).
 
 ### Branding
-Aplikacja wyświetlana jako **jUPWR** — tytuł okna, nagłówek, ikony i wordmark.
+Aplikacja wyświetlana jako **LOS-stat** — tytuł okna, nagłówek, ekran startowy,
+ikony i logotyp (źródła: [`docs/redesign/los-stat/final/`](docs/redesign/los-stat/final/)).
+Nazwa widoczna to stała `APP_NAME`; identyfikatory wewnętrzne zachowują prefiks `jupwr`.
 Wersja dystrybucji: [`client/common/jupwr.ts`](client/common/jupwr.ts).
 
 ## Uruchomienie (Docker)

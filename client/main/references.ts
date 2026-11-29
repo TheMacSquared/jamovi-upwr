@@ -3,7 +3,7 @@
 
 import interactionManager, { type FocusLoop } from '../common/interactionmanager';
 import Analyses from './analyses';
-import { JUPWR_VERSION } from '../common/jupwr';
+import { APP_NAME, JUPWR_VERSION } from '../common/jupwr';
 
 interface IReferenceDetails {
     addresses: {
@@ -33,13 +33,13 @@ export interface IReference {
     extra?: string;
 }
 
-// jUPWR itself is always cited (first), before jamovi and R.
+// The distribution itself (LOS-stat, formerly jUPWR) is always cited (first), before jamovi and R.
 export const jupwr = {
-    name: 'jUPWR',
+    name: APP_NAME,
     type: 'software',
     authors: { complete: 'Karczewski, M.' },
     year: 2026,
-    title: 'jUPWR: dystrybucja jamovi do dydaktyki statystyki',
+    title: 'LOS-stat (Laboratorium Obliczeń Steinhausa): dystrybucja jamovi do dydaktyki i analizy statystycznej',
     publisher: `(Wersja ${ JUPWR_VERSION }) [Oprogramowanie]. Uniwersytet Przyrodniczy we Wrocławiu. Pobrano z https://github.com/TheMacSquared/jamovi-upwr`,
     url: 'https://github.com/TheMacSquared/jamovi-upwr',
 };

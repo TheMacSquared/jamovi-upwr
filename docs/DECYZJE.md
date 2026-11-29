@@ -1020,29 +1020,92 @@ Sondy były skryptami tymczasowymi; wzorzec pełnej ścieżki RECODED + Transfor
 na modelu: `append_transform`, `column.transform = t.id`, `set_needs_parse`,
 `parse_formula`, `_recalc_all`.
 
-### Zadanie 31: zmiana nazwy jUPWR → jDelta — PLAN (decyzja o nazwie 2026-11-16)
-Powód: „jUPWR” trudno wymówić, a na zajęciach nazwa pada wiele razy. jDelta
-łączy deltę rzeki (hydrologia, inżynieria środowiska) z Δ jako różnicą, błędem
-i efektem. „j” zostaje jak w jamovi i w nazwach modułów. Na zajęciach mówimy
-„Delta”. W sieci (2026-11-15) nie ma programu statystycznego „jDelta”;
-najbliżej jest DeltaS (Getynga, 2008). Przed wydaniem trzeba jeszcze sprawdzić
-znaki towarowe (UPRP, EUIPO) i domeny.
+### Zadanie 31: zmiana nazwy jUPWR → LOS-stat — WDROŻONE W 1.5.0 poza etapem 3 (2026-11-29)
+DECYZJA (2026-11-29): nazwa **LOS-stat**, skrót od Laboratorium Obliczeń
+Steinhausa (Hugo Steinhaus wykładał we Wrocławiu do 1972 r.), a zarazem polskie
+„los”, czyli przypadek. Zapis: wielkie „LOS”, łącznik, małe „stat”. W programie,
+instalatorze, nazwach plików i cytowaniu zawsze „LOS-stat”; w tekstach i mowie
+można krótko „LOS”. Logo: kostka do gry obrócona o 8°, pięć oczek, środkowe
+złote (projekt i źródła: `docs/redesign/los-stat/`, wybrany komplet
+w `final/`). Wersja 1.5.0, numeracja ciągła: nowa nazwa nie łamie zgodności,
+a reset do 1.0 kolidowałby z linią stable jUPWR 1.0.x i z macierzą `.jmo`.
+Poniższa lista kandydatów to historia wyboru.
+
+Powód: „jUPWR” trudno wymówić, a na zajęciach nazwa pada wiele razy. Nowa
+nazwa: 2–3 sylaby, łatwa w wymowie po polsku i po angielsku, kojarzy się ze
+statystyką. Ma brzmieć jak narzędzie do dydaktyki i do pracy naukowej, nie
+tylko do dydaktyki.
+
+Odrzucone:
+- jDelta (wybrana 2026-11-16, odrzucona przez zespół 2026-11-26): kojarzy się
+  z pomiarami, nie ze statystyką. Koncepcje logo w `docs/redesign/jdelta/`
+  i brief `docs/redesign/handoff-jdelta-logo.md` dotyczą tej nazwy;
+- nazwy z członem „stat” (np. NeyStat): banalne;
+- Student / jStudent: kojarzy się wyłącznie z dydaktyką;
+- Steinhaus: twardy i dłuższy w wymowie niż Neyman czy Oktaba, mimo związku
+  z Wrocławiem (wykładał na UWr do śmierci w 1972) i z k-średnimi (1956);
+- Fisher (eugenika), Sigma (SigmaPlot, Six Sigma), Gauss (program GAUSS firmy
+  Aptech): kolizje albo kłopotliwy patron.
+
+Kandydaci (stan sprawdzenia 2026-11-26; domeny sprawdzone tylko w DNS: brak
+wpisu NS sugeruje, że domena jest wolna, ale tego nie gwarantuje; TMview
+dla UPRP i EUIPO, klasy 9 i 42, jeszcze niesprawdzony):
+- **Oktaba** („ok-ta-ba”). Wiktor Oktaba (1920–2009) założył w 1952 r. Katedrę
+  Statystyki Matematycznej WSR w Lublinie (dziś UP Lublin) i kierował nią do
+  1990 r.; planowanie doświadczeń, współorganizator Polskiego Towarzystwa
+  Biometrycznego. Nie znaleziono programu, firmy ani znaku o tej nazwie.
+  Domeny: oktaba.pl i .com zajęte; oktaba.org, .app, .io, .dev wolne. Najładniej
+  brzmi i dobrze się odmienia („w Oktabie”); bez „j” („jOktaba” czyta się
+  „jok-taba”). Minusy: patron z Lublina, nie z Wrocławia; poza Polską nieznany.
+  Przed wyborem zapytać PTB albo Katedrę Zastosowań Matematyki UP Lublin.
+- **Neyman / jNeyman** („nej-man”). Jerzy Neyman: przedziały ufności (oś jCI),
+  testowanie hipotez Neymana–Pearsona; zaczynał w instytucie rolniczym
+  w Bydgoszczy (1921–22), doktorat z 1924 r. o doświadczeniach rolniczych.
+  Precedensy nazw po naukowcach: JASP (Jeffreys), Stan (Ulam). Nie znaleziono
+  programu ani znaku o tej nazwie. Domeny: neyman.pl (wygląda na wystawioną na
+  sprzedaż), .com, .org, .dev zajęte; neyman.app, .io oraz jneyman.pl, .org
+  wolne. Podobieństwo do „Neymar” (piłkarz) zespół uznaje za zaletę: ułatwia
+  zapamiętanie. Minus: „j” prawie konieczne (domeny).
+- **Tau / jTau** (τ Kendalla): nie znaleziono programu statystycznego o tej
+  nazwie, ale TAU Performance System® (University of Oregon, profilowanie
+  programów równoległych) to zarejestrowany w USA znak dla oprogramowania.
+  „Tau” bez „j” odpada. Domeny: tau.pl, .org, .app, .io zajęte; jtau.com na
+  sprzedaż (Afternic); jtau.pl, .org, .app wolne. Wymowa: „tau”, po angielsku
+  „taw” albo „tao”.
+- **Theta / jTheta** (θ, szacowany parametr): nie znaleziono programu
+  statystycznego o tej nazwie (najbliżej mały ThetaWin, Schrausser), ale „Theta”
+  to zatłoczona marka (z pamięci: Theta Network, kamery Ricoh Theta). „Theta”
+  bez „j” odpada. Domeny: theta.pl, .org, .io zajęte; theta.app na sprzedaż;
+  jtheta.pl, .org, .com, .app wolne. Wymowa niejednolita: po polsku „teta”,
+  po angielsku „ti-ta” albo „sej-ta”. Spośród symboli preferowana (2026-11-26),
+  bo θ to dowolny parametr, a nie jedna konkretna statystyka. Zapis zostaje
+  „Theta”: „Teta” po hiszpańsku i portugalsku to wulgaryzm.
+
+Symbole rozważone i odrzucone (2026-11-26, kolizje z pamięci, niesprawdzone):
+Tau (znak TAU w oprogramowaniu), Kappa i Omega (κ Cohena i ω² to wąskie
+znaczenia), Gamma (Gamma.app), Alfa/Beta (zatłoczone; „beta” = wersja
+niedokończona), Eta (ETA), Epsilon (firma od danych), Lambda (AWS),
+Chi/Rho/Phi/Mu (różna wymowa PL/EN).
+
+Dla LOS-stat nie sprawdzono jeszcze kolizji, znaków towarowych (TMview)
+ani domen.
 
 ZASADA: zmienia się tylko nazwa widoczna. Identyfikatory wewnętrzne zostają:
 `jupwr.ts`, `JUPWR_*`, `--jupwr-*`, klasy `jupwr-*`, `theme_jupwr_*` w jmvcore,
 nazwy plików i testów. Klucze palet i motywów `jupwrJasny`/`jupwrCiemny`
 NIE MOGĄ się zmienić, bo trafiają do opcji `theme`/`palette` analiz zapisanych
 w .omv (`instance.py`) i do ustawień użytkownika (`settings.ts`). Zmieniają się
-tylko ich etykiety („jDelta — jasny”).
+tylko ich etykiety („LOS-stat — jasny”).
 
-Decyzje do podjęcia przed wdrożeniem:
-- logo i ikony (Δ z rozlewiskiem albo z krzywą rozkładu); czy logo UPWr
-  zostaje na ekranie startowym i w ustawieniach obok nowego znaku. Brief dla
-  agenta projektowego: `docs/redesign/handoff-jdelta-logo.md`;
-- numer wersji: 1.5.0 (MINOR, nowa nazwa bez zmian niezgodnych) albo 2.0.0;
-- czy zmieniamy nazwę repozytorium GitHub (`jamovi-upwr`; GitHub przekierowuje
+Decyzje:
+- logo i ikony: ROZSTRZYGNIĘTE (kostka, `docs/redesign/los-stat/final/`). Logo
+  UPWr zostaje na ekranie startowym i w ustawieniach; ekran startowy pokazuje
+  pod nim logotyp LOS-stat z rozwinięciem skrótu. Briefy
+  `handoff-jdelta-logo.md` i `handoff-logo-kandydaci.md` są historyczne;
+- numer wersji: ROZSTRZYGNIĘTE, 1.5.0;
+- OTWARTE: czy zmieniamy nazwę repozytorium GitHub (`jamovi-upwr`; GitHub przekierowuje
   stary adres, ale cytowanie w `references.ts` podaje URL);
-- czy zmieniamy obraz Dockera `jupwr/jupwr` (wewnętrzny; zmiana wymaga
+- OTWARTE: czy zmieniamy obraz Dockera `jupwr/jupwr` (wewnętrzny; zmiana wymaga
   poprawek w `release-check.sh` i `release.ps1`). Propozycja: zostaje.
 
 Linie wydań: tylko latest (`main`). Stable `release/1.0` zostaje jUPWR 1.0.x
@@ -1051,18 +1114,18 @@ W pracowniach przez jakiś czas będą obie nazwy; w CHANGELOG i na ekranie
 startowym przez jedno wydanie dopisać „dawniej jUPWR”.
 
 Etap 1 — klient i Electron (widoczna nazwa):
-- `client/common/jupwr.ts`: nowa stała `APP_NAME = 'jDelta'` jako jedyne
+- `client/common/jupwr.ts`: nowa stała `APP_NAME = 'LOS-stat'` jako jedyne
   źródło nazwy w kliencie; literały „jUPWR” w kodzie zastąpić tą stałą;
 - `client/index.html`: `<title>`, `aria-label`, napis „uruchamianie …”,
   `#header-text`;
 - `client/main/jupwrsplash.ts` i `ribbon/appmenu.ts`: tekst wersji
-  („jDelta 1.5.0 (jamovi …)”); etykiety palet w `appmenu.ts` i `i18n/src/pl.po`
+  („LOS-stat 1.5.0 (jamovi …)”); etykiety palet w `appmenu.ts` i `i18n/src/pl.po`
   („jUPWR — jasny/ciemny”) — tylko etykiety, nie klucze;
 - `client/main/main.ts`: `document.title`;
-- `client/main/references.ts`: cytowanie (`name`, `title`: „jDelta: dystrybucja
+- `client/main/references.ts`: cytowanie (`name`, `title`: „LOS-stat: dystrybucja
   jamovi do dydaktyki statystyki”), klucz `jupwr` zostaje;
 - `client/main/datasetinfo.ts`: sekcja „Zmiany w jUPWR”;
-- `electron/app/main.js`: `app.setName('jDelta')`, ale ścieżka `userData`
+- `electron/app/main.js`: `app.setName('LOS-stat')`, ale ścieżka `userData`
   ZOSTAJE `…/jUPWR`, żeby nie stracić preferencji (komentarz w kodzie dlaczego);
   `preload.js` `APP_NAME`; `splash.html` napis; `package.json` `productName`.
   Kopie odzyskiwania idą do `Dirs.app_data_dir()` silnika, nie do katalogu
@@ -1070,21 +1133,21 @@ Etap 1 — klient i Electron (widoczna nazwa):
   odnajdują.
 
 Etap 2 — instalatory (najwięcej pułapek):
-- Windows: `jUPWR.nsi` → `jDelta.nsi`, `APPNAME "jDelta"`. Klucz deinstalacji
+- Windows: `jUPWR.nsi` → `LOS-stat.nsi`, `APPNAME "LOS-stat"`. Klucz deinstalacji
   `…\Uninstall\${APPNAME}` zmienia się razem z nazwą, więc nowy instalator nie
   zobaczy starej instalacji i zostałyby dwie aplikacje i dwa skróty. Dlatego
   `.onInit` sprawdza też `…\Uninstall\jUPWR` (stała `LEGACY_APPNAME`)
   i proponuje odinstalowanie starej wersji tą samą ścieżką co dziś.
-  Katalog instalacji zmienia się na `$LOCALAPPDATA\Programs\jDelta`.
-  `build.ps1`: `$AppName = "jDelta"` (plik `bin\jDelta.exe`, katalog dist,
+  Katalog instalacji zmienia się na `$LOCALAPPDATA\Programs\LOS-stat`.
+  `build.ps1`: `$AppName = "LOS-stat"` (plik `bin\LOS-stat.exe`, katalog dist,
   nazwa ZIP); `release.ps1` i `release-check.sh`: ścieżka do `.nsi` i wzorce
   nazw artefaktów; AGENTS.md i `packaging/*.md` wymieniają `jUPWR.nsi`.
-- macOS: `lib.sh` `APP_NAME="jDelta"` (aplikacja `jDelta.app`, DMG,
+- macOS: `lib.sh` `APP_NAME="LOS-stat"` (aplikacja `LOS-stat.app`, DMG,
   `CFBundleName`/`CFBundleDisplayName`). `CFBundleIdentifier pl.upwr.jupwr`
   ZOSTAJE, bo jest niewidoczny, a jego zmiana robi z programu nową aplikację
   dla systemu. Stary `jUPWR.app` w Programach nie zniknie sam: instrukcja
   instalacji mówi, żeby go usunąć. Weryfikacja tylko na macOS.
-- Test aktualizacji na Windows: zainstalowany jUPWR 1.4.x → instalator jDelta
+- Test aktualizacji na Windows: zainstalowany jUPWR 1.4.x → instalator LOS-stat
   → jedna aplikacja, jeden skrót, preferencje (paleta, styl interfejsu,
   interwał odzyskiwania) zachowane, stare .omv otwierają się z tą samą paletą.
 
@@ -1100,10 +1163,32 @@ handouty, AGENTS.md (nazwa dystrybucji, nie identyfikatory), wpis w CHANGELOG.
 Historycznych wpisów CHANGELOG i DECYZJE nie przepisujemy.
 
 Gotowe, gdy: w aplikacji, oknie, ekranie startowym, ustawieniach, cytowaniu,
-instalatorze, skrótach i „Dodaj/usuń programy” widać „jDelta”; `grep -i jupwr`
+instalatorze, skrótach i „Dodaj/usuń programy” widać „LOS-stat”; `grep -i jupwr`
 w tekstach widocznych dla użytkownika (index.html, pl.po, splash, napisy
 w .ts) nic nie zwraca; aktualizacja z jUPWR na Windows przechodzi test
 z etapu 2; `release-check.sh` bez ostrzeżeń.
+
+Stan wdrożenia (2026-11-29, 1.5.0):
+- Etap 1 zrobiony: `APP_NAME` w `jupwr.ts`, index.html (także logotyp LOS-stat
+  z rozwinięciem na ekranie startowym: `client/assets/logo-losstat-splash.svg`),
+  splash, menu ustawień, `icon.ts`, tytuł okna, cytowanie, „Zmiany w LOS-stat”,
+  Electron (`userData` zostaje „jUPWR”, komentarz w `main.js`), etykiety palet
+  w `appmenu.ts` i `i18n/src/pl.po` (submoduł). Katalog kopii odzyskiwania
+  i modułów (`Dirs.app_data_dir()`) ma na stałe nazwę „jamovi”, więc zmiana
+  nazwy go nie dotyczy.
+- Etap 2 zrobiony w skryptach: `LOS-stat.nsi` z wykrywaniem jUPWR
+  (`LEGACY_APPNAME`), `build.ps1`, `release.ps1`, `release-check.sh` (dla
+  commitów ze stable akceptuje oba pliki `.nsi`), macOS `lib.sh`; komentarz
+  przy `CFBundleIdentifier`. Ikony `.ico`/`.icns`/iconset/`app-icon.png`
+  i `client/public/favicon.ico` wygenerowane z `final/app-icon.svg`
+  (16 i 24 px z `app-icon-small.svg`); logotyp w nagłówku Otwórz/Zapisz
+  i w sklepie modułów: `client/assets/logo-jupwr.svg` (nazwa pliku zostaje).
+  NIESPRAWDZONE: build Windows i macOS oraz test aktualizacji z jUPWR 1.4.x.
+- Etap 3 (tytuły „… jUPWR” i autor „jUPWR Team” w `0000.yaml`/`DESCRIPTION`
+  modułów, teksty licencji zbiorów w jDane) NIEZROBIONY: wymaga podbicia
+  wersji każdego modułu, więc przy najbliższych zmianach modułów.
+- Etap 4 częściowo: CHANGELOG, MODULES.md, AGENTS.md, nazwy plików w
+  `packaging/*.md` i `docs/handouts/build-macos.md`. README do przejrzenia.
 
 ### Zadanie 32: wyniki rozkładów jako liczby — ZROBIONE (distrACTION 1.5.3, 2026-11-18)
 - Problem: „Format liczb” i „Symbol dziesiętny” nie działały w rozkładach, bo

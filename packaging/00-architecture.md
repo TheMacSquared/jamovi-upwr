@@ -73,7 +73,7 @@ W Dockerze wszystko ląduje pod `/usr/lib/jamovi/`. W buildzie natywnym ten sam 
 ### Układ fizyczny — macOS (`.app`)
 
 ```
-jUPWR.app/
+LOS-stat.app/
 └── Contents/
     ├── Info.plist            ← CFBundleName=jUPWR, ikona, typy plików .omv
     ├── MacOS/
@@ -90,7 +90,7 @@ jUPWR.app/
 
 ```
 jUPWR\
-├── jUPWR.exe                 ← binarka Electrona (przemianowana)
+├── LOS-stat.exe                 ← binarka Electrona (przemianowana)
 ├── env.conf                  ← obok .exe
 ├── default_app.asar
 ├── jamovi-engine.exe

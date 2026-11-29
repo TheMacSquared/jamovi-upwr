@@ -1,5 +1,5 @@
 #!/bin/bash
-# Kontrola spójności wydania jUPWR — uruchamiaj przed commitem wydania.
+# Kontrola spójności wydania LOS-stat (dawniej jUPWR) — uruchamiaj przed commitem wydania.
 # Sprawdza: zgodność wersji (jupwr.ts vs docker-compose), identyczność list modułów
 # wbudowanych w Docker/macOS/Windows, wpis w CHANGELOG.md, obecność .jmo dla każdego
 # modułu opcjonalnego w bieżącej wersji (na tej platformie) i wiersz w macierzy MODULES.md.
@@ -19,10 +19,10 @@ bad()  { printf '  \033[31mUWAGA\033[0m %s\n' "$1"; warn=$((warn+1)); }
 
 JUPWR="$(grep -oE "JUPWR_VERSION *= *'[0-9.]+'" client/common/jupwr.ts | grep -oE '[0-9]+(\.[0-9]+)+')"
 COMPOSE="$(grep -oE 'image: jupwr/jupwr:[0-9.]+' docker-compose.yaml | grep -oE '[0-9]+(\.[0-9]+)+')"
-echo "jUPWR $JUPWR (jamovi $(cat version))"
+echo "LOS-stat $JUPWR (jamovi $(cat version))"
 [ -n "$JUPWR" ] && [ "$JUPWR" = "$COMPOSE" ] && ok "docker-compose tag = $COMPOSE" || bad "docker-compose tag ($COMPOSE) != jupwr.ts ($JUPWR)"
 
-NSIS="$(awk '/^[[:space:]]*!define VERSION / {gsub(/"/, "", $3); print $3}' packaging/scripts/windows/jUPWR.nsi)"
+NSIS="$(awk '/^[[:space:]]*!define VERSION / {gsub(/"/, "", $3); print $3}' packaging/scripts/windows/LOS-stat.nsi)"
 [ -n "$JUPWR" ] && [ "$JUPWR" = "$NSIS" ] && ok "Windows NSIS = $NSIS" || bad "wersja NSIS ($NSIS) != jupwr.ts ($JUPWR)"
 
 # linia wydań (packaging/CHANNELS.md): gałąź, seria wersji, jamovi, submoduły, poprawki ze stable
@@ -93,10 +93,10 @@ if [ "$BRANCH" = main ] && [ -n "$RELEASES" ]; then
     for c in $(git cherry HEAD "$rel" | awk '$1 == "+" {print $2}'); do
         body="$(git log -1 --format=%B "$c")"
         echo "$body" | grep -q '^Tylko-stable:' && continue
-        # same pliki wydania (CHANGELOG, wersja jUPWR, macierz MODULES.md): każda linia
+        # same pliki wydania (CHANGELOG, wersja dystrybucji, macierz MODULES.md): każda linia
         # ma własne wpisy i numery wersji, nie przenosi się ich
         [ -z "$(git diff-tree --no-commit-id --name-only -r "$c" | grep -vxE \
-            'CHANGELOG\.md|client/common/jupwr\.ts|docker-compose\.yaml|packaging/MODULES\.md|packaging/scripts/windows/jUPWR\.nsi')" ] \
+            'CHANGELOG\.md|client/common/jupwr\.ts|docker-compose\.yaml|packaging/MODULES\.md|packaging/scripts/windows/(jUPWR|LOS-stat)\.nsi')" ] \
             && continue
         echo "$picked" | grep -qx "$c" && continue
         # kierunek main -> stable: commit ze stable sam jest cherry-pickiem commita z main
@@ -157,7 +157,7 @@ for d in */jamovi/0000.yaml; do
         }
         END {exit !found}
     ' packaging/MODULES.md && ok "MODULES.md: wiersz $JUPWR / $m $v" \
-        || bad "MODULES.md: brak wiersza macierzy dla jUPWR $JUPWR z $m $v"
+        || bad "MODULES.md: brak wiersza macierzy dla LOS-stat $JUPWR z $m $v"
 done
 
 # licencje zbiorów jDane: każdy zbiór ma pole license, a teksty licencji są w kliencie

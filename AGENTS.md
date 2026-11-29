@@ -1,8 +1,15 @@
-# AGENTS.md — jamovi fork (jUPWR)
+# AGENTS.md — jamovi fork (LOS-stat, dawniej jUPWR)
 
 ## Projekt
 Zmodyfikowana dystrybucja jamovi na potrzeby dydaktyki statystyki
-na Uniwersytecie Przyrodniczym we Wrocławiu.
+na Uniwersytecie Przyrodniczym we Wrocławiu. Od wersji 1.5.0 nazywa się
+LOS-stat (Laboratorium Obliczeń Steinhausa); do 1.4.3 nazywała się jUPWR.
+Nazwa widoczna dla użytkownika to stała `APP_NAME` w `client/common/jupwr.ts`.
+Identyfikatory wewnętrzne (`jupwr.ts`, `JUPWR_*`, `--jupwr-*`, klucze palet
+`jupwrJasny`/`jupwrCiemny`, katalog `userData` „jUPWR”, `CFBundleIdentifier`)
+zostają bez zmian, żeby nie zepsuć plików `.omv` i ustawień (zadanie 31).
+W tekstach i mowie można pisać krótko „LOS”; w programie, instalatorze
+i cytowaniu zawsze „LOS-stat”.
 
 ## Repozytorium
 Fork https://github.com/TheMacSquared/jamovi-upwr z submodułami (jmv, plots, i18n, readstat).
@@ -81,7 +88,7 @@ do pakowania na konkretny system i nie powinny być źródłem zmian w kodzie.
 - Wersja dystrybucji jUPWR ma być spójna we wszystkich miejscach:
   - `client/common/jupwr.ts`
   - `docker-compose.yaml` (`image: jupwr/jupwr:<wersja>`)
-  - `packaging/scripts/windows/jUPWR.nsi`
+  - `packaging/scripts/windows/LOS-stat.nsi`
   - skrypty macOS w `packaging/scripts/macos/`, jeśli zawierają nazwę/wersję artefaktu
 - Wersje modułów bumpuj tylko dla modułów, które faktycznie się zmieniły:
   - `DESCRIPTION`
@@ -230,13 +237,17 @@ Facetowanie histogramów obsługuje „Podziel według”, a przedziały ufnośc
   Plan dydaktyczny: bez wykresu kołowego (świadoma decyzja — oduczamy);
   boxplot celowo tylko w Porównaniach (porównania między grupami),
   a rozkładową rolę boxplota pełni raincloud w Rozkładach.
-- branding jUPWR: nazwa, ikony (icns/ico/iconset), wersja dystrybucji
+- branding LOS-stat: nazwa (`APP_NAME`), ikony (icns/ico/iconset generowane
+  z `platform/app-icon.svg`, wariant 16 px z `app-icon-small.svg`; źródła
+  logo w `docs/redesign/los-stat/final/`), wersja dystrybucji
   w `client/common/jupwr.ts`; kolory interfejsu jako
   tokeny `--jupwr-*` w client/common/jupwr-colors.css (bordo, powierzchnie,
   ciepłe szarości karty opcji, linie, tekst), kolory wykresów osobno
   w jmvcore/R/themes.R
 - dwa wyglądy interfejsu (od 2026-11-01, linia latest): ustawienie „Interface”
   w szufladzie ustawień — Classic (jamovi bez zmian) albo Light (A).
+  Od 1.5.0 domyślny jest Light (`UI_STYLE_DEFAULT` w uistyle.ts); wybór
+  użytkownika, także Classic, jest zapisany w ustawieniach i ma pierwszeństwo.
   Mechanizm: client/common/uistyle.ts (atrybut html[data-ui-style] w oknie
   i w ramkach opcji/wyników), style A w client/{main,analysisui}/jupwr-ui-a.css,
   nagłówki kart i edytor w karcie danych w client/main/uicards.ts.
@@ -308,7 +319,7 @@ wskazane dla niego w spisie. Nowe zadania i zmiany statusu wpisuj w
 | 28 | Dane empiryczne obok rozkładu | distrACTION | zrobione |
 | 29 | Stabilizacja przed 1.4.1 | wiele | zrobione |
 | 30 | Audyt zmiennej przekształconej 2026-11-10 | klient, serwer | zrobione (2 poprawki; 2 punkty świadomie bez zmian; lista słabszych otwarta) |
-| 31 | Zmiana nazwy jUPWR → jDelta | klient, Electron, packaging, moduły | OTWARTE: plan gotowy, decyzje (logo, wersja) przed wdrożeniem |
+| 31 | Zmiana nazwy jUPWR → LOS-stat (1.5.0) | klient, Electron, packaging, moduły | OTWARTE: etap 3 (tytuły i autor w modułach), test aktualizacji z jUPWR na Windows i macOS |
 | 32 | Wyniki rozkładów jako liczby (format liczb z ustawień) | distrACTION | zrobione |
 
 ### Spis zadań technicznych

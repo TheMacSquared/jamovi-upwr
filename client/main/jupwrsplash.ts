@@ -5,7 +5,7 @@
 // window is ready, and earlier whenever the app has something to show
 // itself: the progress of opening a file, a sign-in, an error.
 
-import { JUPWR_VERSION } from '../common/jupwr';
+import { APP_NAME, JUPWR_VERSION } from '../common/jupwr';
 
 // never stay over the app longer than this, whatever happens
 const FALLBACK_MS = 60000;
@@ -19,10 +19,10 @@ export function initSplash(version: Promise<string>) {
         return;
     const $version = splash.querySelector('.jupwr-splash-version');
     if ($version) {
-        $version.textContent = `jUPWR ${ JUPWR_VERSION }`;
+        $version.textContent = `${ APP_NAME } ${ JUPWR_VERSION }`;
         version.then(v => {
             if (v)
-                $version.textContent = `jUPWR ${ JUPWR_VERSION } (jamovi ${ shortVersion(v) })`;
+                $version.textContent = `${ APP_NAME } ${ JUPWR_VERSION } (jamovi ${ shortVersion(v) })`;
         }, () => { });
     }
     setTimeout(hideSplash, FALLBACK_MS);

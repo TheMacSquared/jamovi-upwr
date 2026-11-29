@@ -1,18 +1,22 @@
-; jUPWR.nsi - installer NSIS (per-user, bez admina) dla natywnego buildu Windows.
+; LOS-stat.nsi - installer NSIS (per-user, bez admina) dla natywnego buildu Windows.
 ; Budowanie (z katalogu packaging\scripts\windows\):
-;   makensis jUPWR.nsi
-;   makensis /DVERSION=0.7.7 jUPWR.nsi      ; nadpisanie wersji
-; Zaklada gotowy payload w PAYLOAD (zmontowany jUPWR\ przez build.ps1).
+;   makensis LOS-stat.nsi
+;   makensis /DVERSION=0.7.7 LOS-stat.nsi   ; nadpisanie wersji
+; Zaklada gotowy payload w PAYLOAD (zmontowany LOS-stat\ przez build.ps1).
+; Do 1.4.x program nazywal sie jUPWR (zadanie 31). Stara instalacja ma wlasny
+; klucz deinstalacji, katalog i skroty, wiec instalator szuka tez jej
+; (LEGACY_APPNAME) i proponuje odinstalowanie, zeby nie zostaly dwa programy.
 
 !include FileFunc.nsh
 !insertmacro GetParent
 
-!define APPNAME    "jUPWR"
+!define APPNAME    "LOS-stat"
+!define LEGACY_APPNAME "jUPWR"                ; nazwa do wersji 1.4.x
 !define COMPANY    "Uniwersytet Przyrodniczy we Wroclawiu"
 !ifndef VERSION
-  !define VERSION  "1.4.3"                   ; wersja jUPWR (client/common/jupwr.ts)
+  !define VERSION  "1.5.0"                   ; wersja LOS-stat (client/common/jupwr.ts)
 !endif
-!define PAYLOAD    "..\..\build\dist\jUPWR"
+!define PAYLOAD    "..\..\build\dist\LOS-stat"
 !define ICON       "..\..\..\platform\app-icon.ico"
 
 Name "${APPNAME} ${VERSION}"
@@ -31,29 +35,41 @@ UninstPage uninstConfirm
 UninstPage instfiles
 
 !define UNINST_KEY "Software\Microsoft\Windows\CurrentVersion\Uninstall\${APPNAME}"
+!define LEGACY_UNINST_KEY "Software\Microsoft\Windows\CurrentVersion\Uninstall\${LEGACY_APPNAME}"
 
 Var ExistingUninstaller
+Var ExistingName
+Var ExistingKey
 Var ExistingVersion
 Var ExistingUninstallerCopy
 Var UninstallResult
 
 Function .onInit
-    ReadRegStr $ExistingUninstaller HKCU "${UNINST_KEY}" "UninstallString"
+    StrCpy $ExistingName "${APPNAME}"
+    StrCpy $ExistingKey "${UNINST_KEY}"
+    ReadRegStr $ExistingUninstaller HKCU $ExistingKey "UninstallString"
+    StrCmp $ExistingUninstaller "" 0 found
+    ; brak LOS-stat: sprawdz stara nazwe (jUPWR 1.4.x)
+    StrCpy $ExistingName "${LEGACY_APPNAME}"
+    StrCpy $ExistingKey "${LEGACY_UNINST_KEY}"
+    ReadRegStr $ExistingUninstaller HKCU $ExistingKey "UninstallString"
     StrCmp $ExistingUninstaller "" done
+
+found:
     ; wartosc bywa w cudzyslowach - IfFileExists by ja odrzucilo
     StrCpy $0 $ExistingUninstaller 1
     StrCmp $0 '"' 0 +2
     StrCpy $ExistingUninstaller $ExistingUninstaller -1 1
 
-    ReadRegStr $ExistingVersion HKCU "${UNINST_KEY}" "DisplayVersion"
+    ReadRegStr $ExistingVersion HKCU $ExistingKey "DisplayVersion"
     StrCmp $ExistingVersion "" 0 haveVersion
     StrCpy $ExistingVersion "nieznana"
 
 haveVersion:
     MessageBox MB_ICONQUESTION|MB_YESNO \
-        "Wykryto istniejaca instalacje ${APPNAME} $ExistingVersion.$\r$\n$\r$\nOdinstalowac ja przed instalacja ${APPNAME} ${VERSION}?" \
+        "Wykryto istniejaca instalacje $ExistingName $ExistingVersion.$\r$\n$\r$\nOdinstalowac ja przed instalacja ${APPNAME} ${VERSION}?" \
         /SD IDYES IDYES uninstallExisting
-    Abort "Instalacja przerwana. Odinstaluj poprzednia wersje ${APPNAME} albo uruchom instalator ponownie i potwierdz odinstalowanie."
+    Abort "Instalacja przerwana. Odinstaluj poprzednia wersje $ExistingName albo uruchom instalator ponownie i potwierdz odinstalowanie."
 
 uninstallExisting:
     IfFileExists $ExistingUninstaller 0 missingUninstaller
@@ -65,11 +81,11 @@ uninstallExisting:
     ExecWait '"$ExistingUninstallerCopy" /S _?=$0' $UninstallResult
     Delete $ExistingUninstallerCopy
     IntCmp $UninstallResult 0 done
-    Abort "Nie udalo sie odinstalowac poprzedniej wersji ${APPNAME}. Kod bledu: $UninstallResult"
+    Abort "Nie udalo sie odinstalowac poprzedniej wersji $ExistingName. Kod bledu: $UninstallResult"
 
 missingUninstaller:
     MessageBox MB_ICONEXCLAMATION|MB_OK \
-        "Wykryto wpis poprzedniej instalacji ${APPNAME}, ale nie znaleziono pliku odinstalowania:$\r$\n$ExistingUninstaller$\r$\n$\r$\nInstalator bedzie kontynuowal i nadpisze istniejace pliki." \
+        "Wykryto wpis poprzedniej instalacji $ExistingName, ale nie znaleziono pliku odinstalowania:$\r$\n$ExistingUninstaller$\r$\n$\r$\nInstalator bedzie kontynuowal i nadpisze istniejace pliki." \
         /SD IDOK
 
 done:
@@ -80,7 +96,7 @@ Section "install"
     File /r "${PAYLOAD}\*.*"
     File "/oname=app-icon.ico" "${ICON}"   ; ikona dla skrotow
 
-    ; skroty (ikona UPWr)
+    ; skroty (ikona aplikacji)
     CreateDirectory "$SMPROGRAMS\${APPNAME}"
     CreateShortcut  "$SMPROGRAMS\${APPNAME}\${APPNAME}.lnk" "$INSTDIR\bin\${APPNAME}.exe" "" "$INSTDIR\app-icon.ico"
     CreateShortcut  "$DESKTOP\${APPNAME}.lnk"               "$INSTDIR\bin\${APPNAME}.exe" "" "$INSTDIR\app-icon.ico"
@@ -96,7 +112,7 @@ Section "install"
     WriteRegDWORD HKCU "${UNINST_KEY}" "NoRepair" 1
 
     ; skojarzenie .omv (opcjonalne) - odkomentuj, jesli potrzebne
-    ; WriteRegStr HKCU "Software\Classes\.omv" "" "jUPWR.Dataset"
+    ; WriteRegStr HKCU "Software\Classes\.omv" "" "LOS-stat.Dataset"
 
     WriteUninstaller "$INSTDIR\uninstall.exe"
 SectionEnd

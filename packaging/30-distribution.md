@@ -6,9 +6,9 @@ Jak wydać gotowe installki i jak studenci mają je zainstalować — z uwzględ
 ## Kanał dystrybucji
 
 Rekomendacja: **GitHub Releases** w repo forka (tag = wersja, np. `v2.7.35.0`), pliki:
-- `jUPWR-<wersja>-arm64.dmg` (macOS Apple Silicon)
-- `jUPWR-<wersja>-x64-setup.exe` (Windows installer)
-- `jUPWR-<wersja>-x64-portable.zip` (Windows bez instalacji)
+- `LOS-stat-<wersja>-arm64.dmg` (macOS Apple Silicon)
+- `LOS-stat-<wersja>-x64-setup.exe` (Windows installer)
+- `LOS-stat-<wersja>-x64-portable.zip` (Windows bez instalacji)
 
 Alternatywa dla uczelni: dysk sieciowy / Teams / strona kursu. Pliki są duże
 (macOS ~0.5–1 GB po wbudowaniu R, Windows podobnie) — unikać załączników mailowych.
@@ -22,13 +22,13 @@ Niepodpisana i nienotaryzowana aplikacja zostanie zablokowana komunikatem typu
 *„aplikacja jest uszkodzona"* (efekt atrybutu kwarantanny po pobraniu z internetu).
 
 ### Instrukcja dla studenta (macOS)
-1. Otwórz pobrany `jUPWR-...arm64.dmg`, przeciągnij **jUPWR** do folderu **Programy** (Applications).
+1. Otwórz pobrany `LOS-stat-...arm64.dmg`, przeciągnij **LOS-stat** do folderu **Programy** (Applications).
 2. **Pierwsze uruchomienie:** kliknij ikonę jUPWR **prawym przyciskiem** (lub Ctrl+klik) → **Otwórz**
    → w oknie ostrzeżenia ponownie **Otwórz**. (Zwykłe dwukliknięcie za pierwszym razem nie pozwoli.)
 3. Jeśli pojawia się *„jUPWR jest uszkodzony i nie można go otworzyć"* — to atrybut kwarantanny.
    Otwórz **Terminal** i wykonaj:
    ```bash
-   xattr -dr com.apple.quarantine /Applications/jUPWR.app
+   xattr -dr com.apple.quarantine /Applications/LOS-stat.app
    ```
    po czym uruchom aplikację normalnie.
 
@@ -42,10 +42,10 @@ Niepodpisany `.exe` wywoła **Microsoft Defender SmartScreen**: *„System Windo
 komputer"*.
 
 ### Instrukcja dla studenta (Windows)
-1. Uruchom `jUPWR-...setup.exe`.
+1. Uruchom `LOS-stat-...setup.exe`.
 2. W oknie SmartScreen kliknij **Więcej informacji** → **Uruchom mimo to**.
 3. Przejdź przez instalator (instaluje do `%LocalAppData%\Programs\jUPWR` lub `Program Files`).
-4. Wariant portable: rozpakuj `.zip` i uruchom `jUPWR.exe` (uwaga: rozpakuj do stałej lokalizacji,
+4. Wariant portable: rozpakuj `.zip` i uruchom `LOS-stat.exe` (uwaga: rozpakuj do stałej lokalizacji,
    nie z wnętrza archiwum).
 
 > Po zakupie certyfikatu code-signing (OV/EV) ostrzeżenie zniknie (EV od razu, OV po zbudowaniu reputacji).

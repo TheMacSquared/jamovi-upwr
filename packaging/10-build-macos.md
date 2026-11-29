@@ -1,16 +1,16 @@
 # Build natywny macOS (Apple Silicon / arm64)
 
-Instrukcja budowania `jUPWR.app` (i `.dmg`) na macOS arm64. Komendy zebrane w skryptach
+Instrukcja budowania `LOS-stat.app` (i `.dmg`) na macOS arm64. Komendy zebrane w skryptach
 `packaging/scripts/macos/*.sh` — ten dokument je objaśnia i opisuje napotkane problemy.
 
 > **Status:** przetestowane end-to-end w sesji 2026-06 na macOS 26.5 (Tahoe), arm64, R 4.6.0.
 > Potwierdzono (wariant DEV, z systemowym R):
 > - wszystkie komponenty budują się (klient, 6 modułów, i18n, silnik C++, serwer Python),
-> - `jUPWR.app` startuje: serwer nasłuchuje (`listening across origin(s)`), klient i i18n
+> - `LOS-stat.app` startuje: serwer nasłuchuje (`listening across origin(s)`), klient i i18n
 >   serwowane przez HTTP (200), brak tracebacków,
 > - silnik ładuje R + RInside + moduł `jmv` (+ zależności) — `library(jmv)` OK,
 > - modyfikacje forka obecne w buildzie (np. opcja `boxMean`),
-> - `jUPWR-<wersja>-arm64.dmg` tworzy się i poprawnie montuje (~180 MB, bez wbudowanego R).
+> - `LOS-stat-<wersja>-arm64.dmg` tworzy się i poprawnie montuje (~180 MB, bez wbudowanego R).
 >
 > **Relokowalność (Faza R) — ZROBIONE i przetestowane** (`55-relocate.sh`): wbudowany R +
 > python-build-standalone + dyliby Homebrew; zależności Mach-O są przepisywane na `@rpath`, a audyt
@@ -28,9 +28,9 @@ cd packaging/scripts/macos
 ./25-i18n.sh           # kompilacja tłumaczeń
 ./40-engine.sh         # kompilacja jamovi-engine (C++)
 ./30-server.sh         # venv 3.12 + requirements + jamovi.core/server/readstat
-./50-assemble-app.sh   # montaż jUPWR.app (wariant DEV: systemowy R/Homebrew)
+./50-assemble-app.sh   # montaż LOS-stat.app (wariant DEV: systemowy R/Homebrew)
 ./55-relocate.sh       # RELOKACJA: wbuduj R + Python-standalone + dyliby (czysta maszyna)
-./60-package-dmg.sh    # jUPWR.dmg
+./60-package-dmg.sh    # LOS-stat.dmg
 ./70-jmo-jrisk.sh      # jRISK jako moduł opcjonalny -> dist/jRISK_<wersja>-macos-arm64.jmo
 ```
 
@@ -214,7 +214,7 @@ Kluczowe ustalenia o układzie (z `electron/app/main.js` + `server/.../utils/con
 
 Kroki:
 1. `npm install electron@<ver>` → `Electron.app`.
-2. kopia → `dist/jUPWR.app`, binarka `MacOS/Electron` → `MacOS/jUPWR`, Info.plist
+2. kopia → `dist/LOS-stat.app`, binarka `MacOS/Electron` → `MacOS/LOS-stat`, Info.plist
    (`CFBundleExecutable/Name/DisplayName=jUPWR`, `CFBundleIdentifier=pl.upwr.jupwr`).
 3. nasz kod: `@electron/asar pack electron/app Contents/Resources/app.asar` (zastępuje `default_app.asar`).
 4. payload → `Contents/Resources/jamovi/{client,server,python,modules,i18n,version}`;
@@ -225,7 +225,7 @@ Kroki:
 
 Uruchomienie do debugowania (widać logi serwera/silnika):
 ```bash
-"packaging/build/dist/jUPWR.app/Contents/MacOS/jUPWR"
+"packaging/build/dist/LOS-stat.app/Contents/MacOS/LOS-stat"
 ```
 
 ---

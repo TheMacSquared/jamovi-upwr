@@ -1,8 +1,8 @@
 <!DOCTYPE html>
-<html aria-label="jUPWR">
+<html aria-label="LOS-stat">
 <head>
     <meta charset="utf-8" />
-    <title>jUPWR</title>
+    <title>LOS-stat</title>
     <link href="main/main.css" type="text/css" rel="stylesheet">
     <script>
         if (window.customElements === undefined)
@@ -34,6 +34,9 @@
         #jupwr-splash img {
             width: min(420px, 70vw);
             height: auto;
+        }
+        #jupwr-splash img.jupwr-splash-logo {
+            width: min(300px, 55vw);
         }
         #jupwr-splash .jupwr-splash-text {
             font-size: 15px;
@@ -71,9 +74,10 @@
 </head>
 
 <body role="application" data-table-mode="spreadsheet" data-splitpanel-mode="mixed" accessible="false" focusMode="default" id="main-window">
-    <div id="jupwr-splash" role="status" aria-label="Uruchamianie jUPWR">
+    <div id="jupwr-splash" role="status" aria-label="Uruchamianie LOS-stat">
         <img src="./assets/upwr-logotyp-pl-poziomy.png" alt="Uniwersytet Przyrodniczy we Wrocławiu">
-        <div class="jupwr-splash-text">uruchamianie jUPWR…</div>
+        <img class="jupwr-splash-logo" src="./assets/logo-losstat-splash.svg" alt="LOS-stat: Laboratorium Obliczeń Steinhausa">
+        <div class="jupwr-splash-text">uruchamianie LOS-stat…</div>
         <div class="jupwr-splash-bar"></div>
         <div class="jupwr-splash-version"></div>
     </div>
@@ -82,7 +86,7 @@
 
     <div id="main" role="presentation">
         <div id="header" aria-hidden="true">
-            <div id="header-text" class="app-dragable">jUPWR<span class="header-file-name"></span></div>
+            <div id="header-text" class="app-dragable">LOS-stat<span class="header-file-name"></span></div>
             <div id="header-buttons" dir="ltr">
                 <div id="min-button" class="header-button">
                     <div class="header-button-icon"></div>

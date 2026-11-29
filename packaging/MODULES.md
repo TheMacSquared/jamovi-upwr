@@ -1,14 +1,14 @@
-# Rejestr modułów jUPWR
+# Rejestr modułów LOS-stat (dawniej jUPWR)
 
 Jedno miejsce z odpowiedzią na pytania: *jakie moduły istnieją, które są wbudowane
-w instalator, które doinstalowuje się osobno, w jakiej są wersji i pod którą wersję jUPWR
+w instalator, które doinstalowuje się osobno, w jakiej są wersji i pod którą wersję dystrybucji
 zostały ostatnio zbudowane*. Lista wydań: [`../CHANGELOG.md`](../CHANGELOG.md).
 Automatyczna kontrola spójności: `packaging/scripts/release-check.sh`.
 
-Stan buildów **jUPWR 1.4.3 / jamovi 28.17**:
-obraz Dockera oraz Windows — aplikacja i `.jmo` jRISK 0.4.7 i jSpace 0.3.4
-zbudowane 2026-11-26 (bez uruchomienia paczki). Aplikacja macOS i jej `.jmo`
-— do zbudowania. Buildy natywne na R 4.6.0 (nie 4.6.2:
+Stan buildów **LOS-stat 1.5.0 / jamovi 28.17** (pierwsze wydanie pod nową nazwą,
+do 1.4.3 jUPWR): obraz Dockera — patrz CHANGELOG; Windows i macOS — aplikacja
+i `.jmo` jRISK 0.4.7 i jSpace 0.3.4 do zbudowania. Wydanie 1.4.3 (2026-11-26):
+obraz Dockera i Windows zbudowane, macOS do zbudowania. Buildy natywne na R 4.6.0 (nie 4.6.2:
 biblioteka modułów jamovi istnieje tylko dla R 4.6.0). Poprzednie wydanie
 1.4.2 (2026-11-10) zbudowane na Windows 2026-11-10 i na macOS 2026-11-11.
 Wersji modułów nie podnosimy z powodu samej przebudowy.
@@ -78,7 +78,10 @@ z przypiętego snapshotu CRAN i pakuje je do `.jmo`. Moduł jest przez to samowy
 po sideloadzie (binaria CRAN sf/terra zawierają GDAL/GEOS/PROJ), ale plik `.jmo` jest
 dużo większy niż jRISK — to oczekiwane.
 
-## Macierz zgodności (moduły opcjonalne ↔ wydania jUPWR)
+## Macierz zgodności (moduły opcjonalne ↔ wydania)
+
+Pierwsza kolumna to wersja dystrybucji: do 1.4.3 jUPWR, od 1.5.0 LOS-stat
+(numeracja jest ciągła).
 
 `.jmo` jest budowany tym samym `jmc`/`jmvcore` co aplikacja, więc **przy każdym wydaniu
 jUPWR moduły opcjonalne trzeba przebudować i dołączyć do wydania**, nawet gdy ich kod się
@@ -91,6 +94,7 @@ Od jUPWR 1.1.0 (jamovi 28.11) `jmc` odrzuca jamovi 28.0–28.3: `.jmo` zbudowany
 
 | jUPWR | jamovi | jRISK | `.jmo` macOS | `.jmo` Windows |
 |---|---|---|---|---|
+| 1.5.0 | 28.17 | 0.4.7 | ⬜ do zbudowania | ⬜ do zbudowania |
 | 1.4.3 | 28.17 | 0.4.7 | ⬜ do zbudowania | ✅ 2026-11-26 |
 | 1.4.2 | 28.17 | 0.4.7 | ✅ 2026-11-18 | ⬜ pominięty (zastąpiony przez 1.4.3) |
 | 1.4.2 | 28.17 | 0.4.6 | ✅ 2026-11-11 | ✅ 2026-11-10 |
@@ -142,6 +146,7 @@ Od jUPWR 1.1.0 (jamovi 28.11) `jmc` odrzuca jamovi 28.0–28.3: `.jmo` zbudowany
 
 | jUPWR | jamovi | jSpace | `.jmo` macOS | `.jmo` Windows |
 |---|---|---|---|---|
+| 1.5.0 | 28.17 | 0.3.4 | ⬜ do zbudowania | ⬜ do zbudowania |
 | 1.4.3 | 28.17 | 0.3.4 | ⬜ do zbudowania | ✅ 2026-11-26 |
 | 1.4.2 | 28.17 | 0.3.4 | ✅ 2026-11-11 | ✅ 2026-11-10 |
 | 1.4.1 | 28.17 | 0.3.4 | ✅ 2026-11-08 | ✅ 2026-11-08 |

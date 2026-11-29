@@ -11,7 +11,7 @@ import { RibbonModel } from "../ribbon";
 import { Theme, defaultPaletteFor } from "../settings";
 import { sanitizeUiStyle } from '../../common/uistyle';
 import upwrLogo from '../../assets/upwr-logotyp-pl-poziomy.png';
-import { JUPWR_VERSION } from '../../common/jupwr';
+import { APP_NAME, JUPWR_VERSION } from '../../common/jupwr';
 import { shortVersion } from '../jupwrsplash';
 
 function selectOption(value: string, label: string) {
@@ -259,8 +259,8 @@ export class AppMenuButton extends EventDistributor {
             selectOption('minimal', _('Minimal')),
             selectOption('grid', _('Grid')),
             selectOption('presentation', _('Presentation')),
-            selectOption('jupwrJasny', _('jUPWR — light')),
-            selectOption('jupwrCiemny', _('jUPWR — dark')),
+            selectOption('jupwrJasny', _('LOS-stat — light')),
+            selectOption('jupwrCiemny', _('LOS-stat — dark')),
             selectOption('bw', _('Black & white')));
         $theme.append(this.$themeList);
         this.$themeList.addEventListener('click', event => event.stopPropagation())
@@ -273,8 +273,8 @@ export class AppMenuButton extends EventDistributor {
         this.$paletteList = h('select', { 'aria-labelledby': paletteId },
             selectOption('jmv', 'jmv'),
             selectOption('okabeito', _('Okabe-Ito')),
-            selectOption('jupwrJasny', _('jUPWR — light')),
-            selectOption('jupwrCiemny', _('jUPWR — dark')),
+            selectOption('jupwrJasny', _('LOS-stat — light')),
+            selectOption('jupwrCiemny', _('LOS-stat — dark')),
             // Catppuccin flavour names are proper names, not translated
             selectOption('ctpLatte', 'Catppuccin Latte'),
             selectOption('ctpMocha', 'Catppuccin Mocha'),
@@ -355,9 +355,9 @@ export class AppMenuButton extends EventDistributor {
             $versionText);
         $menu.append($version);
 
-        $versionText.innerText = `jUPWR ${ JUPWR_VERSION }`;
+        $versionText.innerText = `${ APP_NAME } ${ JUPWR_VERSION }`;
         host.version.then(version => {
-            $versionText.innerText = `jUPWR ${ JUPWR_VERSION } (jamovi ${ shortVersion(version) })`;
+            $versionText.innerText = `${ APP_NAME } ${ JUPWR_VERSION } (jamovi ${ shortVersion(version) })`;
         });
 
         $syntaxModeCheck.addEventListener('change', event => this.model.settings().setSetting('syntaxMode', $syntaxModeCheck.checked));

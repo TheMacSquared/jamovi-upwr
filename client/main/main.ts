@@ -47,6 +47,7 @@ import Store from './store';
 import DatasetInfo from './datasetinfo';
 import { setupCardHeaders, setupEditorPlacement } from './uicards';
 import { initSplash, hideSplash } from './jupwrsplash';
+import { APP_NAME } from '../common/jupwr';
 import { relocate } from './relocate';
 
 declare global {
@@ -731,7 +732,7 @@ ready(async() => {
             $fileName.textContent = title;
             // jUPWR: the OS window / browser tab carries the distribution name,
             // like the in-app header does (index.html), not the bare file name
-            document.title = title ? `jUPWR - ${ title }` : 'jUPWR';
+            document.title = title ? `${ APP_NAME } - ${ title }` : APP_NAME;
         }
     });
 

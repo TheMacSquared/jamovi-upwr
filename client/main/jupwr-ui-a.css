@@ -78,11 +78,13 @@
 
 [data-ui-style="a"] .jmv-ribbon-body {
     background-color: var(--jupwr-surface);
-    /* tall enough for the stacked small buttons (Filtry / Wstaw / Usuń, 2 × 24 px):
-       the body must not overflow vertically, or a scrollbar gutter and a
-       scrollable top edge appear */
-    height: 60px;
-    padding: 4px 8px;
+    /* just tall enough for the stacked small buttons (Wstaw / Usuń in Dane,
+       Zmienne and the text tools in Edytuj: 48 px) plus the 1 px border, so
+       no vertical padding; the body must not overflow vertically, or a
+       scrollbar gutter and a scrollable top edge appear. All tabs share the
+       height so the sheet below does not jump when switching tabs. */
+    height: 50px;
+    padding: 0 8px;
     box-sizing: border-box;
     align-items: center;
     gap: 2px;

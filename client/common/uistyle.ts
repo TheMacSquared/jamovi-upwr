@@ -12,8 +12,13 @@ export const UI_STYLE_CLASSIC = 'classic';
 // tokens (common/jupwr-colors.css)
 export const UI_STYLES = [ UI_STYLE_CLASSIC, 'a', 'a-dim' ];
 
+// Style used until the user picks one in the preferences (LOS-stat 1.5.0:
+// light, was classic). An explicit choice, classic included, is stored in the
+// settings and wins; an unknown stored value also falls back to this.
+export const UI_STYLE_DEFAULT = 'a';
+
 export function sanitizeUiStyle(style: unknown): string {
-    return typeof style === 'string' && UI_STYLES.includes(style) ? style : UI_STYLE_CLASSIC;
+    return typeof style === 'string' && UI_STYLES.includes(style) ? style : UI_STYLE_DEFAULT;
 }
 
 export function applyUiStyle(style: unknown) {

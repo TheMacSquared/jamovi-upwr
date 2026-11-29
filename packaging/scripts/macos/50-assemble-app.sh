@@ -29,12 +29,14 @@ log "Tworzenie $APP ..."
 rm -rf "$APP"; mkdir -p "$DIST"
 cp -R "$ELECTRON_APP" "$APP"
 
-# przemianowanie binarki na jUPWR + aktualizacja Info.plist
+# przemianowanie binarki na LOS-stat + aktualizacja Info.plist
 mv "$MACOS/Electron" "$MACOS/$APP_NAME"
 PLIST="$APP/Contents/Info.plist"
 /usr/libexec/PlistBuddy -c "Set :CFBundleExecutable $APP_NAME" "$PLIST"
 /usr/libexec/PlistBuddy -c "Set :CFBundleName $APP_NAME" "$PLIST" 2>/dev/null || /usr/libexec/PlistBuddy -c "Add :CFBundleName string $APP_NAME" "$PLIST"
 /usr/libexec/PlistBuddy -c "Set :CFBundleDisplayName $APP_NAME" "$PLIST" 2>/dev/null || /usr/libexec/PlistBuddy -c "Add :CFBundleDisplayName string $APP_NAME" "$PLIST"
+# CFBundleIdentifier zostaje pl.upwr.jupwr mimo zmiany nazwy na LOS-stat (zadanie 31):
+# jest niewidoczny, a jego zmiana zrobiłaby z programu nową aplikację dla systemu.
 /usr/libexec/PlistBuddy -c "Set :CFBundleIdentifier pl.upwr.jupwr" "$PLIST" 2>/dev/null || true
 /usr/libexec/PlistBuddy -c "Set :CFBundleIconFile app-icon.icns" "$PLIST" 2>/dev/null || /usr/libexec/PlistBuddy -c "Add :CFBundleIconFile string app-icon.icns" "$PLIST"
 # wersja jUPWR (0.5.1), nie bazowego jamovi

@@ -1,5 +1,5 @@
 #!/bin/bash
-# Faza G — zapakowanie jUPWR.app do jUPWR.dmg (create-dmg).
+# Faza G — zapakowanie LOS-stat.app do LOS-stat.dmg (create-dmg).
 # UWAGA: .dmg dziedziczy relokowalność .app. Wariant DEV (50-assemble-app.sh) zależy od
 # /opt/homebrew i systemowego R — działa tylko na maszynach z tym samym środowiskiem.
 # Do dystrybucji studentom najpierw uczyń .app relokowalną (patrz 10-build-macos.md → Relokowalność).

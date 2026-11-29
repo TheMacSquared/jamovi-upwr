@@ -17,7 +17,10 @@ const ini = require('./ini');
 const tmp = require('./tmp');
 
 app.allowRendererProcessReuse = true;
-app.setName('jUPWR');
+app.setName('LOS-stat');
+// The user data directory keeps its jUPWR name on purpose (task 31): the
+// distribution was renamed to LOS-stat in 1.5.0, and moving the directory
+// would lose the preferences (palette, interface style, recovery interval).
 app.setPath('userData', path.join(app.getPath('appData'), 'jUPWR'));
 
 // required to hide the application menu on linux

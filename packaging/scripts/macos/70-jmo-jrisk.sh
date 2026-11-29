@@ -32,4 +32,4 @@ node "$JMC" --build "$REPO_ROOT/jRISK" \
     --assume-app-version "$JAMOVI_VERSION" \
     --skip-deps
 [ -f "$JMO" ] || die "Plik .jmo nie powstał"
-log "OK — $JMO ($(du -h "$JMO" | cut -f1)). Instalacja w jUPWR: Moduły → Sideload."
+log "OK — $JMO ($(du -h "$JMO" | cut -f1)). Instalacja w LOS-stat: Moduły → Sideload."

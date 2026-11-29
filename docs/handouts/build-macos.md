@@ -1,6 +1,6 @@
 # Build natywny macOS — procedura
 
-Powtarzalna procedura budowania paczki jUPWR na macOS arm64: `jUPWR.app`, `.dmg`
+Powtarzalna procedura budowania paczki jUPWR na macOS arm64: `LOS-stat.app`, `.dmg`
 oraz pliki `.jmo` modułów opcjonalnych.
 
 **Kiedy:** przy każdym wydaniu jUPWR. `.jmo` jest kompilowany tym samym `jmc`/`jmvcore`
@@ -66,7 +66,7 @@ bash packaging/scripts/macos/20-modules.sh       # jmvcore + moduly wbudowane (j
 bash packaging/scripts/macos/25-i18n.sh          # tlumaczenia
 bash packaging/scripts/macos/30-server.sh        # Python 3.12 + jamovi.core/server
 bash packaging/scripts/macos/40-engine.sh        # silnik C++
-bash packaging/scripts/macos/50-assemble-app.sh  # montaz jUPWR.app (wariant DEV)
+bash packaging/scripts/macos/50-assemble-app.sh  # montaz LOS-stat.app (wariant DEV)
 bash packaging/scripts/macos/55-relocate.sh      # RELOKOWALNOSC + ponowny podpis
 bash packaging/scripts/macos/60-package-dmg.sh   # .dmg
 bash packaging/scripts/macos/70-jmo-jrisk.sh     # .jmo jRISK
@@ -76,7 +76,7 @@ bash packaging/scripts/macos/71-jmo-jspace.sh    # .jmo jSpace
 Moduły wewnętrzne (jRol, jPomiar, jWody: skrypty `72`–`74`) są poza wydaniem —
 nie buduj ich przy wydaniu.
 
-Artefakty: `packaging/build/dist/` — `jUPWR.app`, `jUPWR-<wersja>-arm64.dmg`,
+Artefakty: `packaging/build/dist/` — `LOS-stat.app`, `LOS-stat-<wersja>-arm64.dmg`,
 `jRISK_<wersja>-macos-arm64.jmo`, `jSpace_<wersja>-macos-arm64.jmo`.
 
 **Kroku 55 nie pomijaj.** Po `50` aplikacja działa tylko na maszynie deweloperskiej —
@@ -148,8 +148,8 @@ wystarczą **krytyczne**.
 brak R, crash przy starcie silnika). Diagnostyka na zbudowanej paczce:
 
 ```bash
-otool -L packaging/build/dist/jUPWR.app/Contents/MacOS/jamovi-engine | grep -E 'homebrew|/opt/|/usr/local'
-codesign --verify --deep --strict packaging/build/dist/jUPWR.app
+otool -L packaging/build/dist/LOS-stat.app/Contents/MacOS/jamovi-engine | grep -E 'homebrew|/opt/|/usr/local'
+codesign --verify --deep --strict packaging/build/dist/LOS-stat.app
 ```
 
 Pierwsze polecenie ma nic nie zwrócić (żadnych ścieżek Homebrew), drugie ma przejść bez

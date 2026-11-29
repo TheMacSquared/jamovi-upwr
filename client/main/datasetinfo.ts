@@ -4,6 +4,7 @@ import ActionHub from './actionhub';
 import { h, url } from '../common/htmlelementcreator';
 import type Instance from './instance';
 import { findDataset, type DatasetDefinition } from './datasetdocs';
+import { APP_NAME } from '../common/jupwr';
 
 class DatasetInfo extends HTMLElement {
     private instance: Instance;
@@ -132,7 +133,7 @@ class DatasetInfo extends HTMLElement {
             const nodes: Node[] = [list];
             if (documentation.changesDate)
                 nodes.push(h('p', {}, 'Data zmian: ' + documentation.changesDate));
-            this.addSection('Zmiany w jUPWR', ...nodes);
+            this.addSection(`Zmiany w ${ APP_NAME }`, ...nodes);
         }
 
         if (documentation.provenance) {

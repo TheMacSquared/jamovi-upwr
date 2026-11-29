@@ -1,7 +1,7 @@
 'use strict';
 import { htmlTrusted }  from './htmlelementcreator';
 import upwrLogo from '../assets/upwr-logotyp-pl-poziomy.png';
-import { JUPWR_VERSION } from './jupwr';
+import { APP_NAME, JUPWR_VERSION } from './jupwr';
 
 class jamoviIcon {
     el: HTMLElement;
@@ -10,7 +10,7 @@ class jamoviIcon {
         this.el = htmlTrusted(`<div class="icon-info-box">
             <div class="icon-version">
                 <img class="icon-logo" src="${upwrLogo}" alt="UPWr">
-                <div class="version-text">jUPWR ${JUPWR_VERSION} <span class="version-jamovi">(jamovi <span id="version"></span>)</span></div>
+                <div class="version-text">${APP_NAME} ${JUPWR_VERSION} <span class="version-jamovi">(jamovi <span id="version"></span>)</span></div>
             </div>
         </div>`);
         this.el.querySelector('#version').textContent = this.cleanVersion(version);

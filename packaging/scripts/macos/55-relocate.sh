@@ -1,5 +1,5 @@
 #!/bin/bash
-# Faza R — uczyń jUPWR.app RELOKOWALNĄ (działającą na czystym Macu bez Homebrew i bez R).
+# Faza R — uczyń LOS-stat.app RELOKOWALNĄ (działającą na czystym Macu bez Homebrew i bez R).
 # Operuje na gotowej .app z 50-assemble-app.sh. Trzy zależności wbudowywane:
 #   1) Python  -> python-build-standalone (relokowalny)
 #   2) dylib-y Homebrew (silnik + core.so) -> Resources/jamovi/libs
