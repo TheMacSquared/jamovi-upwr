@@ -295,7 +295,7 @@ wskazane dla niego w spisie. Nowe zadania i zmiany statusu wpisuj w
 | 15 | Testy t jUPWR | jTestyT | zrobione |
 | 16 | Przegląd not pod tabelami | jANOVA, jTestyT, jCzest, jRol | zrobione poza jRol |
 | 17 | Częstości jUPWR | jCzest, jEksplor | zrobione |
-| 18 | Tryb szeroki w wykresach | scatr | OTWARTE: etap 4 (`dens`); etap 3 (`jmvbar`) zrobiony |
+| 18 | Tryb szeroki w wykresach | scatr | zrobione |
 | 19 | Opis zastosowanych metod | jmvcore, wszystkie moduły kursu | zrobione |
 | 20 | Bibliografia pakietów i zbiorów | wszystkie, klient | zrobione (bez literatury metod) |
 | 21 | Elementy wyników 28.4+ (Text, Svg, vector, File) | jmvcore, jEksplor, scatr | OTWARTE: vector w jEksplor i scatr zrobione; reszta do decyzji |

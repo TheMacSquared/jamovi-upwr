@@ -5,7 +5,7 @@ zgodności modułów opcjonalnych: [`packaging/MODULES.md`](packaging/MODULES.md
 
 ## Niewydane (linia latest, po 1.4.3)
 
-Moduły: scatr 2.9.16 (wbudowany).
+Moduły: scatr 2.9.17 (wbudowany).
 
 Nowe:
 - Wykres słupkowy: tryb „Kilka zmiennych” dla kilku kolumn jakościowych
@@ -14,6 +14,10 @@ Nowe:
   kategoria pierwszej kolumny. Zmienna grupująca daje słupki obok siebie.
   Braki są usuwane osobno w każdej kolumnie, a „Wyklucz przypadki” zostawia
   tylko wiersze kompletne. Tryb składni odtwarza wykres przez `pivot_longer`.
+- Wykres gęstości: format danych „Kilka zmiennych”. Każda kolumna liczbowa
+  daje osobną krzywą, a „Rozdzielone wykresy” rysują osobny panel dla każdej
+  kolumny. Braki są usuwane osobno w każdej kolumnie, a przy różnej liczbie
+  obserwacji pojawia się informacja z licznościami.
 
 ## 1.4.3 — 2026-11-26 (linia latest, jamovi 28.17)
 

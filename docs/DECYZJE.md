@@ -325,7 +325,7 @@ Ukrywanie jmv w `JUPWR_HIDDEN_ANALYSES`: `jmv::contTables`, `jmv::contTablesPair
 w .a.yaml jmv, czyli camelCase). Grupa „Częstości" w `groupOrder`
 (`client/main/ribbon/analysetab.ts`) w miejscu dzisiejszego `Frequencies: 70`.
 
-### Zadanie 18: wykresy — tryb „szeroki" (kilka zmiennych) w scatr — CZĘŚCIOWO (2026-10-22: kategoria Profile)
+### Zadanie 18: wykresy — tryb „szeroki" (kilka zmiennych) w scatr — ZROBIONE (etapy 1–4, ostatni 2026-11-29)
 Diagnoza (2026-09-04): z 26 wykresów w `plots/` tylko trzy przyjmują kilka zmiennych
 naraz (`parcoord`, `radar`, `corrgram` — pole `vars`); reszta wymaga jednej zmiennej
 plus grupującej, czyli formatu DŁUGIEGO. Danych z powtórzonymi pomiarami w formacie
@@ -401,7 +401,14 @@ z danych, nie ze starego stanu.
 PUŁAPKA środowiska: WSL ma R 4.6.2, a jmc zna tylko migawkę 4.6.0
 (`compilerr.js` → „reading 'arch_urls'”), więc `test-statistics.sh` pada
 lokalnie przed testami; obejście = kopia jmc w /tmp z fallbackiem na 4.6.0.
-Zostaje: etap 4 — `dens` (`ridge` ukryty 2026-10-26).
+ETAP 4 ZROBIONY 2026-11-29 (scatr 2.9.17, niewydane): `dens` ma `mode`
+(long / wide, ModeSelector jak violin) i `vars`; kolumny zastępują zmienną
+grupującą (krzywa na kolumnę, `densFacet` = panel na kolumnę, pole aktywne
+przez `enable: (group || mode:wide)`), legenda bez tytułu, oś X „Wartość”.
+Braki osobno w każdej kolumnie (`wideToLong()`), nota z licznościami.
+Świadomie bez „Wyklucz przypadki” (dens nie miał tej opcji) i bez
+grupującej w trybie szerokim. `var` dostało `default: null` (inaczej wrapper R
+wymaga `var` także w trybie szerokim). ZADANIE 18 ZAMKNIĘTE.
 
 ### Zadanie 19: „Opis zastosowanych metod" — dynamiczne podsumowanie per analiza (ZREALIZOWANE: jCzest 0.2.0, jTestyT 0.3.0, jANOVA 0.4.0)
 Diagnoza (2026-09-04): noty pod tabelami i teksty UI w przebudowanych modułach
