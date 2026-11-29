@@ -379,8 +379,29 @@ pod group2. Składnia `jmvbox`: `tidyr::pivot_longer` w `generateDataPrepCode`.
 Bez linii łączących tę samą osobę (decyzja; tę rolę pełni `slope`). PUŁAPKA:
 wrappery scatr rozwiązują argumenty przez NSE — `vars = cols` szuka kolumny
 „cols”; w testach podawać wektor wprost. Testy: `tests/testthat/testwide.R`.
-Zostaje: etap 3 — `jmvbar` dla kilku kolumn jakościowych (wybór kategorii
-„zdarzenie”, wzór jCzest `zalezne`), etap 4 — `dens` (`ridge` ukryty 2026-10-26).
+ETAP 3 ZROBIONY 2026-11-29 (scatr 2.9.16, niewydane): `jmvbar` ma tryb
+`wide` („Kilka zmiennych”, czwarty w ModeSelectorze obok ukrytego
+Kategorialne) z opcjami `vars` (kolumny jakościowe), `wideEvent` (Level bez
+`variable`; `jamovi/js/jmvbar.js` ustawia selektor na pierwszą kolumnę,
+`defaultLevelIndex: 1`), `wideStat` (`percent` domyślnie / `count`)
+i `wideGroup` (słupki obok siebie, udział w obrębie kolumny i grupy).
+Decyzje: jeden słupek na kolumnę = udział albo liczność WYBRANEJ kategorii
+(nie wszystkich kategorii, tę rolę pełni stackbar); braki osobno w każdej
+kolumnie, „Wyklucz przypadki” = wiersze kompletne we wszystkich kolumnach
+i w grupującej (jak `wideToLong()`); kategoria spoza wszystkich kolumn →
+domyślna (`wideEventLevel()` w `utils.R`, wzór `.eventLevel` z jCzest); bez
+słupków błędu (wykres prosty). Wspólne `wideCategoriesToLong()` w `utils.R`,
+składnia w `generateDataPrepCode(..., wideEvent =)` (`pivot_longer`, potem
+`100 * mean(value == …)` — ta sama arytmetyka co w `.b.R`, żeby porównanie
+`layer_data` było dokładne). Testy: `testwide.R`; dane ręczne
+`packaging/tests/manual/jmvbar-kilka-zmiennych.{csv,md}`.
+PUŁAPKA: przy rysowaniu `self$data` jest puste, więc wybraną kategorię
+(tytuł osi Y) niesie kolumna `.event` stanu wykresu; `.run` liczy ją zawsze
+z danych, nie ze starego stanu.
+PUŁAPKA środowiska: WSL ma R 4.6.2, a jmc zna tylko migawkę 4.6.0
+(`compilerr.js` → „reading 'arch_urls'”), więc `test-statistics.sh` pada
+lokalnie przed testami; obejście = kopia jmc w /tmp z fallbackiem na 4.6.0.
+Zostaje: etap 4 — `dens` (`ridge` ukryty 2026-10-26).
 
 ### Zadanie 19: „Opis zastosowanych metod" — dynamiczne podsumowanie per analiza (ZREALIZOWANE: jCzest 0.2.0, jTestyT 0.3.0, jANOVA 0.4.0)
 Diagnoza (2026-09-04): noty pod tabelami i teksty UI w przebudowanych modułach

@@ -3,6 +3,18 @@
 Numeracja jUPWR jest niezależna od wersji jamovi (plik `version`). Rejestr modułów i macierz
 zgodności modułów opcjonalnych: [`packaging/MODULES.md`](packaging/MODULES.md).
 
+## Niewydane (linia latest, po 1.4.3)
+
+Moduły: scatr 2.9.16 (wbudowany).
+
+Nowe:
+- Wykres słupkowy: tryb „Kilka zmiennych” dla kilku kolumn jakościowych
+  (np. pomiary przed–po w formacie szerokim). Każda kolumna daje jeden słupek
+  z udziałem albo licznością wybranej kategorii. Domyślnie wybrana jest druga
+  kategoria pierwszej kolumny. Zmienna grupująca daje słupki obok siebie.
+  Braki są usuwane osobno w każdej kolumnie, a „Wyklucz przypadki” zostawia
+  tylko wiersze kompletne. Tryb składni odtwarza wykres przez `pivot_longer`.
+
 ## 1.4.3 — 2026-11-26 (linia latest, jamovi 28.17)
 
 Moduły: distrACTION 1.5.3 (wbudowany), jRISK 0.4.7 (opcjonalny `.jmo`); jSpace

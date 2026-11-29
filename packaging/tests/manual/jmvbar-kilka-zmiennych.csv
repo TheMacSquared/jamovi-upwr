@@ -1,0 +1,13 @@
+id,grupa,przed,po,po_pol_roku,ocena_przed,ocena_po
+1,kontrolna,nie,nie,nie,dst,dst
+2,kontrolna,nie,tak,nie,db,db
+3,kontrolna,tak,tak,tak,bdb,bdb
+4,kontrolna,nie,,nie,dst,db
+5,kontrolna,nie,nie,tak,ndst,dst
+6,kontrolna,tak,tak,,db,db
+7,szkolenie,nie,tak,tak,dst,db
+8,szkolenie,nie,tak,tak,ndst,db
+9,szkolenie,tak,tak,tak,db,bdb
+10,szkolenie,,tak,nie,dst,bdb
+11,szkolenie,nie,tak,tak,dst,db
+12,szkolenie,nie,nie,tak,db,bdb
