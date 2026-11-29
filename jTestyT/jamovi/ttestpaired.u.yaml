@@ -85,3 +85,17 @@ children:
               - type: CheckBox
                 name: qq
 
+  - type: CollapseBox
+    label: Zaawansowane
+    collapsed: true
+    stretchFactor: 1
+    children:
+      - type: LayoutBox
+        margin: large
+        stretchFactor: 1
+        children:
+          - type: Label
+            label: Testy
+            children:
+              - type: CheckBox
+                name: sign

@@ -5,7 +5,7 @@ zgodności modułów opcjonalnych: [`packaging/MODULES.md`](packaging/MODULES.md
 
 ## Niewydane (linia latest, po 1.4.3)
 
-Moduły: scatr 2.9.17 (wbudowany).
+Moduły: scatr 2.9.17, jTestyT 0.4.9 (wbudowane).
 
 Nowe:
 - Wykres słupkowy: tryb „Kilka zmiennych” dla kilku kolumn jakościowych
@@ -18,6 +18,9 @@ Nowe:
   daje osobną krzywą, a „Rozdzielone wykresy” rysują osobny panel dla każdej
   kolumny. Braki są usuwane osobno w każdej kolumnie, a przy różnej liczbie
   obserwacji pojawia się informacja z licznościami.
+- Testy t (jedna próba, próby sparowane): test znaków w sekcji
+  „Zaawansowane”. Dokładny test dwumianowy liczby różnic dodatnich, bez
+  założenia symetrii rozkładu różnic; różnice równe zeru są pomijane.
 
 ## 1.4.3 — 2026-11-26 (linia latest, jamovi 28.17)
 

@@ -287,7 +287,7 @@ wskazane dla niego w spisie. Nowe zadania i zmiany statusu wpisuj w
 | mapa 1.0.0 | Kurs podstawowy: jperm, jCI (+jboot), jEksplor, jRegr, podział jCI ↔ jTestyT | jperm, jCI, jEksplor, jRegr, jTestyT | zrobione |
 | 8 | Doświadczalnictwo rolnicze | jRol (wewnętrzny) | zrobione |
 | 9 | Rozszerzenia statystyk opisowych | jEksplor | zrobione |
-| 10 | Testy nieparametryczne | jANOVA, jmv, `jNiepar` | OTWARTE: część poza ANOVA |
+| 10 | Testy nieparametryczne | jANOVA, jTestyT | zrobione (zakres zawężony: test znaków) |
 | 11 | Szeregi czasowe | `jSzereg` (nowy) | OTWARTE: nierozpoczęte |
 | 12 | Moc testu i liczebność próby | `jMoc` (nowy) | OTWARTE: nierozpoczęte |
 | 13 | Wstęp do uczenia maszynowego | `jML` (nowy) | OTWARTE: nierozpoczęte |

@@ -31,6 +31,18 @@ wilcoxOne <- function(x, mu = 0, hypothesis = "different") {
         est = unname(w$estimate) - mu, es = r, esLabel = "r rangowo-dwuseryjne")
 }
 
+# Sign test (task 10): exact binomial test on the number of positive
+# differences; zero differences are dropped. Unlike Wilcoxon it does not
+# assume a symmetric distribution, so it tests the median.
+signTest <- function(x, mu = 0, hypothesis = "different") {
+    dif <- x - mu
+    nPos <- sum(dif > 0); nNeg <- sum(dif < 0); n <- nPos + nNeg
+    if (n == 0) stop("wszystkie różnice są równe zeru")
+    b <- stats::binom.test(nPos, n, p = 0.5, alternative = altR(hypothesis))
+    list(test = "Znaków", stat = nPos, df = NA, p = b$p.value,
+        est = stats::median(x) - mu, es = (nPos - nNeg) / n, esLabel = "(n₊ − n₋) / n")
+}
+
 # ---------------------------------------------------------------------------
 # Two independent groups
 # ---------------------------------------------------------------------------
@@ -105,8 +117,9 @@ qqPlotResid <- function(image, ggtheme, theme) {
 # Methods description shared by the three analyses (jmvcore::metodyNew)
 # ---------------------------------------------------------------------------
 
-# kind: "one" | "two" | "paired"; homog: only ttesttwo has the option (o$homog would throw elsewhere)
-metodyWspolne <- function(m, o, kind, diffLab, homog = FALSE) {
+# kind: "one" | "two" | "paired"; homog: only ttesttwo has the option, sign only
+# ttestone/ttestpaired (o$homog or o$sign would throw where the option is missing)
+metodyWspolne <- function(m, o, kind, diffLab, homog = FALSE, sign = FALSE) {
     what <- if (kind == "one") "średnia − wartość testowa" else "różnica"
     m$add("Testy", "%s; H₁: %s.", diffLab, altLabel(o$hypothesis, what))
     if (isTRUE(o$nonpar))
@@ -118,8 +131,11 @@ metodyWspolne <- function(m, o, kind, diffLab, homog = FALSE) {
           switch(kind, one = "(średnia − wartość testowa) / SD",
                  two = "różnica średnich / łączone SD (Studenta)",
                  paired = "średnia różnica / SD różnic"))
+    m$addIf(sign, "Testy", "Test znaków: dokładny test dwumianowy liczby różnic dodatnich (p = 0,5), różnice równe zeru pomijane; statystyka = liczba różnic dodatnich, oszacowanie = %s.",
+            if (kind == "one") "mediana − wartość testowa" else "mediana różnic")
     m$addIf(o$nonpar, "Wielkość efektu", "Dla testu rangowego: r rangowo-dwuseryjne (%s).",
             if (kind == "two") "2U / (n₁ n₂) − 1, dodatnie, gdy pierwsza grupa ma wyższe wartości" else "z sumy rang dodatnich i ujemnych")
+    m$addIf(sign, "Wielkość efektu", "Dla testu znaków: (n₊ − n₋) / (n₊ + n₋), od −1 do 1.")
     m$add("Wielkość efektu", "Przedziały ufności dla różnicy i d Cohena, bootstrap i wykres estymacyjny: menu „Przedziały ufności” (%s).",
           switch(kind, one = "Średnia", two = "Różnica średnich", paired = "Średnia różnic"))
     m$addIf(o$desc, "Dodatkowe", "Statystyki opisowe: n, średnia, mediana, SD, SE%s.",

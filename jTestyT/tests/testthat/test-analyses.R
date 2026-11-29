@@ -60,3 +60,35 @@ test_that("a variable paired with itself and a repeated pair do not break the an
     only <- jTestyT:::ttestpaired(data = w, pairs = list(list(i1 = "po", i2 = "po")))
     expect_equal(nrow(only$ttest$asDF), 0)
 })
+
+test_that("test znakow: dwumianowy na znakach, zera pomijane, wylaczony domyslnie", {
+    x <- c(1.2, 3.4, -0.5, 2.0, 0, 5.1, 2.2, -1.0, 4.4, 0.3)
+    expect_equal(nrow(jTestyT:::ttestone(data = data.frame(x = x), vars = "x")$ttest$asDF), 1)
+    tt <- jTestyT:::ttestone(data = data.frame(x = x), vars = "x", student = FALSE, sign = TRUE)$ttest$asDF
+    expect_equal(tt$test, "Znaków")
+    expect_equal(tt$stat, 7)
+    expect_equal(tt$p, binom.test(7, 9)$p.value)
+    expect_equal(tt$est, median(x))
+    expect_equal(tt$es, (7 - 2) / 9)
+    # one-sided and the test value: differences from mu, not the raw values
+    g <- jTestyT:::ttestone(data = data.frame(x = x), vars = "x", student = FALSE, sign = TRUE,
+                            testValue = 1, hypothesis = "greater")$ttest$asDF
+    expect_equal(g$stat, sum(x > 1))
+    expect_equal(g$p, binom.test(sum(x > 1), sum(x != 1), alternative = "greater")$p.value)
+    expect_equal(g$est, median(x) - 1)
+
+    w <- data.frame(przed = sleep$extra[sleep$group == 1], po = sleep$extra[sleep$group == 2])
+    pr <- jTestyT:::ttestpaired(data = w, pairs = list(list(i1 = "przed", i2 = "po")), sign = TRUE, metody = TRUE)
+    tp <- pr$ttest$asDF
+    d <- w$przed - w$po
+    expect_equal(tp$test, c("t Studenta (pary)", "Znaków"))
+    expect_equal(tp$p[2], binom.test(sum(d > 0), sum(d != 0))$p.value)
+    expect_equal(tp$est[2], median(d))
+    expect_match(pr$metody$content, "Test znaków")
+})
+
+test_that("test znakow: same zera daja note zamiast bledu", {
+    tt <- jTestyT:::ttestone(data = data.frame(x = c(2, 2, 2)), vars = "x", testValue = 2, student = FALSE, sign = TRUE)$ttest
+    expect_equal(nrow(tt$asDF), 0)
+    expect_match(paste(unlist(lapply(tt$notes, function(n) n$note)), collapse = " "), "równe zeru")
+})

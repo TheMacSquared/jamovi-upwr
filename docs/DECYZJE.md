@@ -171,16 +171,34 @@ w menu Eksploracja: „Szereg rozdzielczy" (klasy wg Sturgesa/liczby/szerokości
 tabela liczności i częstości skumulowanych, średnia/dominanta/mediana
 interpolowane z szeregu). Nie przywracać CI dla średniej (jest w jCI).
 
-### Zadanie 10: testy nieparametryczne (wariant C — hybryda) — CZĘŚĆ ANOVA ZREALIZOWANA w jANOVA
+### Zadanie 10: testy nieparametryczne (wariant C — hybryda) — ZROBIONE (zakres zawężony 2026-11-29)
 Część ANOVA (Kruskal-Wallis z ε² i Dunnem, Jonckheere-Terpstra, test mediany
 Mooda, Friedman z W Kendalla, Nemenyi/Conover, test Page'a oraz ART — aligned
 rank transform dla układów czynnikowych, własna implementacja zwalidowana
 z ARTool) jest w jANOVA jako przełączniki w panelach „ANOVA" i „ANOVA
 powtórzonych pomiarów"; jmv::anovanp i jmv::anovarmnp ukryte w kliencie.
-Pozostaje: checkboxy w jmv: test znaków (ttestps, ttestones), K-S dwóch prób
-i test mediany Mooda (ttestis); testy bez naturalnego miejsca w małym module
-wbudowanym `jNiepar/` (menu „Nieparametryczne"): Q Cochrana, test serii,
-K-S/Lillieforsa jednej próby, Fligner-Killeen i Ansari-Bradley. Czyste R.
+
+Zawężenie 2026-11-29. Testy t jmv są ukryte, więc dodatki trafiają do jTestyT,
+nie do jmv. Zbyt wiele testów przeładowuje panel, a studenci i tak pomijają
+większość opcji. Każda analiza jTestyT ma już parę test parametryczny + rangowy
+oraz Shapiro-Wilka, Q-Q i Levene'a. Dodany jest tylko test znaków:
+- jTestyT 0.4.9, `ttestone` i `ttestpaired`, opcja `sign` (domyślnie false)
+  w zwiniętej sekcji „Zaawansowane”; wiersz „Znaków” w tabeli testów;
+- dokładny `binom.test` liczby różnic dodatnich (p = 0,5), różnice równe zeru
+  pomijane; statystyka = n₊, oszacowanie = mediana − wartość testowa (albo
+  mediana różnic), wielkość efektu (n₊ − n₋) / (n₊ + n₋); same zera dają notę;
+- powód: nie zakłada symetrii rozkładu różnic jak Wilcoxon, a dydaktycznie
+  łączy się z rozkładem dwumianowym.
+
+Świadomie pominięte (nie wdrażać bez nowej decyzji):
+- mediana Mooda dla dwóch grup: jest w jANOVA (działa dla k = 2), mała moc;
+- K-S dwóch prób: bada cały rozkład, a studenci czytają go jako test średnich;
+- Q Cochrana: jest w jCzest (`zalezne`);
+- K-S/Lilliefors jednej próby: normalność sprawdza Shapiro-Wilk; ewentualny
+  test zgodności z zadanym rozkładem pasowałby do distrACTION (zadanie 28);
+- Fligner-Killeen, Ansari-Bradley: niszowe, jednorodność pokrywa Levene;
+- test serii: losowość kolejności, miejsce w zadaniu 11 (`jSzereg`), jeśli w ogóle.
+Moduł `jNiepar/` nie powstaje.
 
 ### Zadanie 11: jSzereg — szeregi czasowe (moduł wbudowany)
 Nowy katalog `jSzereg/`. Menu „Szeregi czasowe": indeksy dynamiki (łańcuchowe,

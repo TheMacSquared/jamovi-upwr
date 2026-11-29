@@ -27,7 +27,7 @@ ttestpairedClass <- if (requireNamespace('jmvcore', quietly = TRUE)) R6::R6Class
             m$add("Dane", "Pary: %s; różnica = pierwsza − druga zmienna; tylko pary bez braków.",
                   paste(vapply(pairs, function(p) sprintf("„%s” − „%s”", jmvcore::htmlEscape(p$i1), jmvcore::htmlEscape(p$i2)), ""), collapse = ", "))
             m$addIf(o$student, "Testy", "t Studenta dla par = t jednej próby na różnicach, df = n − 1.")
-            metodyWspolne(m, o, "paired", "Różnica = pierwsza − druga zmienna")
+            metodyWspolne(m, o, "paired", "Różnica = pierwsza − druga zmienna", sign = isTRUE(o$sign))
             m$render(self$results$metody)
             for (p in pairs) {
                 k <- paste(p$i1, "−", p$i2)
@@ -36,6 +36,7 @@ ttestpairedClass <- if (requireNamespace('jmvcore', quietly = TRUE)) R6::R6Class
                 if (length(dif) < 2) { tt$setNote(paste0("n", k), sprintf("«%s»: liczba kompletnych par: %d; bieżąca implementacja wymaga co najmniej 2.", k, length(dif))); next }
                 if (isTRUE(o$student)) addTestRow(tt, paste(k, "t"), k, { r <- oneSampleT(dif, 0, o$hypothesis); r$test <- "t Studenta (pary)"; r })
                 if (isTRUE(o$nonpar)) addTestRow(tt, paste(k, "w"), k, wilcoxOne(dif, 0, o$hypothesis))
+                if (isTRUE(o$sign)) addTestRow(tt, paste(k, "s"), k, signTest(dif, 0, o$hypothesis))
                 if (isTRUE(o$desc)) {
                     self$results$desc$addRow(rowKey = paste(k, 1), values = c(list(var = k, group = p$i1), descRow(a)))
                     self$results$desc$addRow(rowKey = paste(k, 2), values = c(list(var = k, group = p$i2), descRow(b)))

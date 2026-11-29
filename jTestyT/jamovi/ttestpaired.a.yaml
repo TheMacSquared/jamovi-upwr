@@ -66,4 +66,10 @@ options:
       title: Opis zastosowanych metod
       type: Bool
       default: false
+
+    # --- zaawansowane (zadanie 10): test znaków, bez założenia symetrii ---
+    - name: sign
+      title: Test znaków
+      type: Bool
+      default: false
 ...
