@@ -13,8 +13,16 @@ Moduły: scatr 2.9.17, jTestyT 0.4.9, jANOVA 0.5.9, jCI 0.3.11, jCzest 0.2.10,
 jDane 0.8.3, jEksplor 0.1.13, jRegr 0.1.11, jperm 0.2.11, distrACTION 1.5.4
 (wbudowane); jRISK 0.4.8 i jSpace 0.3.5 (opcjonalne `.jmo`, do zbudowania pod 1.5.0).
 
-Stan buildów: obraz Dockera — patrz niżej; Windows i macOS — aplikacja i `.jmo`
-do zbudowania.
+Stan buildów: obraz Dockera zbudowany i sprawdzony w przeglądarce 2026-11-30
+(commit bca97955). Windows — aplikacja, instalator i `.jmo` jRISK 0.4.8 i jSpace
+0.3.5 — zbudowane 2026-11-30 (`release.ps1`, Windows native). Test aktualizacji
+na Windows 2026-11-30: instalator uruchomiony na zainstalowanym jUPWR 1.4.3
+odinstalował go i zostawił jedną aplikację, jeden skrót w menu Start i na
+pulpicie oraz wpis „LOS-stat 1.5.0” w „Dodaj/usuń programy”; preferencje, kopie
+odzyskiwania i moduły użytkownika bez zmian; aplikacja startuje (pierwsze
+uruchomienie ok. 75 s). macOS — aplikacja i `.jmo` jRISK 0.4.8 i jSpace 0.3.5 —
+zbudowane 2026-11-30 (według zgłoszenia z macOS); aktualizacja `jUPWR.app` →
+`LOS-stat.app` niesprawdzona.
 
 Zmiana nazwy:
 - Program nazywa się LOS-stat: tytuł okna, ekran startowy, ustawienia,

@@ -319,7 +319,7 @@ wskazane dla niego w spisie. Nowe zadania i zmiany statusu wpisuj w
 | 28 | Dane empiryczne obok rozkładu | distrACTION | zrobione |
 | 29 | Stabilizacja przed 1.4.1 | wiele | zrobione |
 | 30 | Audyt zmiennej przekształconej 2026-11-10 | klient, serwer | zrobione (2 poprawki; 2 punkty świadomie bez zmian; lista słabszych otwarta) |
-| 31 | Zmiana nazwy jUPWR → LOS-stat (1.5.0) | klient, Electron, packaging, moduły | OTWARTE: buildy Windows i macOS, test aktualizacji z jUPWR |
+| 31 | Zmiana nazwy jUPWR → LOS-stat (1.5.0) | klient, Electron, packaging, moduły | OTWARTE: test aktualizacji jUPWR.app → LOS-stat.app na macOS (buildy Windows i macOS zrobione) |
 | 32 | Wyniki rozkładów jako liczby (format liczb z ustawień) | distrACTION | zrobione |
 
 ### Spis zadań technicznych

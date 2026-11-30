@@ -6,8 +6,10 @@ zostały ostatnio zbudowane*. Lista wydań: [`../CHANGELOG.md`](../CHANGELOG.md)
 Automatyczna kontrola spójności: `packaging/scripts/release-check.sh`.
 
 Stan buildów **LOS-stat 1.5.0 / jamovi 28.17** (pierwsze wydanie pod nową nazwą,
-do 1.4.3 jUPWR): obraz Dockera — patrz CHANGELOG; Windows i macOS — aplikacja
-i `.jmo` jRISK 0.4.8 i jSpace 0.3.5 do zbudowania. Wydanie 1.4.3 (2026-11-26):
+do 1.4.3 jUPWR): obraz Dockera oraz Windows — aplikacja i `.jmo` jRISK 0.4.8
+i jSpace 0.3.5 — zbudowane 2026-11-30; instalator sprawdzony aktualizacją z jUPWR 1.4.3
+(`.jmo` nie instalowane). macOS — aplikacja i `.jmo` jRISK 0.4.8
+i jSpace 0.3.5 — zbudowane 2026-11-30. Wydanie 1.4.3 (2026-11-26):
 obraz Dockera i Windows zbudowane, macOS do zbudowania. Buildy natywne na R 4.6.0 (nie 4.6.2:
 biblioteka modułów jamovi istnieje tylko dla R 4.6.0). Poprzednie wydanie
 1.4.2 (2026-11-10) zbudowane na Windows 2026-11-10 i na macOS 2026-11-11.
@@ -94,7 +96,7 @@ Od jUPWR 1.1.0 (jamovi 28.11) `jmc` odrzuca jamovi 28.0–28.3: `.jmo` zbudowany
 
 | jUPWR | jamovi | jRISK | `.jmo` macOS | `.jmo` Windows |
 |---|---|---|---|---|
-| 1.5.0 | 28.17 | 0.4.8 | ⬜ do zbudowania | ⬜ do zbudowania |
+| 1.5.0 | 28.17 | 0.4.8 | ✅ 2026-11-30 | ✅ 2026-11-30 |
 | 1.4.3 | 28.17 | 0.4.7 | ⬜ do zbudowania | ✅ 2026-11-26 |
 | 1.4.2 | 28.17 | 0.4.7 | ✅ 2026-11-18 | ⬜ pominięty (zastąpiony przez 1.4.3) |
 | 1.4.2 | 28.17 | 0.4.6 | ✅ 2026-11-11 | ✅ 2026-11-10 |
@@ -146,7 +148,7 @@ Od jUPWR 1.1.0 (jamovi 28.11) `jmc` odrzuca jamovi 28.0–28.3: `.jmo` zbudowany
 
 | jUPWR | jamovi | jSpace | `.jmo` macOS | `.jmo` Windows |
 |---|---|---|---|---|
-| 1.5.0 | 28.17 | 0.3.5 | ⬜ do zbudowania | ⬜ do zbudowania |
+| 1.5.0 | 28.17 | 0.3.5 | ✅ 2026-11-30 | ✅ 2026-11-30 |
 | 1.4.3 | 28.17 | 0.3.4 | ⬜ do zbudowania | ✅ 2026-11-26 |
 | 1.4.2 | 28.17 | 0.3.4 | ✅ 2026-11-11 | ✅ 2026-11-10 |
 | 1.4.1 | 28.17 | 0.3.4 | ✅ 2026-11-08 | ✅ 2026-11-08 |

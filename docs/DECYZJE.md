@@ -1183,7 +1183,20 @@ Stan wdrożenia (2026-11-29, 1.5.0):
   i `client/public/favicon.ico` wygenerowane z `final/app-icon.svg`
   (16 i 24 px z `app-icon-small.svg`); logotyp w nagłówku Otwórz/Zapisz
   i w sklepie modułów: `client/assets/logo-jupwr.svg` (nazwa pliku zostaje).
-  NIESPRAWDZONE: build Windows i macOS oraz test aktualizacji z jUPWR 1.4.x.
+  Build Windows zrobiony 2026-11-30 (release.ps1). Test aktualizacji na
+  Windows 2026-11-30 (instalator w trybie /S na jUPWR 1.4.3): klucz
+  deinstalacji jUPWR, katalog `Programs\jUPWR` i oba skróty usunięte;
+  jeden wpis „LOS-stat 1.5.0”, skrót w menu Start i na pulpicie; plik
+  `%APPDATA%\jamovi\settings.json` bajt w bajt ten sam (wygląd A, paleta
+  jupwrJasny), kopie odzyskiwania i moduły użytkownika zostały; aplikacja
+  startuje z ikoną kostki. Build macOS (aplikacja, `.jmo` jRISK i jSpace)
+  zrobiony 2026-11-30 na macOS. NIESPRAWDZONE: aktualizacja jUPWR.app →
+  LOS-stat.app (stary jUPWR.app trzeba usunąć ręcznie).
+  PUŁAPKA: LOS-stat i jUPWR mają wspólny katalog `userData` („jUPWR”), więc
+  i wspólną blokadę jednej instancji Electrona. Gdy działa jUPWR, uruchomiony
+  LOS-stat (np. wersja portable) od razu się zamyka, a jUPWR otwiera nowe
+  okno. Po aktualizacji instalatorem nie ma to znaczenia, ale przy testach
+  trzeba najpierw zamknąć jUPWR.
 - Etap 3 zrobiony 2026-11-30 dla modułów wydania: tytuły bez dopisku
   („ANOVA”, „Częstości”, „Eksploracja”, „Regresja”, „Testy t”, jak jCI
   i jperm), autor i opiekun „LOS-stat Team”, opisy zbiorów w jDane, jRISK
