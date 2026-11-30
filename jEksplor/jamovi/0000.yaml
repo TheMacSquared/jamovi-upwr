@@ -1,11 +1,11 @@
 ---
-title: Eksploracja jUPWR
+title: Eksploracja
 name: jEksplor
-version: 0.1.12
+version: 0.1.13
 jms: '1.0'
 authors:
-  - jUPWR Team
-maintainer: jUPWR Team <maciej.karczewski@upwr.edu.pl>
+  - LOS-stat Team
+maintainer: LOS-stat Team <maciej.karczewski@upwr.edu.pl>
 description: >
   Statystyki opisowe z prostym panelem: rdzeń widoczny od razu, miary pozycyjne,
   koncentracja i normalność w sekcjach zaawansowanych.

@@ -1,11 +1,11 @@
 ---
 title: Zbiory danych do zajęć (UPWr)
 name: jDane
-version: 0.8.2
+version: 0.8.3
 jms: '1.0'
 authors:
-  - jUPWR Team
-maintainer: jUPWR Team <maciej.karczewski@upwr.edu.pl>
+  - LOS-stat Team
+maintainer: LOS-stat Team <maciej.karczewski@upwr.edu.pl>
 description: >
   Zbiory danych wykorzystywane na zajęciach ze statystyki na Uniwersytecie
   Przyrodniczym we Wrocławiu. Moduł nie zawiera analiz.
@@ -68,7 +68,7 @@ datasets:
       source: Feng i Horrace (2012), za dokumentacją pakietu plm.
       license:
         name: "GPL (≥ 2)"
-        notice: "GPL (≥ 2), za pakietem plm 2.6-7 (Yves Croissant, Giovanni Millo, Kevin Tappe). Wersja zbioru w jUPWR jest udostępniana na tej samej licencji."
+        notice: "GPL (≥ 2), za pakietem plm 2.6-7 (Yves Croissant, Giovanni Millo, Kevin Tappe). Wersja zbioru w LOS-stat jest udostępniana na tej samej licencji."
         url: https://www.gnu.org/licenses/old-licenses/gpl-2.0.html
         texts:
           - GPL-2.0
@@ -198,7 +198,7 @@ datasets:
       source: Bliss (1952), za dokumentacją pakietu datasets w R; Crampton (1947) jako odniesienie.
       license:
         name: "GPL (≥ 2)"
-        notice: "GPL (≥ 2), za pakietem jmv 2.8.0 (Ravi Selker, Jonathon Love, Damian Dropmann). Wersja zbioru w jUPWR jest udostępniana na tej samej licencji."
+        notice: "GPL (≥ 2), za pakietem jmv 2.8.0 (Ravi Selker, Jonathon Love, Damian Dropmann). Wersja zbioru w LOS-stat jest udostępniana na tej samej licencji."
         url: https://www.gnu.org/licenses/old-licenses/gpl-2.0.html
         texts:
           - GPL-2.0
@@ -282,7 +282,7 @@ datasets:
       source: Hosmer i Lemeshow (1989), za dokumentacją pakietu MASS.
       license:
         name: "GPL-2 | GPL-3"
-        notice: "GPL-2 | GPL-3, za pakietem MASS 7.3-66 (Brian Ripley, Bill Venables). Wersja zbioru w jUPWR jest udostępniana na tej samej licencji."
+        notice: "GPL-2 | GPL-3, za pakietem MASS 7.3-66 (Brian Ripley, Bill Venables). Wersja zbioru w LOS-stat jest udostępniana na tej samej licencji."
         url: https://www.gnu.org/licenses/gpl-3.0.html
         texts:
           - GPL-2.0
@@ -366,7 +366,7 @@ datasets:
       source: Materiały internetowe do Stocka i Watsona (2007).
       license:
         name: "GPL-2 | GPL-3"
-        notice: "GPL-2 | GPL-3, za pakietem AER 1.2-17 (Christian Kleiber, Achim Zeileis). Wersja zbioru w jUPWR jest udostępniana na tej samej licencji."
+        notice: "GPL-2 | GPL-3, za pakietem AER 1.2-17 (Christian Kleiber, Achim Zeileis). Wersja zbioru w LOS-stat jest udostępniana na tej samej licencji."
         url: https://www.gnu.org/licenses/gpl-3.0.html
         texts:
           - GPL-2.0
@@ -437,7 +437,7 @@ datasets:
       source: Greene (2003), tabela F22.2, za dokumentacją pakietu AER; Fair (1978) jako publikacja pierwotna.
       license:
         name: "GPL-2 | GPL-3"
-        notice: "GPL-2 | GPL-3, za pakietem AER 1.2-17 (Christian Kleiber, Achim Zeileis). Wersja zbioru w jUPWR jest udostępniana na tej samej licencji."
+        notice: "GPL-2 | GPL-3, za pakietem AER 1.2-17 (Christian Kleiber, Achim Zeileis). Wersja zbioru w LOS-stat jest udostępniana na tej samej licencji."
         url: https://www.gnu.org/licenses/gpl-3.0.html
         texts:
           - GPL-2.0
@@ -508,7 +508,7 @@ datasets:
       source: Zbiór titanic3 zestawiony przez Thomasa Casona, za dokumentacją pakietu carData; Encyclopedia Titanica jako odniesienie.
       license:
         name: "GPL (≥ 2)"
-        notice: "GPL (≥ 2), za pakietem carData 3.0-6 (John Fox, Sanford Weisberg, Brad Price). Wersja zbioru w jUPWR jest udostępniana na tej samej licencji."
+        notice: "GPL (≥ 2), za pakietem carData 3.0-6 (John Fox, Sanford Weisberg, Brad Price). Wersja zbioru w LOS-stat jest udostępniana na tej samej licencji."
         url: https://www.gnu.org/licenses/old-licenses/gpl-2.0.html
         texts:
           - GPL-2.0
@@ -591,7 +591,7 @@ datasets:
       source: Hamermesh i Parker (2005), za dokumentacją pakietu AER.
       license:
         name: "GPL-2 | GPL-3"
-        notice: "GPL-2 | GPL-3, za pakietem AER 1.2-17 (Christian Kleiber, Achim Zeileis). Wersja zbioru w jUPWR jest udostępniana na tej samej licencji."
+        notice: "GPL-2 | GPL-3, za pakietem AER 1.2-17 (Christian Kleiber, Achim Zeileis). Wersja zbioru w LOS-stat jest udostępniana na tej samej licencji."
         url: https://www.gnu.org/licenses/gpl-3.0.html
         texts:
           - GPL-2.0
@@ -668,7 +668,7 @@ datasets:
           description: Numer linii autobusowej (144, 175, 182, 501).
         - name: dlugosc_trasy_km
           description: Długość trasy w kilometrach.
-      source: Zbiór syntetyczny, wygenerowany na potrzeby zajęć w jUPWR.
+      source: Zbiór syntetyczny, wygenerowany na potrzeby zajęć w LOS-stat.
       license:
         name: "CC0 1.0"
         notice: "CC0 1.0, domena publiczna."
@@ -743,7 +743,7 @@ datasets:
       source: Wartości odżywcze z serwisu fastfoodnutrition.org, zebrane w 2018 r. w ramach projektu TidyTuesday; zbiór przejęty bez zmian z pakietu openintro.
       license:
         name: "GPL-3"
-        notice: "GPL-3, za pakietem openintro 2.5.1 (Çetinkaya-Rundel, Diez, Bray, Kim, Baumer, Ismay, Paterno, Barr). Wersja zbioru w jUPWR jest udostępniana na tej samej licencji."
+        notice: "GPL-3, za pakietem openintro 2.5.1 (Çetinkaya-Rundel, Diez, Bray, Kim, Baumer, Ismay, Paterno, Barr). Wersja zbioru w LOS-stat jest udostępniana na tej samej licencji."
         url: https://www.gnu.org/licenses/gpl-3.0.html
         texts:
           - GPL-3.0
@@ -808,7 +808,7 @@ datasets:
         (jednej kodowanej wprost i jednej odwrotnie), co ogranicza rzetelność
         pomiaru; wynik przyjmuje wartości od 1 do 7. Zbiór zawiera 1657 wierszy
         bez braków danych. Zmiany wprowadzone przez autorów pakietu przed
-        włączeniem do jUPWR: usunięto 100 osób z odpowiedzią „Other” w zmiennej
+        włączeniem do LOS-stat: usunięto 100 osób z odpowiedzią „Other” w zmiennej
         płci, a etykiety części poziomów (m.in. wykształcenia, języka
         ojczystego i rasy) skrócono. W zmiennej age występuje jedna wartość
         niemożliwa (5555). Zbiór ilustruje korelacje i macierz korelacji,
@@ -853,7 +853,7 @@ datasets:
         Jonesa i in. (2020).
       license:
         name: "GPL-2 | GPL-3"
-        notice: "GPL-2 | GPL-3, za pakietami heplots 1.8.6 (GPL ≥ 2; Michael Friendly, John Fox, Georges Monette) i networktree 1.0.1 (GPL-2 | GPL-3; Payton Jones, Thorsten Simon, Achim Zeileis), z którego pochodzą surowe odpowiedzi na pozycje kwestionariusza. Wersja zbioru w jUPWR jest udostępniana na tej samej licencji."
+        notice: "GPL-2 | GPL-3, za pakietami heplots 1.8.6 (GPL ≥ 2; Michael Friendly, John Fox, Georges Monette) i networktree 1.0.1 (GPL-2 | GPL-3; Payton Jones, Thorsten Simon, Achim Zeileis), z którego pochodzą surowe odpowiedzi na pozycje kwestionariusza. Wersja zbioru w LOS-stat jest udostępniana na tej samej licencji."
         url: https://www.gnu.org/licenses/gpl-3.0.html
         texts:
           - GPL-2.0
@@ -931,7 +931,7 @@ datasets:
         narzędzi diagnostycznych. Częstość słuchania gatunków (kolumny freq_*)
         ma cztery poziomy, od najrzadszego: Never, Rarely, Sometimes, Very
         frequently. Zbiór ilustruje porównania grup, korelacje, tabele
-        częstości i regresję. Przed włączeniem do jUPWR usunięto kolumny
+        częstości i regresję. Przed włączeniem do LOS-stat usunięto kolumny
         Timestamp i Permissions, zmieniono nazwy kolumn (tabela starych i
         nowych nazw: jDane/data-raw/mxmh_nazwy.csv) i zastąpiono brakiem
         danych 7 wartości bpm spoza zakresu 20–300.

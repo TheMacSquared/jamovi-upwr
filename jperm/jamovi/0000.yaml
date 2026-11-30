@@ -1,11 +1,11 @@
 ---
 title: Testy permutacyjne
 name: jperm
-version: 0.2.10
+version: 0.2.11
 jms: '1.0'
 authors:
-  - jUPWR Team
-maintainer: jUPWR Team <maciej.karczewski@upwr.edu.pl>
+  - LOS-stat Team
+maintainer: LOS-stat Team <maciej.karczewski@upwr.edu.pl>
 description: >
   Moduł dydaktyczny z testami permutacyjnymi dla jednej próby, dwóch prób
   niezależnych i prób sparowanych.

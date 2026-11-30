@@ -1020,7 +1020,7 @@ Sondy były skryptami tymczasowymi; wzorzec pełnej ścieżki RECODED + Transfor
 na modelu: `append_transform`, `column.transform = t.id`, `set_needs_parse`,
 `parse_formula`, `_recalc_all`.
 
-### Zadanie 31: zmiana nazwy jUPWR → LOS-stat — WDROŻONE W 1.5.0 poza etapem 3 (2026-11-29)
+### Zadanie 31: zmiana nazwy jUPWR → LOS-stat — WDROŻONE W 1.5.0 (2026-11-29/30)
 DECYZJA (2026-11-29): nazwa **LOS-stat**, skrót od Laboratorium Obliczeń
 Steinhausa (Hugo Steinhaus wykładał we Wrocławiu do 1972 r.), a zarazem polskie
 „los”, czyli przypadek. Zapis: wielkie „LOS”, łącznik, małe „stat”. W programie,
@@ -1184,9 +1184,14 @@ Stan wdrożenia (2026-11-29, 1.5.0):
   (16 i 24 px z `app-icon-small.svg`); logotyp w nagłówku Otwórz/Zapisz
   i w sklepie modułów: `client/assets/logo-jupwr.svg` (nazwa pliku zostaje).
   NIESPRAWDZONE: build Windows i macOS oraz test aktualizacji z jUPWR 1.4.x.
-- Etap 3 (tytuły „… jUPWR” i autor „jUPWR Team” w `0000.yaml`/`DESCRIPTION`
-  modułów, teksty licencji zbiorów w jDane) NIEZROBIONY: wymaga podbicia
-  wersji każdego modułu, więc przy najbliższych zmianach modułów.
+- Etap 3 zrobiony 2026-11-30 dla modułów wydania: tytuły bez dopisku
+  („ANOVA”, „Częstości”, „Eksploracja”, „Regresja”, „Testy t”, jak jCI
+  i jperm), autor i opiekun „LOS-stat Team”, opisy zbiorów w jDane, jRISK
+  i jSpace. Wersje podniesione o poprawkę: jANOVA 0.5.9, jCI 0.3.11, jCzest
+  0.2.10, jDane 0.8.3, jEksplor 0.1.13, jRegr 0.1.11, jperm 0.2.11,
+  distrACTION 1.5.4, jRISK 0.4.8, jSpace 0.3.5; jTestyT 0.4.9 bez drugiego
+  podbicia (nowa wersja tego samego wydania). Komentarze w `.a.yaml`
+  i moduły wewnętrzne (jRol, jPomiar, jWody) bez zmian.
 - Etap 4 częściowo: CHANGELOG, MODULES.md, AGENTS.md, nazwy plików w
   `packaging/*.md` i `docs/handouts/build-macos.md`. README do przejrzenia.
 

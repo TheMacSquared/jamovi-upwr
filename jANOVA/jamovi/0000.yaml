@@ -1,11 +1,11 @@
 ---
-title: ANOVA jUPWR
+title: ANOVA
 name: jANOVA
-version: 0.5.8
+version: 0.5.9
 jms: '1.0'
 authors:
-  - jUPWR Team
-maintainer: jUPWR Team <maciej.karczewski@upwr.edu.pl>
+  - LOS-stat Team
+maintainer: LOS-stat Team <maciej.karczewski@upwr.edu.pl>
 description: >
   Analiza wariancji w jednym miejscu: ANOVA z blokami i kowariantami, ANOVA
   powtórzonych pomiarów w formacie długim, porównania wielokrotne z literami.

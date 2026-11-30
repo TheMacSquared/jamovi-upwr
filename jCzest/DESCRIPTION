@@ -1,17 +1,17 @@
 Package: jCzest
 Type: Package
-Title: Analizy częstości jUPWR dla jamovi
-Version: 0.2.9
+Title: Analizy częstości dla jamovi
+Version: 0.2.10
 # UWAGA: wersję modułu jamovi bierze z jamovi/0000.yaml (jmc nie czyta jej stąd);
 # przy zmianie wersji zmień OBA pliki — release-check.sh pilnuje zgodności.
-Author: jUPWR Team
-Maintainer: jUPWR Team <maciej.karczewski@upwr.edu.pl>
+Author: LOS-stat Team
+Maintainer: LOS-stat Team <maciej.karczewski@upwr.edu.pl>
 Description: Analizy tabel liczności z panelem pod dydaktyczną prostotę:
     tabela kontyngencji z testem chi-kwadrat, V Craméra i procentami widocznymi
     od razu, automatyczną kontrolą założenia o liczebnościach oczekiwanych
     i sugestią testu Fishera, resztami wskazującymi komórki decydujące
     o zależności oraz wykresem słupkowym i mozaikowym.
-    Zastępuje w menu jUPWR analizy częstości z jmv.
+    Zastępuje w menu LOS-stat analizy częstości z jmv.
 License: GPL (>= 2)
 Encoding: UTF-8
 Imports:

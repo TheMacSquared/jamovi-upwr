@@ -1,11 +1,11 @@
 Package: jEksplor
 Type: Package
-Title: Eksploracja danych jUPWR dla jamovi
-Version: 0.1.12
+Title: Eksploracja danych dla jamovi
+Version: 0.1.13
 # UWAGA: wersję modułu jamovi bierze z jamovi/0000.yaml (jmc nie czyta jej stąd);
 # przy zmianie wersji zmień OBA pliki — release-check.sh pilnuje zgodności.
-Author: jUPWR Team
-Maintainer: jUPWR Team <maciej.karczewski@upwr.edu.pl>
+Author: LOS-stat Team
+Maintainer: LOS-stat Team <maciej.karczewski@upwr.edu.pl>
 Description: Statystyki opisowe zmiennych ilosciowych z panelem pod
     dydaktyczna prostote (rdzen: N, braki, srednia, mediana, kwartyle, SD,
     min, max, V; reszta w Zaawansowane), miary klasyczne i pozycyjne,

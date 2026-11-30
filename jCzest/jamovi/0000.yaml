@@ -1,11 +1,11 @@
 ---
-title: Częstości jUPWR
+title: Częstości
 name: jCzest
-version: 0.2.9
+version: 0.2.10
 jms: '1.0'
 authors:
-  - jUPWR Team
-maintainer: jUPWR Team <maciej.karczewski@upwr.edu.pl>
+  - LOS-stat Team
+maintainer: LOS-stat Team <maciej.karczewski@upwr.edu.pl>
 description: >
   Analizy tabel liczności z prostym panelem: test χ², V Craméra i procenty
   widoczne od razu, automatyczna kontrola liczebności oczekiwanych.

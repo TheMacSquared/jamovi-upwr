@@ -1,11 +1,11 @@
 ---
 title: Statystyka danych kosmicznych
 name: jSpace
-version: 0.3.4
+version: 0.3.5
 jms: '1.0'
 authors:
-  - jUPWR Team
-maintainer: jUPWR Team <maciej.karczewski@upwr.edu.pl>
+  - LOS-stat Team
+maintainer: LOS-stat Team <maciej.karczewski@upwr.edu.pl>
 description: >
   Statystyka na danych satelitarnych i geoprzestrzennych: orbity satelitow
   (TLE/SGP4), mapy punktowe i statystyki regionalne, statystyki rastrow oraz
@@ -113,7 +113,7 @@ datasets:
       changes:
         - >-
           Z TLE zachowano tylko inklinacje, ekscentrycznosc i ruch sredni; wysokosc,
-          okres i typ orbity to wielkosci pochodne wyliczone w jUPWR.
+          okres i typ orbity to wielkosci pochodne wyliczone w LOS-stat.
         - Nazwy konstelacji po polsku; duplikaty (satelita w kilku grupach) usuniete.
     tags:
       - kosmos
@@ -154,7 +154,7 @@ datasets:
         - name: ndvi_sredni
           description: Symulowany sredni roczny NDVI w otoczeniu stacji.
       source: >-
-        Dane syntetyczne jUPWR (skrypt data-raw/stacje.R, ziarno 2026); wspolrzedne
+        Dane syntetyczne LOS-stat (skrypt data-raw/stacje.R, ziarno 2026); wspolrzedne
         miast za Natural Earth (populated places, domena publiczna).
       references:
         - Natural Earth. Populated Places. https://www.naturalearthdata.com/
@@ -169,7 +169,7 @@ datasets:
         package: jSpace
         dataset: data-raw/stacje.R
       changes:
-        - Zbior utworzony w jUPWR; pomiary symulowane, nie pochodza z rzeczywistych stacji.
+        - Zbior utworzony w LOS-stat; pomiary symulowane, nie pochodza z rzeczywistych stacji.
     tags:
       - kosmos
       - dane przestrzenne
@@ -254,12 +254,12 @@ datasets:
           description: Szerokosc geograficzna srodka komorki (stopnie).
         - name: ndvi
           description: Symulowany NDVI komorki (od -0,1 do 0,95).
-      source: Dane syntetyczne jUPWR (skrypt data-raw/ndvi.R, ziarno 2026, pakiet terra).
+      source: Dane syntetyczne LOS-stat (skrypt data-raw/ndvi.R, ziarno 2026, pakiet terra).
       provenance:
         package: jSpace
         dataset: data-raw/ndvi.R
       changes:
-        - Zbior utworzony w jUPWR; wartosci nie pochodza z rzeczywistych obrazow satelitarnych.
+        - Zbior utworzony w LOS-stat; wartosci nie pochodza z rzeczywistych obrazow satelitarnych.
     tags:
       - kosmos
       - dane przestrzenne

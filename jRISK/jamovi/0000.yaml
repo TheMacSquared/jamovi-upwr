@@ -1,11 +1,11 @@
 ---
 title: Ryzyko i niezawodnosc
 name: jRISK
-version: 0.4.7
+version: 0.4.8
 jms: '1.0'
 authors:
-  - jUPWR Team
-maintainer: jUPWR Team <maciej.karczewski@upwr.edu.pl>
+  - LOS-stat Team
+maintainer: LOS-stat Team <maciej.karczewski@upwr.edu.pl>
 description: >
   Modele czasu zycia oraz niezawodnosc systemow zlozonych na potrzeby kursu
   analizy ryzyka.
@@ -86,12 +86,12 @@ datasets:
           description: Liczba drobnych usterek w roku.
         - name: wydajnosc
           description: Wydajność jako procent wartości nominalnej.
-      source: Dane syntetyczne jUPWR (skrypt data-raw/bananpol.R, ziarno 2026).
+      source: Dane syntetyczne LOS-stat (skrypt data-raw/bananpol.R, ziarno 2026).
       provenance:
         package: jRISK
         dataset: data-raw/bananpol.R
       changes:
-        - Zbiór utworzony w jUPWR na potrzeby kursu analizy ryzyka; firma Bananpol jest fikcyjna.
+        - Zbiór utworzony w LOS-stat na potrzeby kursu analizy ryzyka; firma Bananpol jest fikcyjna.
     tags:
       - ryzyko
       - niezawodność
@@ -135,12 +135,12 @@ datasets:
           description: "Ciężkość urazu: brak, lekki, sredni, ciezki."
         - name: dni_zwolnienia
           description: Liczba dni zwolnienia po wypadku.
-      source: Dane syntetyczne jUPWR (skrypt data-raw/bananpol-wypadki.R, ziarno 32).
+      source: Dane syntetyczne LOS-stat (skrypt data-raw/bananpol-wypadki.R, ziarno 32).
       provenance:
         package: jRISK
         dataset: data-raw/bananpol-wypadki.R
       changes:
-        - Zbiór utworzony w jUPWR; struktura zależności opisana w skrypcie generującym.
+        - Zbiór utworzony w LOS-stat; struktura zależności opisana w skrypcie generującym.
     tags:
       - ryzyko
       - prawdopodobieństwo
@@ -178,12 +178,12 @@ datasets:
           description: "Czy w czasie zmiany doszło do przegrzania komory: tak / nie."
         - name: alarm
           description: "Czy czujnik dał alarm w czasie zmiany: tak / nie."
-      source: Dane syntetyczne jUPWR (skrypt data-raw/bananpol-alarmy.R, ziarno 303).
+      source: Dane syntetyczne LOS-stat (skrypt data-raw/bananpol-alarmy.R, ziarno 303).
       provenance:
         package: jRISK
         dataset: data-raw/bananpol-alarmy.R
       changes:
-        - Zbiór utworzony w jUPWR na potrzeby kursu analizy ryzyka; firma Bananpol jest fikcyjna.
+        - Zbiór utworzony w LOS-stat na potrzeby kursu analizy ryzyka; firma Bananpol jest fikcyjna.
     tags:
       - ryzyko
       - twierdzenie Bayesa
@@ -223,12 +223,12 @@ datasets:
           description: Niezawodność komponentu w czasie misji 6 miesięcy (prawdopodobieństwo poprawnej pracy).
         - name: p_awarii
           description: Prawdopodobieństwo awarii = 1 - niezawodnosc.
-      source: Dane syntetyczne jUPWR (skrypt data-raw/bananpol-system.R).
+      source: Dane syntetyczne LOS-stat (skrypt data-raw/bananpol-system.R).
       provenance:
         package: jRISK
         dataset: data-raw/bananpol-system.R
       changes:
-        - Zbiór utworzony w jUPWR; struktura systemu dobrana dydaktycznie (redundancja + pojedynczy punkt awarii).
+        - Zbiór utworzony w LOS-stat; struktura systemu dobrana dydaktycznie (redundancja + pojedynczy punkt awarii).
     tags:
       - ryzyko
       - niezawodność
@@ -248,12 +248,12 @@ datasets:
           description: "Podsystem: C (element wspólny) lub AB (przewody równoległe)."
         - name: niezawodnosc
           description: "Niezawodność elementu w czasie misji."
-      source: Dane ćwiczeniowe jUPWR (skrypt data-raw/cwiczenia.R).
+      source: Dane ćwiczeniowe LOS-stat (skrypt data-raw/cwiczenia.R).
       provenance:
         package: jRISK
         dataset: data-raw/cwiczenia.R
       changes:
-        - Zbiór utworzony w jUPWR do ćwiczeń z analizy ryzyka; wartości ustalone ręcznie.
+        - Zbiór utworzony w LOS-stat do ćwiczeń z analizy ryzyka; wartości ustalone ręcznie.
     tags:
       - ryzyko
       - niezawodność
@@ -272,12 +272,12 @@ datasets:
           description: "Prawdopodobieństwo zdarzenia bazowego."
         - name: galaz
           description: "Przekrój minimalny: przekroj_IC albo przekroj_IB."
-      source: Dane ćwiczeniowe jUPWR (skrypt data-raw/cwiczenia.R).
+      source: Dane ćwiczeniowe LOS-stat (skrypt data-raw/cwiczenia.R).
       provenance:
         package: jRISK
         dataset: data-raw/cwiczenia.R
       changes:
-        - Zbiór utworzony w jUPWR do ćwiczeń z analizy ryzyka; wartości ustalone ręcznie.
+        - Zbiór utworzony w LOS-stat do ćwiczeń z analizy ryzyka; wartości ustalone ręcznie.
     tags:
       - ryzyko
       - drzewo błędów

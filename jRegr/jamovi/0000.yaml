@@ -1,11 +1,11 @@
 ---
-title: Regresja jUPWR
+title: Regresja
 name: jRegr
-version: 0.1.10
+version: 0.1.11
 jms: '1.0'
 authors:
-  - jUPWR Team
-maintainer: jUPWR Team <maciej.karczewski@upwr.edu.pl>
+  - LOS-stat Team
+maintainer: LOS-stat Team <maciej.karczewski@upwr.edu.pl>
 description: |
   Korelacja, regresja liniowa i logistyczna z prostym panelem.
 analyses:

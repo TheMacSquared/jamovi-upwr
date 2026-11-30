@@ -9,8 +9,9 @@ zgodności modułów opcjonalnych: [`packaging/MODULES.md`](packaging/MODULES.md
 
 Pierwsze wydanie pod nazwą **LOS-stat** (dawniej jUPWR).
 
-Moduły: scatr 2.9.17, jTestyT 0.4.9 (wbudowane); jRISK 0.4.7 i jSpace 0.3.4
-bez zmian (`.jmo` do przebudowania pod 1.5.0).
+Moduły: scatr 2.9.17, jTestyT 0.4.9, jANOVA 0.5.9, jCI 0.3.11, jCzest 0.2.10,
+jDane 0.8.3, jEksplor 0.1.13, jRegr 0.1.11, jperm 0.2.11, distrACTION 1.5.4
+(wbudowane); jRISK 0.4.8 i jSpace 0.3.5 (opcjonalne `.jmo`, do zbudowania pod 1.5.0).
 
 Stan buildów: obraz Dockera — patrz niżej; Windows i macOS — aplikacja i `.jmo`
 do zbudowania.
@@ -25,6 +26,10 @@ Zmiana nazwy:
   się do `%LOCALAPPDATA%\Programs\LOS-stat`.
 - macOS: aplikacja nazywa się `LOS-stat.app`. Stary `jUPWR.app` trzeba usunąć
   z Programów ręcznie.
+- Moduły: tytuły bez dopisku „jUPWR” („ANOVA”, „Częstości”, „Eksploracja”,
+  „Regresja”, „Testy t”), autor „LOS-stat Team”, opisy zbiorów danych w jDane,
+  jRISK i jSpace mówią o LOS-stat. Wersje tych modułów podniesione o poprawkę;
+  analizy i wyniki bez zmian.
 - Bez zmian, żeby nic nie zginęło: preferencje (paleta, motyw, wygląd
   interfejsu, interwał kopii odzyskiwania), kopie odzyskiwania i zainstalowane
   moduły. Pliki `.omv` zapisane w jUPWR otwierają się z tą samą paletą i motywem.
