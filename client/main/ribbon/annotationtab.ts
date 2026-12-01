@@ -7,6 +7,7 @@ import RibbonGroup from './ribbongroup';
 import Quill from 'quill';
 const Icons = Quill.import('ui/icons');
 import RibbonTab, { RibbonItem } from './ribbontab';
+import { JUPWR_SYMBOL_ICON, JUPWR_SYMBOL_ROWS, symbolItemName } from '../../common/jupwr-symbols';
 
 export class AnnotationTab extends RibbonTab {
     items: RibbonItem[];
@@ -97,6 +98,21 @@ export class AnnotationTab extends RibbonTab {
         ];
     }
 
+    // jUPWR: palette of Greek letters and mathematical symbols; each item
+    // carries its characters in the name, its LaTeX command in the title
+    createSymbolItems() {
+        return JUPWR_SYMBOL_ROWS.map((row) => new RibbonGroup({ orientation: 'horizontal', items: row.map((symbol) =>
+            new RibbonButton({
+                title: symbol.latex,
+                ariaLabel: `${ symbol.char } (${ symbol.latex })`,
+                name: symbolItemName(symbol.char),
+                size: 'small',
+                class: 'jupwr-symbol-sample',
+                icon: `<span class="jupwr-symbol-glyph">${ symbol.char }</span>`
+            })
+        )}));
+    }
+
     override getRibbonItems() {
         if (this.items === undefined) {
             this.items = [
@@ -175,6 +191,12 @@ export class AnnotationTab extends RibbonTab {
                         new RibbonButton({ title: _('Heading'), name: 'textH2', margin: 'large', size: 'large', icon: Icons.header['2'], keyTipKey: 'h', keyTipPosition: { x: '50%', y: '90%' } }),
                         //new RibbonButton({ title: _('Clear'), name: 'textClear', margin: 'large', size: 'large', icon: Icons.clean }),
                         new RibbonButton({ title: _('Link'), name: 'textLink', margin: 'large', size: 'large', icon: Icons.link, keyTipKey: 'l', keyTipPosition: { x: '50%', y: '90%' } })
+                    ]
+                }),
+                new RibbonSeparator(),
+                new RibbonGroup({
+                    title: _('Symbols'), margin: 'large', items: [
+                        new RibbonButton({ title: _('Symbols'), name: 'textSymbol', margin: 'large', size: 'large', class: 'jupwr-symbol-picker', icon: JUPWR_SYMBOL_ICON, subItems: this.createSymbolItems(), keyTipKey: 'sy', keyTipPosition: { x: '50%', y: '90%' } })
                     ]
                 })
             ];

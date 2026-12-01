@@ -6,6 +6,7 @@ import ResultsPanel from './resultspanel';
 import { keyTips } from '../common/interactionmanager';
 import jamoviIcon from '../common/icon';
 import Instance from './instance';
+import { symbolFromItemName } from '../common/jupwr-symbols';
 
 export class ResultsView extends HTMLElement {
 
@@ -86,6 +87,16 @@ export class ResultsView extends HTMLElement {
         ActionHub.get('textListOrdered').on('request', (source) => this.selectedView.annotationAction({ type: 'format', name: 'list', value: source.value ? '' : 'ordered' }));
         ActionHub.get('textListBullet').on('request', (source) => this.selectedView.annotationAction({ type: 'format', name: 'list', value: source.value ? '' : 'bullet' }));
         ActionHub.get('textClear').on('request', () => this.selectedView.annotationAction({ type: 'clean', name: 'script', value: '' }));
+        // jUPWR: symbol palette; the main button only opens the menu
+        ActionHub.get('textSymbol').on('request', (source) => {
+            if (source.name === 'textSymbol')
+                this.selectedView.annotationAction({ type: 'authentication', name: 'textSymbol', value: '' });
+            else {
+                let text = symbolFromItemName(source.name);
+                if (text)
+                    this.selectedView.annotationAction({ type: 'insert', name: 'text', value: text });
+            }
+        });
         ActionHub.get('textLink').on('request', () => this.selectedView.annotationAction({ type: 'format', name: 'link', value: '' }));
 
     }

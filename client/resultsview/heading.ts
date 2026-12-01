@@ -319,6 +319,10 @@ export class Heading extends HTMLElement implements IAnnotation {
             case 'redo':
                 document.execCommand("redo");
             break;
+            case 'insert':
+                // jUPWR: symbol palette
+                document.execCommand('insertText', false, action.value);
+            break;
         }
     }
 }

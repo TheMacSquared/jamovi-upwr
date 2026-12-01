@@ -521,6 +521,24 @@ class Annotation extends HTMLElement implements IAnnotation {
                 }
 
             break;
+            case 'insert': {
+                // jUPWR: symbol palette; typed text keeps the inline formats
+                // at the cursor and replaces the selection, so does this
+                let range = this.editor.getSelection();
+                if (range == null || typeof action.value !== 'string' || action.value === '')
+                    return;
+                let formats = this.editor.getFormat(range);
+                let inline = {};
+                for (let name of Object.keys(formats)) {
+                    if (Parchment.query(name, Parchment.Scope.INLINE) != null)
+                        inline[name] = formats[name];
+                }
+                if (range.length > 0)
+                    this.editor.deleteText(range.index, range.length, Quill.sources.USER);
+                this.editor.insertText(range.index, action.value, inline, Quill.sources.USER);
+                this.editor.setSelection(range.index + action.value.length, 0, Quill.sources.USER);
+                break;
+            }
             case 'clean':
                 let range = this.editor.getSelection();
                 if (range == null)
