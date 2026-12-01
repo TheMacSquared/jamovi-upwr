@@ -92,7 +92,7 @@ Pliki w `runda3/`.
   bez obrotu (krawędzie trafiają w siatkę pikseli);
 - `app-icon-jasna.svg`, `app-icon-zlota.svg`: ikony odwrócone;
 - `logo-bordo.svg`, `logo-jasny.svg`, `logo-zloty.svg`: logotyp poziomy;
-- `logo-pelny-*.svg`: z rozwinięciem „Laboratorium Obliczeń Steinhausa” (dawne rozwinięcie, do przerysowania);
+- `logo-pelny-*.svg`: z rozwinięciem „Laboratorium Obliczeń Steinhausa” (dawne rozwinięcie; w `final/` od 2026-12-01 nowe);
 - `logo-pion-*.svg`: układ pionowy (znak nad napisem);
 - `logo-mono-*.svg`, `znak-mono-*.svg`: wersje jednobarwne;
 - makiety paska tytułu, paska zadań, karty przeglądarki i ekranu startowego

@@ -1024,8 +1024,11 @@ na modelu: `append_transform`, `column.transform = t.id`, `set_needs_parse`,
 ZMIANA (2026-12-01): rozwinięcie „Laboratorium Obliczeń Steinhausa” zastąpione
 przez „Laboratorium Obliczeniowe im. Steinhausa” w dokumentacji, cytowaniu
 i tekście alternatywnym ekranu startowego; wchodzi w 1.5.1. Logo pełne
-(`final/logo-pelny-*.svg`, `client/assets/logo-losstat-splash.svg`) ma napis
-zamieniony na krzywe i nadal pokazuje dawne rozwinięcie.
+(`final/logo-pelny-*.svg`, `client/assets/logo-losstat-splash.svg`)
+przerysowane: IBM Plex Sans Medium, krzywe, te same krawędzie co „LOS-stat”,
+rozmiar 5,3 zamiast 6,3 i światło 0,035 em zamiast 0,059 em, bo napis jest
+dłuższy. Rundy projektowe (`L6-*`, `runda3/`, `runda4/`) i podglądy PNG
+zostają z dawnym rozwinięciem jako zapis historii.
 DECYZJA (2026-11-29): nazwa **LOS-stat**, skrót nazwy Laboratorium Obliczeniowe
 im. Steinhausa (Hugo Steinhaus wykładał we Wrocławiu do 1972 r.), a zarazem polskie
 „los”, czyli przypadek. Zapis: wielkie „LOS”, łącznik, małe „stat”. W programie,
