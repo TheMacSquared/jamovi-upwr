@@ -3,7 +3,7 @@
 ## Projekt
 Zmodyfikowana dystrybucja jamovi na potrzeby dydaktyki statystyki
 na Uniwersytecie Przyrodniczym we Wrocławiu. Od wersji 1.5.0 nazywa się
-LOS-stat (Laboratorium Obliczeń Steinhausa); do 1.4.3 nazywała się jUPWR.
+LOS-stat (Laboratorium Obliczeniowe im. Steinhausa); do 1.4.3 nazywała się jUPWR.
 Nazwa widoczna dla użytkownika to stała `APP_NAME` w `client/common/jupwr.ts`.
 Identyfikatory wewnętrzne (`jupwr.ts`, `JUPWR_*`, `--jupwr-*`, klucze palet
 `jupwrJasny`/`jupwrCiemny`, katalog `userData` „jUPWR”, `CFBundleIdentifier`)

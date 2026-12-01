@@ -1,6 +1,6 @@
 # LOS-stat: osiem logotypów (runda 1)
 
-LOS to skrót od Laboratorium Obliczeń Steinhausa, a zarazem polskie słowo
+LOS to skrót nazwy Laboratorium Obliczeniowe im. Steinhausa, a zarazem polskie słowo
 „los”, czyli przypadek. Każdy logotyp ma wersję na bordo i na jasnym tle oraz
 pasującą ikonę aplikacji (`viewBox="0 0 64 64"`). Litery są zamienione na
 krzywe. Kolory bez zmian: bordo `#832034`, krem `#FBF8F6`, złoty `#E6AC41`.
@@ -92,7 +92,7 @@ Pliki w `runda3/`.
   bez obrotu (krawędzie trafiają w siatkę pikseli);
 - `app-icon-jasna.svg`, `app-icon-zlota.svg`: ikony odwrócone;
 - `logo-bordo.svg`, `logo-jasny.svg`, `logo-zloty.svg`: logotyp poziomy;
-- `logo-pelny-*.svg`: z rozwinięciem „Laboratorium Obliczeń Steinhausa”;
+- `logo-pelny-*.svg`: z rozwinięciem „Laboratorium Obliczeń Steinhausa” (dawne rozwinięcie, do przerysowania);
 - `logo-pion-*.svg`: układ pionowy (znak nad napisem);
 - `logo-mono-*.svg`, `znak-mono-*.svg`: wersje jednobarwne;
 - makiety paska tytułu, paska zadań, karty przeglądarki i ekranu startowego

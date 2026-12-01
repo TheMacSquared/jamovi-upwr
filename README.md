@@ -1,6 +1,6 @@
 # LOS-stat
 
-**LOS-stat** (Laboratorium Obliczeń Steinhausa, do wersji 1.4.3: jUPWR) to fork [jamovi](https://www.jamovi.org) przygotowany na potrzeby dydaktyki statystyki na **Uniwersytecie Przyrodniczym we Wrocławiu**.
+**LOS-stat** (Laboratorium Obliczeniowe im. Steinhausa, do wersji 1.4.3: jUPWR) to fork [jamovi](https://www.jamovi.org) przygotowany na potrzeby dydaktyki statystyki na **Uniwersytecie Przyrodniczym we Wrocławiu**.
 
 Bieżąca wersja dystrybucji: [`client/common/jupwr.ts`](client/common/jupwr.ts).
 Wersje modułów i skład wydania: [`packaging/MODULES.md`](packaging/MODULES.md).

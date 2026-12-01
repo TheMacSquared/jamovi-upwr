@@ -1021,8 +1021,13 @@ na modelu: `append_transform`, `column.transform = t.id`, `set_needs_parse`,
 `parse_formula`, `_recalc_all`.
 
 ### Zadanie 31: zmiana nazwy jUPWR → LOS-stat — WDROŻONE W 1.5.0 (2026-11-29/30)
-DECYZJA (2026-11-29): nazwa **LOS-stat**, skrót od Laboratorium Obliczeń
-Steinhausa (Hugo Steinhaus wykładał we Wrocławiu do 1972 r.), a zarazem polskie
+ZMIANA (2026-12-01): rozwinięcie „Laboratorium Obliczeń Steinhausa” zastąpione
+przez „Laboratorium Obliczeniowe im. Steinhausa” w dokumentacji, cytowaniu
+i tekście alternatywnym ekranu startowego; wchodzi w 1.5.1. Logo pełne
+(`final/logo-pelny-*.svg`, `client/assets/logo-losstat-splash.svg`) ma napis
+zamieniony na krzywe i nadal pokazuje dawne rozwinięcie.
+DECYZJA (2026-11-29): nazwa **LOS-stat**, skrót nazwy Laboratorium Obliczeniowe
+im. Steinhausa (Hugo Steinhaus wykładał we Wrocławiu do 1972 r.), a zarazem polskie
 „los”, czyli przypadek. Zapis: wielkie „LOS”, łącznik, małe „stat”. W programie,
 instalatorze, nazwach plików i cytowaniu zawsze „LOS-stat”; w tekstach i mowie
 można krótko „LOS”. Logo: kostka do gry obrócona o 8°, pięć oczek, środkowe

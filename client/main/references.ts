@@ -39,7 +39,7 @@ export const jupwr = {
     type: 'software',
     authors: { complete: 'Karczewski, M.' },
     year: 2026,
-    title: 'LOS-stat (Laboratorium Obliczeń Steinhausa): dystrybucja jamovi do dydaktyki i analizy statystycznej',
+    title: 'LOS-stat (Laboratorium Obliczeniowe im. Steinhausa): dystrybucja jamovi do dydaktyki i analizy statystycznej',
     publisher: `(Wersja ${ JUPWR_VERSION }) [Oprogramowanie]. Uniwersytet Przyrodniczy we Wrocławiu. Pobrano z https://github.com/TheMacSquared/jamovi-upwr`,
     url: 'https://github.com/TheMacSquared/jamovi-upwr',
 };

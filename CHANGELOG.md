@@ -1,7 +1,7 @@
 # Wydania LOS-stat (dawniej jUPWR)
 
 Do wersji 1.4.3 dystrybucja nazywała się jUPWR; od 1.5.0 nazywa się LOS-stat
-(Laboratorium Obliczeń Steinhausa). Numeracja jest ciągła i niezależna od wersji
+(Laboratorium Obliczeniowe im. Steinhausa). Numeracja jest ciągła i niezależna od wersji
 jamovi (plik `version`). Rejestr modułów i macierz
 zgodności modułów opcjonalnych: [`packaging/MODULES.md`](packaging/MODULES.md).
 
