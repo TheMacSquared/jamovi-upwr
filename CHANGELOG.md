@@ -5,6 +5,16 @@ Do wersji 1.4.3 dystrybucja nazywała się jUPWR; od 1.5.0 nazywa się LOS-stat
 jamovi (plik `version`). Rejestr modułów i macierz
 zgodności modułów opcjonalnych: [`packaging/MODULES.md`](packaging/MODULES.md).
 
+## Niewydane (linia latest)
+
+Nowe:
+- Karta „Edytuj”: przycisk „Symbole” wstawia w tekście w wynikach litery
+  greckie i symbole matematyczne (α, σ, μ, ≤, ≥, ≠, ±, √, ∑, x̄, p̂, χ i inne,
+  razem 56 znaków). Znak trafia w miejsce kursora jako zwykły tekst, przejmuje
+  pogrubienie i kolor otoczenia i eksportuje się jak reszta tekstu. Działa też
+  przy zmianie nazwy analizy. Podpowiedź przy znaku pokazuje polecenie LaTeX,
+  którego można użyć w „Formule”. Propozycja studentów.
+
 ## 1.5.0 — 2026-11-29 (linia latest, jamovi 28.17)
 
 Pierwsze wydanie pod nazwą **LOS-stat** (dawniej jUPWR).

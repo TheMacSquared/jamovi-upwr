@@ -1233,6 +1233,24 @@ Stan wdrożenia (2026-11-29, 1.5.0):
 - Pułapka: nie wracać do tekstu z prefiksem „P = ” — testy sprawdzają wartości
   liczbowe (`test-analyses.R`, ostatni test).
 
+### Zadanie 33: paleta symboli w karcie „Edytuj” — ZROBIONE (klient, 2026-12-01)
+- Źródło: prośba studentów o litery greckie i znaki matematyczne przy pisaniu
+  interpretacji w wynikach.
+- Pliki: `client/common/jupwr-symbols.ts` (lista znaków, kodowanie nazw),
+  `client/main/ribbon/annotationtab.{ts,css}` (przycisk „Symbole” po „Linku”,
+  paleta jak wybór koloru), `client/main/results.ts` (akcja `insert`),
+  `client/resultsview/annotation.ts` (wstawianie w Quill),
+  `client/resultsview/heading.ts` (wstawianie w nagłówku), `i18n/src/pl.po`.
+- Decyzja: znaki jako zwykły Unicode, nie formuła KaTeX. Przejmują formaty
+  inline z miejsca kursora, zastępują zaznaczenie, eksport i `.omv` bez zmian.
+  Podpowiedź = polecenie LaTeX (to samo działa w „Formule”).
+- Zakres: tylko tekst w wynikach (uwagi i nagłówki analiz). Pola danych
+  (nazwy zmiennych, etykiety poziomów, opisy) świadomie pominięte.
+- Pułapka: nazwy przycisków wstążki muszą być identyfikatorami, więc znak
+  jedzie w nazwie jako kody szesnastkowe (`textSymbol_3b1`; znaki ze
+  znakiem łączącym, np. x̄, mają kilka kodów). Główny przycisk wysyła
+  `authentication`, żeby edytor nie stracił zaznaczenia przy otwarciu palety.
+
 ## Zadania techniczne
 
 ### Zadanie techniczne 8: Niezawodność obsługi analiz po merge 28.17
