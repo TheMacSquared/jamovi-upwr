@@ -16,8 +16,10 @@ Stan buildów: obraz Dockera zbudowany i sprawdzony 2026-12-02 na macOS (commit
 73be8a9d; serwer odpowiada, pomoc ze wzorami w kliencie, jmv 2.8.6).
 macOS — aplikacja (`LOS-stat-1.5.1-arm64.dmg`) i `.jmo` jRISK 0.4.10 i jSpace 0.3.6 —
 zbudowane 2026-12-02 (macOS native, R 4.6.0); release-check z artefaktami bez
-ostrzeżeń, serwer z pakietu startuje (okno aplikacji nieuruchamiane). Windows —
-aplikacja, instalator i `.jmo` — do zbudowania.
+ostrzeżeń, serwer z pakietu startuje. Windows — instalator x64, wersja przenośna
+i `.jmo` jRISK 0.4.10 i jSpace 0.3.6 (win64) — zbudowane 2026-12-02 (Windows
+native, commit 73be8a9d; release-check bez ostrzeżeń). Buildy Docker, macOS
+i Windows sprawdzone ręcznie 2026-12-02.
 
 Nowe:
 - Wbudowana pomoc: przycisk „Pomoc” obok zakładek wstążki (także klawisz F1)
