@@ -14,7 +14,10 @@ do zbudowania pod 1.5.1, bo zawierają strony pomocy).
 
 Stan buildów: obraz Dockera zbudowany i sprawdzony 2026-12-02 na macOS (commit
 73be8a9d; serwer odpowiada, pomoc ze wzorami w kliencie, jmv 2.8.6).
-Aplikacje Windows i macOS oraz `.jmo` jRISK 0.4.10 i jSpace 0.3.6 do zbudowania.
+macOS — aplikacja (`LOS-stat-1.5.1-arm64.dmg`) i `.jmo` jRISK 0.4.10 i jSpace 0.3.6 —
+zbudowane 2026-12-02 (macOS native, R 4.6.0); release-check z artefaktami bez
+ostrzeżeń, serwer z pakietu startuje (okno aplikacji nieuruchamiane). Windows —
+aplikacja, instalator i `.jmo` — do zbudowania.
 
 Nowe:
 - Wbudowana pomoc: przycisk „Pomoc” obok zakładek wstążki (także klawisz F1)
