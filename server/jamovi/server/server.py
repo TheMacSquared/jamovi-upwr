@@ -63,6 +63,38 @@ def _opened(instance_id: str) -> str:
     return json.dumps({ 'status': 'OK', 'instanceId': instance_id }) + '\n'
 
 
+# jUPWR: a module's help folder holds one section of the built-in help:
+# _sekcja.md (the section title) and the pages, plus pictures in obrazy/
+HELP_PICTURE_TYPES = ('.png', '.jpg', '.jpeg', '.svg', '.gif', '.webp')
+
+
+def read_module_help(help_dir: str) -> dict:
+    """{file name: Markdown} for the .md files of a module's help folder;
+    empty when the module has no help"""
+    pages: dict = {}
+    if not os.path.isdir(help_dir):
+        return pages
+    for name in sorted(os.listdir(help_dir)):
+        path = os.path.join(help_dir, name)
+        if name.startswith('.') or not name.endswith('.md') or not os.path.isfile(path):
+            continue
+        with open(path, encoding='utf-8') as f:
+            pages[name] = f.read()
+    return pages
+
+
+def module_help_picture_path(help_dir: str, filename: str) -> str | None:
+    """the path of a picture in the help folder's obrazy/, or None when the
+    name leaves that folder, is not a picture or does not exist"""
+    pictures_dir = os.path.realpath(os.path.join(help_dir, 'obrazy'))
+    path = os.path.realpath(os.path.join(pictures_dir, filename))
+    if not path.startswith(pictures_dir + os.sep):
+        return None
+    if not path.lower().endswith(HELP_PICTURE_TYPES) or not os.path.isfile(path):
+        return None
+    return path
+
+
 class _Handlers:
     """All aiohttp route handlers, grouped by the session and config they share."""
 
@@ -453,6 +485,39 @@ class _Handlers:
         return web.Response(body=body, content_type='application/json',
             headers={'Cache-Control': 'private, no-store, must-revalidate, max-age=0'})
 
+    # jUPWR: help pages shipped by an installed module (task 34); the module
+    # keeps them in inst/pomoc, so they land in R/<module>/pomoc ('help' is
+    # taken by R's own package documentation)
+    def _module_help_dir(self, module_name: str) -> str:
+        module_path = self._session.modules.get(module_name).path
+        return os.path.join(module_path, 'R', module_name, 'pomoc')
+
+    async def module_help(self, request: web.Request) -> web.Response:
+        module_name = request.match_info['module_name']
+        try:
+            help_dir = self._module_help_dir(module_name)
+        except KeyError as e:
+            return web.Response(status=404, content_type='text/html', text=f'<h1>404</h1>{e}')
+        return web.Response(text=json.dumps(read_module_help(help_dir)),
+            content_type='application/json',
+            headers={'Cache-Control': 'private, no-store, must-revalidate, max-age=0'})
+
+    async def module_help_picture(self, request: web.Request) -> web.Response:
+        module_name = request.match_info['module_name']
+        filename = request.match_info['filename']
+        try:
+            help_dir = self._module_help_dir(module_name)
+        except KeyError as e:
+            return web.Response(status=404, content_type='text/html', text=f'<h1>404</h1>{e}')
+        picture_path = module_help_picture_path(help_dir, filename)
+        if picture_path is None:
+            return web.Response(status=404, content_type='text/html', text='<h1>404</h1>')
+        ct, _enc = mimetypes.guess_type(picture_path)
+        with open(picture_path, 'rb') as f:
+            body = f.read()
+        return web.Response(body=body, content_type=ct or 'application/octet-stream',
+            headers={'Cache-Control': 'private, no-cache, must-revalidate, max-age=0'})
+
     async def module_descriptor(self, request: web.Request) -> web.Response:
         module_name = request.match_info['module_name']
         try:
@@ -602,6 +667,10 @@ class _Handlers:
         router.add_get(
             r'/modules/{module_name:[0-9a-zA-Z]+}/i18n/{code:.+}',
             self.module_i18n)
+        router.add_get(r'/modules/{module_name:[0-9a-zA-Z]+}/help', self.module_help)
+        router.add_get(
+            r'/modules/{module_name:[0-9a-zA-Z]+}/help/obrazy/{filename:[^/]+}',
+            self.module_help_picture)
         router.add_get(
             r'/analyses/{module_name:[0-9a-zA-Z]+}/{analysis_name:[0-9a-zA-Z]+}/{part:[.0-9a-zA-Z]+}',
             self.analysis_descriptor)
