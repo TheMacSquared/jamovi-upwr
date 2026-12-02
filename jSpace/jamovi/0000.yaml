@@ -174,7 +174,7 @@ datasets:
       - kosmos
       - dane przestrzenne
       - korelacja
-  - name: Landsat — probki pikseli
+  - name: Landsat — próbki pikseli
     path: landsat_probki.csv
     description: "Piksele Landsat: 4 pasma, NDVI i klasa pokrycia terenu — klasyfikacja"
     documentation:
