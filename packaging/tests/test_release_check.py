@@ -18,7 +18,7 @@ class ReleaseCheckTests(unittest.TestCase):
             "packaging/scripts/release-check.sh", "client/common/jupwr.ts",
             "docker-compose.yaml", "docker/jamovi-Dockerfile",
             "packaging/scripts/macos/20-modules.sh", "packaging/scripts/windows/build.ps1",
-            "packaging/scripts/windows/jUPWR.nsi", "CHANGELOG.md", "packaging/MODULES.md", "version",
+            "packaging/scripts/windows/LOS-stat.nsi", "CHANGELOG.md", "packaging/MODULES.md", "version",
             "packaging/CHANNELS.md",
         ]
         for metadata in ROOT.glob("*/jamovi/0000.yaml"):
@@ -64,7 +64,7 @@ class ReleaseCheckTests(unittest.TestCase):
         self.assertNotEqual(self.run_check("--metadata-only").returncode, 0)
 
     def test_windows_version_is_mandatory(self):
-        self.replace("packaging/scripts/windows/jUPWR.nsi", '!define VERSION', '!define WRONG')
+        self.replace("packaging/scripts/windows/LOS-stat.nsi", '!define VERSION', '!define WRONG')
         self.assertNotEqual(self.run_check("--metadata-only").returncode, 0)
 
     def test_module_lists_are_mandatory(self):
