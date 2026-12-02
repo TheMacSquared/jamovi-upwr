@@ -5,8 +5,9 @@ w instalator, które doinstalowuje się osobno, w jakiej są wersji i pod któr�
 zostały ostatnio zbudowane*. Lista wydań: [`../CHANGELOG.md`](../CHANGELOG.md).
 Automatyczna kontrola spójności: `packaging/scripts/release-check.sh`.
 
-Stan buildów **LOS-stat 1.5.1 / jamovi 28.17** (2026-12-02): obraz Dockera, aplikacje
-Windows i macOS oraz `.jmo` jRISK 0.4.10 i jSpace 0.3.6 do zbudowania.
+Stan buildów **LOS-stat 1.5.1 / jamovi 28.17**: obraz Dockera zbudowany 2026-12-02
+(commit 73be8a9d); aplikacje Windows i macOS oraz `.jmo` jRISK 0.4.10 i jSpace 0.3.6
+do zbudowania.
 Wydanie **1.5.0** (pierwsze pod nową nazwą, do 1.4.3 jUPWR): obraz Dockera oraz Windows — aplikacja i `.jmo` jRISK 0.4.8
 i jSpace 0.3.5 — zbudowane 2026-11-30; instalator sprawdzony aktualizacją z jUPWR 1.4.3
 (`.jmo` nie instalowane). macOS — aplikacja i `.jmo` jRISK 0.4.8
