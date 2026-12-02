@@ -104,7 +104,7 @@ options:
       default: true
 
     - name: plotHazard
-      title: Wykres intensywności uszkodzeń h(t)
+      title: Wykres hazardu h(t)
       type: Bool
       default: true
 

@@ -44,7 +44,7 @@ lifetimeClass <- if (requireNamespace('jmvcore')) R6::R6Class(
         ht = if (is.finite(ht)) ht else NA))
       if (!is.finite(ht) || !is.finite(ft))
         atTable$setNote("hazard0",
-          "Dla kształtu < 1 gęstość i intensywność uszkodzeń są nieskończone w t = 0.")
+          "Dla kształtu < 1 gęstość i hazard są nieskończone w t = 0.")
 
       summaryTable <- self$results$summaryTable
 

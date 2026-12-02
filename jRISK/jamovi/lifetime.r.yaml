@@ -155,7 +155,7 @@ items:
       visible: (plotReliability && mode:parametric)
 
     - name: plotH
-      title: Intensywność uszkodzeń h(t)
+      title: Hazard h(t)
       type: Image
       refs: ggplot2
       width: 500
@@ -182,7 +182,7 @@ items:
       visible: (plotReliability && mode:data)
 
     - name: hazPlot
-      title: Intensywności uszkodzeń dopasowanych modeli
+      title: Hazard dopasowanych modeli
       type: Image
       refs: ggplot2
       width: 560
