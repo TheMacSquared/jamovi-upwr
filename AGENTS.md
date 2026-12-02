@@ -290,6 +290,9 @@ wskazane dla niego w spisie. Nowe zadania i zmiany statusu wpisuj w
   w `jamovi/00refs.yaml` modułu; `refs:` tylko na elemencie, który z pakietu
   korzysta (zadanie 20).
 - `plots/` to submoduł: zmiany osobnym commitem w submodule i bump wskaźnika.
+- Wbudowana pomoc (zadanie 34) opisuje moduły w `client/main/help/tresc/`:
+  zmiana nazwy analizy, opcji lub grupy w menu wymaga poprawki odpowiedniej
+  strony. Zasady pisania stron są w `tresc/README.md`.
 
 ### Spis zadań dydaktycznych
 
@@ -322,6 +325,7 @@ wskazane dla niego w spisie. Nowe zadania i zmiany statusu wpisuj w
 | 31 | Zmiana nazwy jUPWR → LOS-stat (1.5.0) | klient, Electron, packaging, moduły | OTWARTE: test aktualizacji jUPWR.app → LOS-stat.app na macOS (buildy Windows i macOS zrobione) |
 | 32 | Wyniki rozkładów jako liczby (format liczb z ustawień) | distrACTION | zrobione |
 | 33 | Paleta symboli w karcie „Edytuj” | klient | zrobione |
+| 34 | Wbudowana pomoc (przycisk „Pomoc”, F1, treść w Markdown) | klient | OTWARTE: etap 1 zrobiony; samouczki dalej |
 
 ### Spis zadań technicznych
 

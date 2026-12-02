@@ -1251,6 +1251,56 @@ Stan wdrożenia (2026-11-29, 1.5.0):
   znakiem łączącym, np. x̄, mają kilka kodów). Główny przycisk wysyła
   `authentication`, żeby edytor nie stracił zaznaczenia przy otwarciu palety.
 
+### Zadanie 34: wbudowana pomoc — ETAP 1 ZROBIONY (klient, 2026-12-02)
+- Źródło: po wielu zmianach w forku brakuje dokumentacji w programie; miejsce
+  na nią wskazane na pasku zakładek, w wolnym polu po prawej od „Edytuj”.
+- Pliki: `client/main/help/helpcontent.ts` (spis, łącza, wyszukiwanie; czyste
+  funkcje), `client/main/help/helpfiles.ts` (dołączanie plików przez
+  `import.meta.glob`), `client/main/help/helpviewer.{ts,css}` (okno),
+  `client/main/help/tresc/` (treść, opis w `tresc/README.md`),
+  `client/main/help/tests/helpcontent.test.ts`, `client/main/ribbon.ts`
+  (przycisk „Pomoc”, skrót klawiszowy H w podpowiedziach Alt),
+  `client/main/main.ts` (F1), `client/main/main.css`, `client/assets/jupwr-help.svg`.
+- Decyzje: przycisk, nie szósta zakładka wstążki (otwarcie pomocy nie zmienia
+  zakładki ani wstążki). Okno nakładane na program: spis treści z wyszukiwarką
+  po lewej, strona po prawej; Esc, × lub kliknięcie obok zamyka. Treść
+  w Markdown dołączana przy budowaniu klienta: działa bez sieci i bez serwera,
+  nowa strona = nowy plik `.md` (kolejność z przedrostków liczbowych, tytuł
+  z pierwszego nagłówka, dział z `_sekcja.md`). Łącza między stronami są
+  zwykłymi łączami względnymi do plików, więc działają też w edytorze i na
+  GitHubie. Napisy okna po polsku na stałe (treść i tak jest tylko po polsku);
+  z `pl.po` tylko istniejące „Help”/„Close”, bez zmiany submodułu i18n.
+- Wygląd: w stylu A przycisk stoi zaraz za zakładkami (wolne miejsce przesuwa
+  się za niego); w stylu Classic na końcu paska, przed ustawieniami. To
+  świadomy wyjątek od zasady „Classic = jamovi”, bo pomoc ma być dostępna
+  w obu wyglądach.
+- Treść etapu 1: Pierwsze kroki (o programie, dane, zmienne, analizy
+  i wyniki), Dane (Biblioteka zbiorów i okno „O zbiorze”, zmienne wyliczone,
+  zmienne przekształcone, funkcje i operatory formuł, filtry), Analizy
+  (8 grup wstążki + moduły dodatkowe), Wykresy (wybór kategorii). Styl
+  dokumentacyjny: bezosobowy, bez porad (zasady w `tresc/README.md`).
+  Samouczki usunięte do czasu przygotowania pełnych materiałów (decyzja
+  2026-12-02).
+- Pomoc w modułach (próba na jRISK, 2026-12-02): moduł `.jmo` może mieć
+  dział pomocy w `inst/pomoc/` (`_sekcja.md` + strony, `obrazy/`). Serwer:
+  `GET /modules/<moduł>/help` (JSON nazwa pliku → treść, pusty bez katalogu)
+  i `GET /modules/<moduł>/help/obrazy/<plik>` w `server/jamovi/server/server.py`.
+  Klient: `client/main/help/modulehelp.ts` pobiera pomoc modułów
+  zainstalowanych przez użytkownika (bez `isSystem`, bez niezgodnych) przy
+  otwarciu okna i po `modulesChanged`; dział `modul-<moduł>` po działach
+  wbudowanych, błąd lub brak pomocy = brak działu bez komunikatu. Zasady
+  w `tresc/README.md`, sekcja „Pomoc w modułach”. Opisy jRISK i jSpace
+  są w `jRISK/inst/pomoc` i `jSpace/inst/pomoc`; strona „Moduły dodatkowe”
+  opisuje tylko instalację i zarządzanie modułami (decyzja 2026-12-02).
+  Do wydania: bump wersji i przebudowa `.jmo` obu modułów.
+- Dalej (otwarte): samouczki ze zrzutami ekranu, przycisk pomocy w panelu
+  opcji analizy, aktualizacja stron przy zmianach modułów; poprawki
+  w `i18n/src/pl.po` zauważone przy opisie funkcji: COUNT (odwrócony sens),
+  ROW (numery, nie liczba wierszy), literówka SAMLE, „Pokaż filtr kolumny”,
+  nieprzetłumaczone nazwy grup funkcji (Math, Statistical, Logical,
+  Reference, Misc, Simulation), terminologia „wyliczona/wyliczana”. Test
+  `helpcontent.test.ts` wykrywa zerwane łącza między stronami.
+
 ## Zadania techniczne
 
 ### Zadanie techniczne 8: Niezawodność obsługi analiz po merge 28.17
