@@ -1,13 +1,13 @@
 Package: jRISK
 Type: Package
 Title: Ryzyko i niezawodnosc dla jamovi
-Version: 0.4.8
+Version: 0.4.9
 # UWAGA: wersję modułu jamovi bierze z jamovi/0000.yaml (jmc nie czyta jej stąd);
 # przy zmianie wersji zmień OBA pliki — release-check.sh pilnuje zgodności.
 Author: LOS-stat Team
 Maintainer: LOS-stat Team <maciej.karczewski@upwr.edu.pl>
-Description: Modele czasu zycia (funkcje niezawodnosci i intensywnosci
-    uszkodzen) oraz niezawodnosc systemow (struktury szeregowe, rownolegle,
+Description: Modele czasu zycia (funkcje niezawodnosci i hazardu)
+    oraz niezawodnosc systemow (struktury szeregowe, rownolegle,
     k-z-n i mostkowe) na potrzeby kursu analizy ryzyka.
 License: GPL (>= 2)
 Encoding: UTF-8

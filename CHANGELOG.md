@@ -15,6 +15,11 @@ Nowe:
   przy zmianie nazwy analizy. Podpowiedź przy znaku pokazuje polecenie LaTeX,
   którego można użyć w „Formule”. Propozycja studentów.
 
+Zmiany:
+- jRISK 0.4.9: w analizie modeli czasu życia określenie „intensywność
+  uszkodzeń” zastąpiono terminem „hazard” (opcja wykresu, tytuły wykresów,
+  uwaga pod tabelą, opis modułu).
+
 ## 1.5.0 — 2026-11-29 (linia latest, jamovi 28.17)
 
 Pierwsze wydanie pod nazwą **LOS-stat** (dawniej jUPWR).

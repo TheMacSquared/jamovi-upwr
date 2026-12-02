@@ -27,6 +27,9 @@ NSIS="$(awk '/^[[:space:]]*!define VERSION / {gsub(/"/, "", $3); print $3}' pack
 
 # linia wydań (packaging/CHANNELS.md): gałąź, seria wersji, jamovi, submoduły, poprawki ze stable
 BRANCH="$(git rev-parse --abbrev-ref HEAD)"
+# pull request on CI: actions/checkout leaves a detached merge commit, so check
+# against the line the PR targets (GITHUB_BASE_REF is set only for pull_request)
+[ "$BRANCH" = HEAD ] && [ -n "${GITHUB_BASE_REF:-}" ] && BRANCH="$GITHUB_BASE_REF"
 SERIES="${JUPWR%.*}"
 RELEASES="$(git branch -r --list 'origin/release/*' --format='%(refname:short)' | sed 's#^origin/release/##' | sort -V)"
 # lokalna gałąź za origin (np. fetch w trakcie buildu): porównania z origin/release/*
