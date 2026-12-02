@@ -5,9 +5,25 @@ Do wersji 1.4.3 dystrybucja nazywała się jUPWR; od 1.5.0 nazywa się LOS-stat
 jamovi (plik `version`). Rejestr modułów i macierz
 zgodności modułów opcjonalnych: [`packaging/MODULES.md`](packaging/MODULES.md).
 
-## Niewydane (linia latest)
+## 1.5.1 — 2026-12-02 (linia latest, jamovi 28.17 z poprawkami z 28.18–28.19)
+
+Moduły: jmv 2.8.6, jmvcore 28.3.6, scatr 2.9.17, jTestyT 0.4.9, jANOVA 0.5.9,
+jCI 0.3.11, jCzest 0.2.10, jDane 0.8.3, jEksplor 0.1.13, jRegr 0.1.11, jperm 0.2.11,
+distrACTION 1.5.4 (wbudowane); jRISK 0.4.10 i jSpace 0.3.6 (opcjonalne `.jmo`,
+do zbudowania pod 1.5.1, bo zawierają strony pomocy).
+
+Stan buildów: obraz Dockera, aplikacje Windows i macOS oraz `.jmo` do zbudowania.
 
 Nowe:
+- Wbudowana pomoc: przycisk „Pomoc” obok zakładek wstążki (także klawisz F1)
+  otwiera okno ze spisem treści, wyszukiwarką i stronami opisującymi program:
+  pierwsze kroki, dane (Biblioteka, zmienne wyliczone i przekształcone,
+  funkcje i operatory formuł, filtry), wszystkie grupy analiz i kategorie
+  wykresów. Treść jest częścią programu, więc działa bez sieci. Przycisk jest
+  dostępny w obu wyglądach interfejsu.
+- Pomoc w modułach dodatkowych: moduł `.jmo` może dostarczać własny dział
+  pomocy, widoczny w oknie pomocy po jego zainstalowaniu. Działy mają jRISK
+  i jSpace.
 - Karta „Edytuj”: przycisk „Symbole” wstawia w tekście w wynikach litery
   greckie i symbole matematyczne (α, σ, μ, ≤, ≥, ≠, ±, √, ∑, x̄, p̂, χ i inne,
   razem 56 znaków). Znak trafia w miejsce kursora jako zwykły tekst, przejmuje
@@ -26,6 +42,24 @@ Zmiany:
   tabele, wykresy, uwagi, opisy zbiorów danych), np. „Porównanie grup
   satelitów”, „Macierz pomyłek”. Nazwy kolumn i wartości w zbiorach danych
   bez zmian.
+
+Poprawki (przeniesione z jamovi 28.18–28.19):
+- jmv 2.8.6: w ANOVA powtórzonych pomiarów jmv tabela kontrastów nie jest
+  już pusta, gdy program działa w języku innym niż angielski (dotyczy plików
+  `.omv` z tą analizą; w menu ANOVĘ zastępuje jANOVA).
+- Zapis pliku `.omv` z wynikami zawierającymi wykresy wektorowe (SVG) już
+  nie kończy się błędem.
+- Zmiana języka programu odświeża wykresy, które wcześniej zostawały
+  w poprzednim języku (jmvcore 28.3.6).
+- Menu analiz dłuższe niż okno przewija się zamiast wychodzić poza ekran.
+- Pola tekstowe w panelu opcji wyłączone na stałe są poprawnie nieaktywne.
+- Długa lista braków danych w edytorze zmiennej nie wypycha poziomów poza
+  widok.
+- Przyciski, pola i listy w oknie, panelu opcji i wynikach dziedziczą
+  czcionkę interfejsu (mniej zależności od pamięci podręcznej czcionek
+  systemu, która bywa uszkodzona na macOS).
+- jmvcore 28.3.6: wykresy korzystają z aktualnych argumentów ggplot2 zamiast
+  wycofanych (bez zmian w wyglądzie).
 
 ## 1.5.0 — 2026-11-29 (linia latest, jamovi 28.17)
 

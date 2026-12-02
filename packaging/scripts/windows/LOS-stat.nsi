@@ -14,7 +14,7 @@
 !define LEGACY_APPNAME "jUPWR"                ; nazwa do wersji 1.4.x
 !define COMPANY    "Uniwersytet Przyrodniczy we Wroclawiu"
 !ifndef VERSION
-  !define VERSION  "1.5.0"                   ; wersja LOS-stat (client/common/jupwr.ts)
+  !define VERSION  "1.5.1"                   ; wersja LOS-stat (client/common/jupwr.ts)
 !endif
 !define PAYLOAD    "..\..\build\dist\LOS-stat"
 !define ICON       "..\..\..\platform\app-icon.ico"

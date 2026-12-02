@@ -6,7 +6,7 @@
 //   MAJOR — curriculum-defining / breaking changes
 //   MINOR — new modules or features
 //   PATCH — fixes
-export const JUPWR_VERSION = '1.5.0';
+export const JUPWR_VERSION = '1.5.1';
 
 // The distribution's visible name (task 31: jUPWR became LOS-stat in 1.5.0).
 // Internal identifiers keep the jupwr/JUPWR prefix on purpose: palette and
