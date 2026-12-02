@@ -1,0 +1,63 @@
+# Treść pomocy LOS-stat
+
+Ten katalog zawiera strony okna **Pomoc** (przycisk obok zakładek, klawisz F1).
+Pliki są dołączane do programu podczas budowania klienta, więc pomoc działa
+bez dostępu do sieci. Ten plik (`README.md` w katalogu głównym) nie jest
+wyświetlany w programie.
+
+## Układ
+
+```
+tresc/
+  01-pierwsze-kroki/      dział (numer ustala kolejność)
+    _sekcja.md            tytuł działu: pierwszy nagłówek „# …”
+    01-o-programie.md     strona: tytuł to pierwszy nagłówek „# …”
+    obrazy/               zrzuty ekranu i rysunki stron tego działu
+```
+
+- Kolejność działów i stron wyznaczają przedrostki liczbowe nazw plików.
+- Nowy dział: nowy katalog `NN-nazwa/` z plikiem `_sekcja.md`.
+- Nowa strona: nowy plik `NN-nazwa.md` w katalogu działu.
+- Łącza do innych stron to zwykłe łącza względne do plików,
+  np. `[Testy t](../02-analizy/04-testy-t.md)` lub `[Hipotezy](#hipotezy)`
+  w obrębie strony. Kotwice nagłówków tworzy się z tekstu bez polskich znaków,
+  małymi literami, ze spacjami zamienionymi na łączniki.
+- Obrazy: `![Opis](obrazy/panel.png)` (PNG, JPG, SVG, GIF, WebP).
+- Łącza do stron internetowych otwierają się w przeglądarce systemowej.
+
+## Pomoc w modułach
+
+Moduł instalowany z pliku `.jmo` może dostarczać własny dział pomocy:
+
+```
+<moduł>/inst/pomoc/
+  _sekcja.md          tytuł działu, np. „# jRISK — Ryzyko i niezawodność”
+  01-przeglad.md      strony działu (jeden poziom, bez podkatalogów)
+  obrazy/             rysunki stron
+```
+
+- Po instalacji pliki trafiają do `R/<moduł>/pomoc` w katalogu modułu
+  (nie `help`: tę nazwę R zajmuje na własną dokumentację pakietu).
+  Serwer udostępnia je pod `/modules/<moduł>/help` (JSON: nazwa pliku →
+  treść) i `/modules/<moduł>/help/obrazy/<plik>`.
+- Okno pomocy pobiera je przy otwarciu i po każdej zmianie listy modułów.
+  Dział modułu stoi po działach wbudowanych, ma identyfikator
+  `modul-<moduł>` i znika po odinstalowaniu modułu.
+- Pomijane są moduły wbudowane w program (opisuje je ten katalog), moduły
+  niezgodne z wersją programu i moduły bez katalogu `pomoc`.
+- Łącza do stron wbudowanych zapisuje się tak jak między działami:
+  `[Biblioteka](../02-dane/01-biblioteka.md)`. Test
+  `helpcontent.test.ts` sprawdza łącza w `inst/pomoc` modułów z repozytorium.
+- Styl jak w pozostałych stronach (sekcja niżej).
+
+## Styl
+
+- Styl dokumentacyjny: suchy, bezosobowy, bez zwracania się do czytelnika
+  („Opcja X: …”, „Wyniki: …”, „ustawia się w …”), bez porad i ocen
+  („najlepiej”, „warto”, „lepiej”), bez języka reklamowego i anglicyzmów.
+- Kroki procedur: bezokolicznik („Wybrać…”, „Włączyć…”).
+- Rzeczowo i krótko.
+- Nazwy elementów interfejsu dokładnie tak, jak w programie,
+  wytłuszczone: **Analizy → Testy t → Dwie grupy**.
+- Strona modułu odpowiada na pytania: do czego służy, jakie dane są potrzebne,
+  co pokazują wyniki, gdzie szukać opcji dodatkowych.

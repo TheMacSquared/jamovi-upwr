@@ -16,6 +16,7 @@ import { h }  from '../common/htmlelementcreator';
 import { Modules } from './modules';
 import Settings from './settings';
 import Store from './store';
+import { attachHelpModules, helpViewer } from './help/helpviewer';
  
 
 type AnyTab = DataTab | VariablesTab | AnnotationTab | AnalyseTab | PlotsTab;
@@ -51,6 +52,7 @@ export class RibbonModel extends EventMap<IRibbonModelData>{
             selectedTab: 'analyses'
         });
         this._modules = modules;
+        attachHelpModules(modules);
         this._settings = settings;
 
         this._variablesTab = new VariablesTab();
@@ -127,6 +129,7 @@ export class RibbonView extends EventDistributor {
     _scrollTargetTime = 0;
     $fileButton: HTMLElement;
     $fullScreen: HTMLElement;
+    $help: HTMLElement;
     tabSelection: SelectionLoop;
     $tabs: NodeListOf<HTMLElement>;
     appMenu: AppMenu;
@@ -184,6 +187,10 @@ export class RibbonView extends EventDistributor {
             h('button', { class: 'jmv-ribbon-tab file-tab', 'data-tabname': 'file', role: 'toolbaritem', 'aria-label': _('File'), 'aria-haspopup': 'true', 'aria-expanded': 'false' },
                 h('span', { style: 'font-size: 150%; pointer-events: none;', class: 'mif-menu' })),
             h('div', { class: 'ribbon-tabs', role: 'tablist' }),
+            // jUPWR: the built-in help (task 34)
+            h('button', { class: 'jmv-ribbon-help', 'aria-label': _('Help'), title: `${ _('Help') } (F1)` },
+                h('span', { class: 'jmv-ribbon-help-icon', 'aria-hidden': 'true' }),
+                h('span', { class: 'jmv-ribbon-help-label' }, _('Help'))),
             h('div', { id: 'jmv-user-button' }),
             h('button', { class: 'jmv-ribbon-fullscreen', 'aria-label': _('Enable/disable full screen mode') })));
         // jUPWR: the body sits in a frame which carries the scroll arrows; they
@@ -209,6 +216,15 @@ export class RibbonView extends EventDistributor {
         this.$body   = this.querySelector<HTMLElement>('.jmv-ribbon-body');
         this.$fileButton = this.querySelector<HTMLElement>('.jmv-ribbon-tab[data-tabname="file"]');
         this.$fullScreen = this.querySelector<HTMLElement>('.jmv-ribbon-fullscreen');
+        this.$help = this.querySelector<HTMLElement>('.jmv-ribbon-help');
+        this.$help.addEventListener('click', () => helpViewer().open());
+        keyTips.register(this.$help, {
+                key: 'H',
+                position: { x: '50%', y: '75%' },
+                action: () => helpViewer().open(),
+                label: _('Help')
+            }
+        );
 
         const updateScrollers = () => this._updateScrollers();
         this.$body.addEventListener('scroll', updateScrollers, { passive: true });

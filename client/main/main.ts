@@ -47,6 +47,7 @@ import Store from './store';
 import DatasetInfo from './datasetinfo';
 import { setupCardHeaders, setupEditorPlacement } from './uicards';
 import { initSplash, hideSplash } from './jupwrsplash';
+import { helpViewer } from './help/helpviewer';
 import { APP_NAME } from '../common/jupwr';
 import { relocate } from './relocate';
 
@@ -301,6 +302,7 @@ ready(async() => {
 
 
     shortcuts.register('F10', () => host.toggleDevTools(), 'Toggle Developer Tools', false);
+    shortcuts.register('F1', () => helpViewer().toggle(), _('Help'), false);
     shortcuts.register('F9',  () => instance.restartEngines(), 'Restart jamovi engines', false);
     shortcuts.register('Ctrl+Shift+KeyS', () => ActionHub.get('saveAs').do(), _('Project Save As'));
     shortcuts.register('Ctrl+KeyS', () => ActionHub.get('save').do(), _('Save project'));
