@@ -45,7 +45,7 @@ geomapClass <- if (requireNamespace('jmvcore', quietly = TRUE)) R6::R6Class(
             hits <- suppressMessages(sf::st_intersects(punkty, kraje))
             idx <- vapply(hits, function(h) if (length(h)) h[1] else NA_integer_, integer(1))
             panstwo <- as.character(kraje$panstwo[idx])
-            panstwo[is.na(panstwo)] <- "(poza ladem)"
+            panstwo[is.na(panstwo)] <- "(poza lądem)"
 
             if (self$options$pokazRegiony) {
                 tab <- self$results$regiony
@@ -62,24 +62,24 @@ geomapClass <- if (requireNamespace('jmvcore', quietly = TRUE)) R6::R6Class(
                 }
                 if (is.null(wartosc))
                     tab$setNote("info", paste(
-                        "Przypisanie punktow do panstw przez zlaczenie",
-                        "przestrzenne (sf::st_join). Wybierz zmienna Wartosc,",
-                        "aby zobaczyc srednie i SD."))
+                        "Przypisanie punktów do państw przez złączenie",
+                        "przestrzenne (sf::st_join). Wybierz zmienną Wartość,",
+                        "aby zobaczyć średnie i SD."))
                 else
                     tab$setNote("info", paste0(
-                        "Srednia i SD zmiennej: ", wartoscVar,
-                        ". Zlaczenie przestrzenne: sf::st_join."))
+                        "Średnia i SD zmiennej: ", wartoscVar,
+                        ". Złączenie przestrzenne: sf::st_join."))
             }
 
             if (self$options$korelacja) {
                 if (is.null(wartosc)) {
                     self$results$kor$setNote("err",
-                        "Wybierz zmienna Wartosc, aby policzyc korelacje.")
+                        "Wybierz zmienną Wartość, aby policzyć korelacje.")
                 } else {
                     ok <- !is.na(wartosc)
                     if (sum(ok) < 3) {
                         self$results$kor$setNote("err",
-                            "Za malo obserwacji do korelacji.")
+                            "Za mało obserwacji do korelacji.")
                     } else {
                         ct <- cor.test(lat[ok], wartosc[ok])
                         self$results$kor$setRow(rowNo = 1, values = list(
@@ -91,7 +91,7 @@ geomapClass <- if (requireNamespace('jmvcore', quietly = TRUE)) R6::R6Class(
                             ciUpp = ct$conf.int[2]))
                         self$results$kor$setNote("info", paste0(
                             "Korelacja Pearsona: ", wartoscVar,
-                            " ~ szerokosc geograficzna (", self$options$lat,
+                            " ~ szerokość geograficzna (", self$options$lat,
                             ")."))
                     }
                 }
@@ -130,8 +130,8 @@ geomapClass <- if (requireNamespace('jmvcore', quietly = TRUE)) R6::R6Class(
 
             plot <- buildMapaBazowa(private$.zakresMapy(s$lon, s$lat), theme)
 
-            plot <- plot + ggplot2::labs(x = "Dlugosc geograficzna",
-                                         y = "Szerokosc geograficzna")
+            plot <- plot + ggplot2::labs(x = "Długość geograficzna",
+                                         y = "Szerokość geograficzna")
 
             # ggtheme carries discrete colour scales — for a continuous
             # aesthetic add it first, then override with the theme gradient
@@ -180,9 +180,9 @@ geomapClass <- if (requireNamespace('jmvcore', quietly = TRUE)) R6::R6Class(
                 n = aggregate(list(wartosc = dfp$panstwo),
                               by = list(panstwo = dfp$panstwo), FUN = length))
             etykieta <- switch(agregacja,
-                srednia = paste("Srednia:", s$wartoscLabel),
+                srednia = paste("Średnia:", s$wartoscLabel),
                 mediana = paste("Mediana:", s$wartoscLabel),
-                n = "Liczba punktow")
+                n = "Liczba punktów")
 
             kraje <- granicePanstw()
             kraje <- merge(kraje, agr, by = "panstwo", all.x = TRUE)
@@ -192,8 +192,8 @@ geomapClass <- if (requireNamespace('jmvcore', quietly = TRUE)) R6::R6Class(
                                  ggplot2::aes(fill = wartosc),
                                  color = theme$color[1], linewidth = 0.2) +
                 ggplot2::labs(fill = etykieta,
-                              x = "Dlugosc geograficzna",
-                              y = "Szerokosc geograficzna")
+                              x = "Długość geograficzna",
+                              y = "Szerokość geograficzna")
 
             zakres <- private$.zakresMapy(s$lon, s$lat)
             plot <- plot + ggplot2::coord_sf(

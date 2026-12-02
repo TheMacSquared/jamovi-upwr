@@ -19,7 +19,7 @@ items:
           title: Parametr
           type: text
         - name: wartosc
-          title: Wartosc
+          title: Wartość
           type: number
         - name: jednostka
           title: Jednostka
@@ -40,13 +40,13 @@ items:
         - krok
       columns:
         - name: wielkosc
-          title: Wielkosc
+          title: Wielkość
           type: text
         - name: n
-          title: N punktow
+          title: N punktów
           type: integer
         - name: mean
-          title: Srednia
+          title: Średnia
           type: number
         - name: sd
           title: SD
@@ -75,7 +75,7 @@ items:
         - krok
 
     - name: profil
-      title: Profil wysokosci orbity
+      title: Profil wysokości orbity
       type: Image
       refs: [ggplot2, asteRisk]
       visible: (pokazProfil)

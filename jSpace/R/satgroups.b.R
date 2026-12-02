@@ -63,7 +63,7 @@ satgroupsClass <- if (requireNamespace('jmvcore', quietly = TRUE)) R6::R6Class(
 
             if (self$options$testAnova || self$options$testKruskal)
                 self$results$tests$setNote("es",
-                    "Wielkosc efektu: eta-kwadrat (ANOVA), epsilon-kwadrat (Kruskal-Wallis)")
+                    "Wielkość efektu: eta-kwadrat (ANOVA), epsilon-kwadrat (Kruskal-Wallis)")
 
             self$results$plot$setState(list(
                 label = dep,

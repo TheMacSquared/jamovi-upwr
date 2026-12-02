@@ -53,7 +53,7 @@ rasterstatsClass <- if (requireNamespace('jmvcore', quietly = TRUE)) R6::R6Class
                 max = max(w)))
             self$results$staty$setNote("info", paste0(
                 "Warstwa: ", zr$etykieta, ", ", nrow(zr$r), " x ", ncol(zr$r),
-                " komorek (terra)."))
+                " komórek (terra)."))
 
             if (self$options$pokazProg) {
                 prog <- self$options$prog
@@ -83,7 +83,7 @@ rasterstatsClass <- if (requireNamespace('jmvcore', quietly = TRUE)) R6::R6Class
                 ggplot2::geom_histogram(bins = self$options$klasyHist,
                                         fill = theme$fill[2],
                                         color = theme$color[1]) +
-                ggplot2::labs(x = s$etykieta, y = "Liczba komorek") +
+                ggplot2::labs(x = s$etykieta, y = "Liczba komórek") +
                 ggtheme
 
             if (self$options$pokazProg)
@@ -105,9 +105,9 @@ rasterstatsClass <- if (requireNamespace('jmvcore', quietly = TRUE)) R6::R6Class
                 ggplot2::geom_raster() +
                 ggplot2::labs(fill = s$etykieta,
                               x = if (s$geograficzny)
-                                  "Dlugosc geograficzna" else "x",
+                                  "Długość geograficzna" else "x",
                               y = if (s$geograficzny)
-                                  "Szerokosc geograficzna" else "y") +
+                                  "Szerokość geograficzna" else "y") +
                 ggplot2::coord_fixed(
                     ratio = if (s$geograficzny)
                         1 / cos(mean(s$df$y) * pi / 180) else 1) +

@@ -19,6 +19,10 @@ Zmiany:
 - jRISK 0.4.9: w analizie modeli czasu życia określenie „intensywność
   uszkodzeń” zastąpiono terminem „hazard” (opcja wykresu, tytuły wykresów,
   uwaga pod tabelą, opis modułu).
+- jSpace 0.3.6: polskie znaki we wszystkich tekstach modułu (menu, opcje,
+  tabele, wykresy, uwagi, opisy zbiorów danych), np. „Porównanie grup
+  satelitów”, „Macierz pomyłek”. Nazwy kolumn i wartości w zbiorach danych
+  bez zmian.
 
 ## 1.5.0 — 2026-11-29 (linia latest, jamovi 28.17)
 

@@ -32,7 +32,7 @@ Wersji modułów nie podnosimy z powodu samej przebudowy.
 | `jANOVA/` | jANOVA | ANOVA: ANOVA z blokami i kowariantami, ANOVA powtórzonych pomiarów (format długi), litery (Tukey, Games-Howell, Dunnett); zastępuje w menu ANOVĘ jmv (ukrytą w kliencie) | wbudowany | 0.5.9 |
 | `jTestyT/` | jTestyT | testy t (jedna próba, dwie grupy, sparowane) z prostym panelem — tylko testowanie: statystyka, p, różnica i d Cohena jako punkty (przedziały ufności i wykres estymacyjny są w jCI); zastępuje w menu testy t jmv (ukryte w kliencie) | wbudowany | 0.4.9 |
 | `jRISK/` | jRISK | ryzyko i niezawodność (jeden kurs) | **opcjonalny — `.jmo` (sideload)** | 0.4.9 |
-| `jSpace/` | jSpace | statystyka danych kosmicznych: orbity TLE/SGP4, mapy sf, rastry terra, klasyfikacja (jeden kurs) | **opcjonalny — `.jmo` (sideload)** | 0.3.5 |
+| `jSpace/` | jSpace | statystyka danych kosmicznych: orbity TLE/SGP4, mapy sf, rastry terra, klasyfikacja (jeden kurs) | **opcjonalny — `.jmo` (sideload)** | 0.3.6 |
 | `jRol/` | jRol | doświadczalnictwo rolnicze: układy CRD/RCBD/kwadrat łaciński/split-plot, porównania wielokrotne z literami i NIR, plan doświadczenia, 2 zbiory danych (jeden kurs) | wewnętrzny — poza wydaniem (zamrożony) | 0.1.3 |
 | `jPomiar/` | jPomiar | powtarzane pomiary, budżet niepewności, propagacja z korelacją, kowariancja i elipsy 2D; pilotaż międzykierunkowy | wewnętrzny — poza wydaniem (zamrożony) | 0.3.0 |
 | `jWody/` | jWody | hydrologia: kontrola szeregu, reżim, przepływy, trendy i niżówki | wewnętrzny — poza wydaniem (zamrożony) | 0.1.1 |
@@ -149,6 +149,7 @@ Od jUPWR 1.1.0 (jamovi 28.11) `jmc` odrzuca jamovi 28.0–28.3: `.jmo` zbudowany
 
 | jUPWR | jamovi | jSpace | `.jmo` macOS | `.jmo` Windows |
 |---|---|---|---|---|
+| 1.5.0 | 28.17 | 0.3.6 | ⬜ do zbudowania | ⬜ do zbudowania |
 | 1.5.0 | 28.17 | 0.3.5 | ✅ 2026-11-30 | ✅ 2026-11-30 |
 | 1.4.3 | 28.17 | 0.3.4 | ⬜ do zbudowania | ✅ 2026-11-26 |
 | 1.4.2 | 28.17 | 0.3.4 | ✅ 2026-11-11 | ✅ 2026-11-10 |

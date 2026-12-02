@@ -1,15 +1,15 @@
 Package: jSpace
 Type: Package
 Title: Statystyka danych kosmicznych dla jamovi
-Version: 0.3.5
+Version: 0.3.6
 # UWAGA: wersję modułu jamovi bierze z jamovi/0000.yaml (jmc nie czyta jej stąd);
 # przy zmianie wersji zmień OBA pliki — release-check.sh pilnuje zgodności.
 Author: LOS-stat Team
 Maintainer: LOS-stat Team <maciej.karczewski@upwr.edu.pl>
 Description: Statystyka na danych satelitarnych i geoprzestrzennych na potrzeby
-    kursu statystyki dla inzynierii danych satelitarnych i kosmicznych:
-    orbity satelitow (TLE/SGP4), mapy punktowe i statystyki regionalne (sf),
-    statystyki rastrow (terra) oraz prosta klasyfikacja pokrycia terenu.
+    kursu statystyki dla inżynierii danych satelitarnych i kosmicznych:
+    orbity satelitów (TLE/SGP4), mapy punktowe i statystyki regionalne (sf),
+    statystyki rastrów (terra) oraz prosta klasyfikacja pokrycia terenu.
 License: GPL (>= 2)
 Encoding: UTF-8
 Imports:

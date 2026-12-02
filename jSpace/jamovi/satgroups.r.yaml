@@ -1,11 +1,11 @@
 ---
 name: satgroups
-title: Porownanie grup satelitow
+title: Porównanie grup satelitów
 jrs: '1.1'
 
 items:
     - name: desc
-      title: Statystyki opisowe wedlug grup
+      title: Statystyki opisowe według grup
       type: Table
       rows: -1
       clearWith:
@@ -19,7 +19,7 @@ items:
           title: N
           type: integer
         - name: mean
-          title: Srednia
+          title: Średnia
           type: number
         - name: sd
           title: SD
@@ -32,7 +32,7 @@ items:
           type: number
 
     - name: tests
-      title: Testy roznic miedzy grupami
+      title: Testy różnic między grupami
       type: Table
       rows: -1
       visible: (testAnova || testKruskal)
@@ -59,7 +59,7 @@ items:
           type: number
           format: zto,pvalue
         - name: es
-          title: Wielkosc efektu
+          title: Wielkość efektu
           type: number
 
     - name: plot

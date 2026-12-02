@@ -1,6 +1,6 @@
 ---
 name: satgroups
-title: Porownanie grup satelitow
+title: Porównanie grup satelitów
 menuGroup: Kosmos
 version: '1.0.0'
 jas: '1.2'
@@ -20,7 +20,7 @@ options:
         - numeric
 
     - name: group
-      title: Zmienna grupujaca
+      title: Zmienna grupująca
       type: Variable
       suggested:
         - nominal
@@ -39,12 +39,12 @@ options:
       default: false
 
     - name: showPlot
-      title: Wykres pudelkowy
+      title: Wykres pudełkowy
       type: Bool
       default: true
 
     - name: plotMeans
-      title: Srednie na wykresie
+      title: Średnie na wykresie
       type: Bool
       default: true
 ...

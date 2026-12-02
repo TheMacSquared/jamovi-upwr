@@ -9,7 +9,7 @@ children:
     stretchFactor: 1
     children:
       - type: Label
-        label: Zrodlo danych
+        label: Źródło danych
         children:
           - type: ComboBox
             name: zrodlo
@@ -32,7 +32,7 @@ children:
             isTarget: true
             maxItemCount: 1
       - type: TargetLayoutBox
-        label: Kolumna wartosci
+        label: Kolumna wartości
         children:
           - type: VariablesListBox
             name: wartoscKol

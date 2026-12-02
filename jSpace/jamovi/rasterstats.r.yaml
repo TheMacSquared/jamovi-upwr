@@ -16,10 +16,10 @@ items:
         - wartoscKol
       columns:
         - name: n
-          title: N komorek
+          title: N komórek
           type: integer
         - name: mean
-          title: Srednia
+          title: Średnia
           type: number
         - name: sd
           title: SD
@@ -41,7 +41,7 @@ items:
           type: number
 
     - name: progTab
-      title: Komorki powyzej progu
+      title: Komórki powyżej progu
       type: Table
       refs: terra
       rows: 1
@@ -54,10 +54,10 @@ items:
         - prog
       columns:
         - name: prog
-          title: Prog
+          title: Próg
           type: number
         - name: n
-          title: N powyzej
+          title: N powyżej
           type: integer
         - name: procent
           title: Procent
@@ -65,7 +65,7 @@ items:
           format: pc
 
     - name: histogram
-      title: Rozklad wartosci komorek
+      title: Rozkład wartości komórek
       type: Image
       refs: [ggplot2, terra]
       visible: (pokazHist)

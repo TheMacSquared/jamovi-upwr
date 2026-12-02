@@ -87,7 +87,7 @@ satclassifyClass <- if (requireNamespace('jmvcore', quietly = TRUE)) R6::R6Class
 
             trafnosc <- sum(diag(cm)) / sum(cm)
             mac$setNote("acc", sprintf(
-                "Trafnosc (accuracy): %.1f%% (%d z %d poprawnie)",
+                "Trafność (accuracy): %.1f%% (%d z %d poprawnie)",
                 100 * trafnosc, sum(diag(cm)), sum(cm)))
 
             for (p in poziomy) {
@@ -100,8 +100,8 @@ satclassifyClass <- if (requireNamespace('jmvcore', quietly = TRUE)) R6::R6Class
                     precyzja = if (nPred > 0) cm[p, p] / nPred else NA))
             }
             self$results$miary$setNote("def", paste(
-                "Czulosc: odsetek obserwacji danej klasy rozpoznanych",
-                "poprawnie. Precyzja: odsetek trafnych wsrod",
+                "Czułość: odsetek obserwacji danej klasy rozpoznanych",
+                "poprawnie. Precyzja: odsetek trafnych wśród",
                 "przewidzianych jako dana klasa."))
 
             if (self$options$granica && length(self$options$predyktory) >= 2)

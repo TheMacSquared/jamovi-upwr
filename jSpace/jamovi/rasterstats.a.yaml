@@ -10,15 +10,15 @@ options:
       type: Data
 
     - name: zrodlo
-      title: Zrodlo rastra
+      title: Źródło rastra
       type: List
       options:
         - name: ndviWroclaw
-          title: NDVI — okolice Wroclawia (przyklad)
+          title: NDVI — okolice Wrocławia (przykład)
         - name: elewacja
-          title: Elewacja — przyklad z pakietu terra
+          title: Elewacja — przykład z pakietu terra
         - name: kolumny
-          title: Kolumny arkusza (x, y, wartosc)
+          title: Kolumny arkusza (x, y, wartość)
       default: ndviWroclaw
 
     - name: xKol
@@ -38,7 +38,7 @@ options:
         - numeric
 
     - name: wartoscKol
-      title: Kolumna wartosci
+      title: Kolumna wartości
       type: Variable
       suggested:
         - continuous
@@ -46,17 +46,17 @@ options:
         - numeric
 
     - name: pokazProg
-      title: Odsetek komorek powyzej progu
+      title: Odsetek komórek powyżej progu
       type: Bool
       default: true
 
     - name: prog
-      title: Prog
+      title: Próg
       type: Number
       default: 0.4
 
     - name: pokazHist
-      title: Histogram wartosci
+      title: Histogram wartości
       type: Bool
       default: true
 

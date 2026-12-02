@@ -9,7 +9,7 @@ children:
     stretchFactor: 1
     children:
       - type: Label
-        label: Dane wejsciowe
+        label: Dane wejściowe
         children:
           - type: ComboBox
             name: zrodlo

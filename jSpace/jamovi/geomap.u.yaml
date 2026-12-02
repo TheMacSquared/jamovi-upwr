@@ -9,21 +9,21 @@ children:
     stretchFactor: 1
     children:
       - type: TargetLayoutBox
-        label: Dlugosc geograficzna (lon)
+        label: Długość geograficzna (lon)
         children:
           - type: VariablesListBox
             name: lon
             isTarget: true
             maxItemCount: 1
       - type: TargetLayoutBox
-        label: Szerokosc geograficzna (lat)
+        label: Szerokość geograficzna (lat)
         children:
           - type: VariablesListBox
             name: lat
             isTarget: true
             maxItemCount: 1
       - type: TargetLayoutBox
-        label: Wartosc (opcjonalnie)
+        label: Wartość (opcjonalnie)
         children:
           - type: VariablesListBox
             name: wartosc
