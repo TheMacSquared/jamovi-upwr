@@ -51,16 +51,16 @@ tleorbitClass <- if (requireNamespace('jmvcore', quietly = TRUE)) R6::R6Class(
                 parametr = "Inklinacja", wartosc = tle$inclination,
                 jednostka = "stopnie"))
             el$addRow(rowKey = "ecc", values = list(
-                parametr = "Ekscentrycznosc", wartosc = tle$eccentricity,
+                parametr = "Ekscentryczność", wartosc = tle$eccentricity,
                 jednostka = ""))
             el$addRow(rowKey = "mm", values = list(
-                parametr = "Obiegi na dobe", wartosc = tle$meanMotion,
+                parametr = "Obiegi na dobę", wartosc = tle$meanMotion,
                 jednostka = "obr/doba"))
             el$addRow(rowKey = "okres", values = list(
                 parametr = "Okres orbitalny", wartosc = 1440 / tle$meanMotion,
                 jednostka = "min"))
             el$addRow(rowKey = "wys", values = list(
-                parametr = "Srednia wysokosc (III prawo Keplera)",
+                parametr = "Średnia wysokość (III prawo Keplera)",
                 wartosc = a - 6371, jednostka = "km"))
             el$setNote("obj", paste0(
                 "Obiekt: ", tle$objectName, ", epoka TLE: ",
@@ -100,9 +100,9 @@ tleorbitClass <- if (requireNamespace('jmvcore', quietly = TRUE)) R6::R6Class(
             if (self$options$pokazStaty) {
                 st <- self$results$staty
                 for (w in list(
-                        list(klucz = "wys", tytul = "Wysokosc [km]",
+                        list(klucz = "wys", tytul = "Wysokość [km]",
                              x = wynik$wysokosc),
-                        list(klucz = "pred", tytul = "Predkosc [km/s]",
+                        list(klucz = "pred", tytul = "Prędkość [km/s]",
                              x = wynik$predkosc))) {
                     st$addRow(rowKey = w$klucz, values = list(
                         wielkosc = w$tytul,
@@ -115,8 +115,8 @@ tleorbitClass <- if (requireNamespace('jmvcore', quietly = TRUE)) R6::R6Class(
                 st$setNote("info", paste0(
                     "Propagacja SGP4/SDP4 od epoki TLE, ",
                     self$options$czasProp, " h co ", self$options$krok,
-                    " min. Wysokosc nad srednim promieniem Ziemi (6371 km); ",
-                    "pozycje geograficzne w przyblizeniu GMST."))
+                    " min. Wysokość nad średnim promieniem Ziemi (6371 km); ",
+                    "pozycje geograficzne w przybliżeniu GMST."))
             }
 
             stan <- list(nazwa = tle$objectName, trasa = wynik)
@@ -148,8 +148,8 @@ tleorbitClass <- if (requireNamespace('jmvcore', quietly = TRUE)) R6::R6Class(
                                   expand = FALSE) +
                 ggplot2::labs(
                     title = paste("Trasa naziemna:", s$nazwa),
-                    x = "Dlugosc geograficzna",
-                    y = "Szerokosc geograficzna") +
+                    x = "Długość geograficzna",
+                    y = "Szerokość geograficzna") +
                 ggtheme
             plot
         },
@@ -164,9 +164,9 @@ tleorbitClass <- if (requireNamespace('jmvcore', quietly = TRUE)) R6::R6Class(
                     ggplot2::aes(x = minuta / 60, y = wysokosc)) +
                 ggplot2::geom_line(color = theme$color[2], linewidth = 0.7) +
                 ggplot2::labs(
-                    title = paste("Wysokosc orbity:", s$nazwa),
+                    title = paste("Wysokość orbity:", s$nazwa),
                     x = "Czas od epoki TLE [h]",
-                    y = "Wysokosc [km]") +
+                    y = "Wysokość [km]") +
                 ggtheme
             plot
         }

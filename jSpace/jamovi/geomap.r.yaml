@@ -5,7 +5,7 @@ jrs: '1.1'
 
 items:
     - name: regiony
-      title: Statystyki wedlug panstw
+      title: Statystyki według państw
       type: Table
       refs: sf
       rows: -1
@@ -16,20 +16,20 @@ items:
         - wartosc
       columns:
         - name: panstwo
-          title: Panstwo
+          title: Państwo
           type: text
         - name: n
-          title: N punktow
+          title: N punktów
           type: integer
         - name: mean
-          title: Srednia
+          title: Średnia
           type: number
         - name: sd
           title: SD
           type: number
 
     - name: kor
-      title: Korelacja wartosci z szerokoscia geograficzna
+      title: Korelacja wartości z szerokością geograficzną
       type: Table
       rows: 1
       visible: (korelacja)
@@ -55,7 +55,7 @@ items:
           title: 95% CI dolna
           type: number
         - name: ciUpp
-          title: 95% CI gorna
+          title: 95% CI górna
           type: number
 
     - name: mapa

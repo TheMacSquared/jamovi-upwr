@@ -1,16 +1,16 @@
 ---
 title: Statystyka danych kosmicznych
 name: jSpace
-version: 0.3.5
+version: 0.3.6
 jms: '1.0'
 authors:
   - LOS-stat Team
 maintainer: LOS-stat Team <maciej.karczewski@upwr.edu.pl>
 description: >
-  Statystyka na danych satelitarnych i geoprzestrzennych: orbity satelitow
-  (TLE/SGP4), mapy punktowe i statystyki regionalne, statystyki rastrow oraz
+  Statystyka na danych satelitarnych i geoprzestrzennych: orbity satelitów
+  (TLE/SGP4), mapy punktowe i statystyki regionalne, statystyki rastrów oraz
   prosta klasyfikacja pokrycia terenu. Na potrzeby kursu statystyki dla
-  inzynierii danych satelitarnych i kosmicznych.
+  inżynierii danych satelitarnych i kosmicznych.
 analyses:
   - title: Orbita satelity (TLE / SGP4)
     name: tleorbit
@@ -19,11 +19,11 @@ analyses:
     menuTitle: Orbita satelity (TLE / SGP4)
     menuSubgroup: Orbity
     category: analyses
-  - title: Porownanie grup satelitow
+  - title: Porównanie grup satelitów
     name: satgroups
     ns: jSpace
     menuGroup: Kosmos
-    menuTitle: Porownanie grup satelitow
+    menuTitle: Porównanie grup satelitów
     menuSubgroup: Orbity
     category: analyses
   - title: Mapa punktowa i statystyki regionalne
@@ -50,22 +50,22 @@ analyses:
 datasets:
   - name: Satelity — konstelacje i orbity
     path: satelity.csv
-    description: "562 satelity z 11 konstelacji: inklinacja, ekscentrycznosc, wysokosc, okres — ANOVA"
+    description: "562 satelity z 11 konstelacji: inklinacja, ekscentryczność, wysokość, okres — ANOVA"
     documentation:
       summary: >-
         562 aktywne satelity z 11 konstelacji, z parametrami orbit wyliczonymi z
-        elementow TLE — porownanie grup i rozkladow.
+        elementów TLE — porównanie grup i rozkładów.
       details: >-
         562 satelity z 12 grup CelesTrak (stacje kosmiczne, GPS, GLONASS, Galileo,
         BeiDou, Iridium NEXT, Starlink, OneWeb, meteorologiczne, naukowe,
         komunikacyjne GEO), snapshot z 2026-08-26. Z drugiej linii TLE odczytano
-        inklinacje, ekscentrycznosc i liczbe obiegow na dobe; wysokosc obliczono
-        z trzeciego prawa Keplera (polos wielka minus sredni promien Ziemi 6371 km),
-        okres jako 1440/obiegi. Typ orbity: LEO ponizej 2000 km, MEO do 34 000 km,
-        GEO powyzej. Satelity obecne w kilku grupach zostawiono raz. Zbior ilustruje
-        porownanie grup (ANOVA, Kruskal-Wallis), rozklady i zaleznosc
-        wysokosc-okres. Analiza: Kosmos → Porownanie grup satelitow (zmienna =
-        wysokosc_km lub inklinacja, grupujaca = konstelacja lub typ_orbity).
+        inklinacje, ekscentryczność i liczbę obiegów na dobę; wysokość obliczono
+        z trzeciego prawa Keplera (półoś wielka minus średni promień Ziemi 6371 km),
+        okres jako 1440/obiegi. Typ orbity: LEO poniżej 2000 km, MEO do 34 000 km,
+        GEO powyżej. Satelity obecne w kilku grupach zostawiono raz. Zbiór ilustruje
+        porównanie grup (ANOVA, Kruskal-Wallis), rozkłady i zależność
+        wysokość-okres. Analiza: Kosmos → Porównanie grup satelitów (zmienna =
+        wysokosc_km lub inklinacja, grupująca = konstelacja lub typ_orbity).
       variables:
         - name: nazwa
           description: Nazwa satelity wg CelesTrak.
@@ -74,17 +74,17 @@ datasets:
         - name: konstelacja
           description: "Konstelacja / grupa: GPS, GLONASS, Galileo, BeiDou, Iridium NEXT, Starlink, OneWeb, Meteorologiczne, Naukowe, Komunikacyjne GEO, Stacje kosmiczne."
         - name: inklinacja
-          description: Nachylenie plaszczyzny orbity do rownika (stopnie).
+          description: Nachylenie płaszczyzny orbity do równika (stopnie).
         - name: ekscentrycznosc
-          description: Mimosrod orbity (0 = kolowa).
+          description: Mimośród orbity (0 = kołowa).
         - name: obiegi_na_dobe
-          description: Ruch sredni — liczba obiegow Ziemi na dobe.
+          description: Ruch średni — liczba obiegów Ziemi na dobę.
         - name: wysokosc_km
-          description: Srednia wysokosc orbity nad srednim promieniem Ziemi (km), z trzeciego prawa Keplera.
+          description: Średnia wysokość orbity nad średnim promieniem Ziemi (km), z trzeciego prawa Keplera.
         - name: okres_min
           description: Okres obiegu (minuty) = 1440 / obiegi_na_dobe.
         - name: typ_orbity
-          description: "Klasa orbity wg wysokosci: LEO (< 2000 km), MEO, GEO (> 34 000 km)."
+          description: "Klasa orbity wg wysokości: LEO (< 2000 km), MEO, GEO (> 34 000 km)."
       source: >-
         CelesTrak (https://celestrak.org), elementy TLE generowane przez USSPACECOM,
         snapshot 2026-08-26; przetworzone skryptem data-raw/satelity.R.
@@ -112,49 +112,49 @@ datasets:
         url: https://celestrak.org/NORAD/elements/
       changes:
         - >-
-          Z TLE zachowano tylko inklinacje, ekscentrycznosc i ruch sredni; wysokosc,
-          okres i typ orbity to wielkosci pochodne wyliczone w LOS-stat.
-        - Nazwy konstelacji po polsku; duplikaty (satelita w kilku grupach) usuniete.
+          Z TLE zachowano tylko inklinacje, ekscentryczność i ruch średni; wysokość,
+          okres i typ orbity to wielkości pochodne wyliczone w LOS-stat.
+        - Nazwy konstelacji po polsku; duplikaty (satelita w kilku grupach) usunięte.
     tags:
       - kosmos
       - orbity
       - ANOVA
   - name: Stacje pomiarowe Europy
     path: stacje_pomiarowe.csv
-    description: "Stacje naziemne w miastach Europy: wspolrzedne i pomiary (temperatura, AOD, NDVI)"
+    description: "Stacje naziemne w miastach Europy: współrzędne i pomiary (temperatura, AOD, NDVI)"
     documentation:
       summary: >-
-        150 stacji naziemnych w 50 miastach Europy: wspolrzedne i srednioroczne pomiary
+        150 stacji naziemnych w 50 miastach Europy: współrzędne i średnioroczne pomiary
         — mapy punktowe i statystyki regionalne.
       details: >-
         Po 3 stacje na miasto, rozrzucone losowo do 0,25 stopnia od centrum.
-        Wspolrzedne miast to fakty publiczne (sprawdzone z Natural Earth); pomiary sa
-        SYMULOWANE (ustalone ziarno): temperatura maleje o ok. 0,6 °C na stopien
-        szerokosci, AOD ma lagodny gradient poludnie-polnoc, NDVI jest najwyzsze
-        w strefie umiarkowanej i spada na dalekim poludniu i polnocy (zaleznosc
-        nieliniowa). Zbior ilustruje mapy punktowe, agregacje po kraju, korelacje
+        Współrzędne miast to fakty publiczne (sprawdzone z Natural Earth); pomiary są
+        SYMULOWANE (ustalone ziarno): temperatura maleje o ok. 0,6 °C na stopień
+        szerokości, AOD ma łagodny gradient południe-północ, NDVI jest najwyższe
+        w strefie umiarkowanej i spada na dalekim południu i północy (zależność
+        nieliniowa). Zbiór ilustruje mapy punktowe, agregacje po kraju, korelacje
         i regresje na danych geograficznych. Analiza: Kosmos → Mapa punktowa
-        i statystyki regionalne (lon = lon, lat = lat, wartosc = temperatura,
+        i statystyki regionalne (lon = lon, lat = lat, wartość = temperatura,
         grupa = kraj) lub Regresja → Korelacja (lat, temperatura, ndvi_sredni).
       variables:
         - name: stacja
           description: Identyfikator stacji (miasto-numer).
         - name: miasto
-          description: Miasto, przy ktorym lezy stacja (50 miast).
+          description: Miasto, przy którym leży stacja (50 miast).
         - name: kraj
           description: Kraj (grupa do statystyk regionalnych).
         - name: lon
-          description: Dlugosc geograficzna (stopnie, WGS84).
+          description: Długość geograficzna (stopnie, WGS84).
         - name: lat
-          description: Szerokosc geograficzna (stopnie, WGS84).
+          description: Szerokość geograficzna (stopnie, WGS84).
         - name: temperatura
-          description: Symulowana srednia roczna temperatura (°C).
+          description: Symulowana średnia roczna temperatura (°C).
         - name: aod
-          description: Symulowana grubosc optyczna aerozolu (AOD, bezwymiarowa).
+          description: Symulowana grubość optyczna aerozolu (AOD, bezwymiarowa).
         - name: ndvi_sredni
-          description: Symulowany sredni roczny NDVI w otoczeniu stacji.
+          description: Symulowany średni roczny NDVI w otoczeniu stacji.
       source: >-
-        Dane syntetyczne LOS-stat (skrypt data-raw/stacje.R, ziarno 2026); wspolrzedne
+        Dane syntetyczne LOS-stat (skrypt data-raw/stacje.R, ziarno 2026); współrzędne
         miast za Natural Earth (populated places, domena publiczna).
       references:
         - Natural Earth. Populated Places. https://www.naturalearthdata.com/
@@ -169,12 +169,12 @@ datasets:
         package: jSpace
         dataset: data-raw/stacje.R
       changes:
-        - Zbior utworzony w LOS-stat; pomiary symulowane, nie pochodza z rzeczywistych stacji.
+        - Zbiór utworzony w LOS-stat; pomiary symulowane, nie pochodzą z rzeczywistych stacji.
     tags:
       - kosmos
       - dane przestrzenne
       - korelacja
-  - name: Landsat — probki pikseli
+  - name: Landsat — próbki pikseli
     path: landsat_probki.csv
     description: "Piksele Landsat: 4 pasma, NDVI i klasa pokrycia terenu — klasyfikacja"
     documentation:
@@ -182,28 +182,28 @@ datasets:
         1500 pikseli Landsat MSS: 4 pasma spektralne, NDVI i klasa pokrycia terenu —
         klasyfikacja nadzorowana (k-NN, drzewo).
       details: >-
-        Losowa podprobka (ustalone ziarno) zbioru Statlog (Landsat Satellite)
-        z repozytorium UCI: z kazdego sasiedztwa 3×3 pikseli zachowano 4 pasma
+        Losowa podpróbka (ustalone ziarno) zbioru Statlog (Landsat Satellite)
+        z repozytorium UCI: z każdego sąsiedztwa 3×3 pikseli zachowano 4 pasma
         piksela centralnego (zielone 0,55-0,61 µm, czerwone 0,61-0,68 µm, NIR
-        0,72-0,90 µm i 0,80-1,10 µm; wartosci 0-255) oraz klase pokrycia terenu,
-        a NDVI obliczono jako (nir1 - czerwony)/(nir1 + czerwony). Szesc klas:
+        0,72-0,90 µm i 0,80-1,10 µm; wartości 0-255) oraz klasę pokrycia terenu,
+        a NDVI obliczono jako (nir1 - czerwony)/(nir1 + czerwony). Sześć klas:
         gleba czerwona, uprawa bawelny, gleba szara, gleba szara wilgotna,
         roslinnosc na sciernisku, gleba szara bardzo wilgotna. Analiza: Kosmos →
         Klasyfikacja pokrycia terenu (klasa = klasa, predyktory = zielony,
         czerwony, nir1, nir2) lub ANOVA (ndvi wg klasa).
       variables:
         - name: zielony
-          description: Odbicie w pasmie zielonym (0-255).
+          description: Odbicie w paśmie zielonym (0-255).
         - name: czerwony
-          description: Odbicie w pasmie czerwonym (0-255).
+          description: Odbicie w paśmie czerwonym (0-255).
         - name: nir1
           description: Odbicie w bliskiej podczerwieni 0,72-0,90 µm (0-255).
         - name: nir2
           description: Odbicie w bliskiej podczerwieni 0,80-1,10 µm (0-255).
         - name: ndvi
-          description: Znormalizowany wskaznik roslinnosci (nir1 - czerwony)/(nir1 + czerwony).
+          description: Znormalizowany wskaźnik roślinności (nir1 - czerwony)/(nir1 + czerwony).
         - name: klasa
-          description: Klasa pokrycia terenu (6 poziomow) — zmienna celu klasyfikacji.
+          description: Klasa pokrycia terenu (6 poziomów) — zmienna celu klasyfikacji.
       source: >-
         Srinivasan, A. (1993). Statlog (Landsat Satellite). UCI Machine Learning
         Repository; licencja CC BY 4.0.
@@ -224,42 +224,42 @@ datasets:
         url: https://archive.ics.uci.edu/dataset/146/statlog+landsat+satellite
       changes:
         - >-
-          Z 36 atrybutow zachowano 4 pasma piksela centralnego; dodano NDVI; klasy
-          przetlumaczono na polski; losowa podprobka 1500 z 4435 wierszy zbioru
+          Z 36 atrybutów zachowano 4 pasma piksela centralnego; dodano NDVI; klasy
+          przetłumaczono na polski; losowa podpróbka 1500 z 4435 wierszy zbioru
           treningowego.
     tags:
       - kosmos
       - uczenie maszynowe
       - klasyfikacja
-  - name: NDVI — okolice Wroclawia (tabela)
+  - name: NDVI — okolice Wrocławia (tabela)
     path: ndvi_tabela.csv
     description: "Symulowany raster NDVI (siatka 200x200) jako tabela x, y, ndvi"
     documentation:
       summary: >-
-        Symulowany raster NDVI okolic Wroclawia (200x200) jako tabela wspolrzednych i
-        wartosci — statystyki rastra i mapa.
+        Symulowany raster NDVI okolic Wrocławia (200x200) jako tabela współrzędnych i
+        wartości — statystyki rastra i mapa.
       details: >-
-        40 000 komorek siatki regularnej w ukladzie WGS84 (16,85-17,25° E,
+        40 000 komórek siatki regularnej w układzie WGS84 (16,85-17,25° E,
         50,98-51,24° N). Pole wygenerowano celowo syntetycznie (ustalone ziarno):
-        gladkie tlo roslinne, spadek NDVI w centrum miasta i pas rzeki o NDVI
-        bliskim zera, tak by struktura przestrzenna przypominala rzeczywistosc,
-        a modul dal sie odtworzyc bez pobierania danych Sentinel-2. Ten sam raster
-        jest dolaczony jako GeoTIFF (inst/extdata/ndvi_wroclaw.tif). Analiza:
-        Kosmos → Statystyki rastra (x = x, y = y, wartosc = ndvi) lub Eksploracja →
+        gładkie tło roślinne, spadek NDVI w centrum miasta i pas rzeki o NDVI
+        bliskim zera, tak by struktura przestrzenna przypominała rzeczywistość,
+        a moduł dał się odtworzyć bez pobierania danych Sentinel-2. Ten sam raster
+        jest dołączony jako GeoTIFF (inst/extdata/ndvi_wroclaw.tif). Analiza:
+        Kosmos → Statystyki rastra (x = x, y = y, wartość = ndvi) lub Eksploracja →
         Statystyki opisowe (ndvi).
       variables:
         - name: x
-          description: Dlugosc geograficzna srodka komorki (stopnie).
+          description: Długość geograficzna środka komórki (stopnie).
         - name: y
-          description: Szerokosc geograficzna srodka komorki (stopnie).
+          description: Szerokość geograficzna środka komórki (stopnie).
         - name: ndvi
-          description: Symulowany NDVI komorki (od -0,1 do 0,95).
+          description: Symulowany NDVI komórki (od -0,1 do 0,95).
       source: Dane syntetyczne LOS-stat (skrypt data-raw/ndvi.R, ziarno 2026, pakiet terra).
       provenance:
         package: jSpace
         dataset: data-raw/ndvi.R
       changes:
-        - Zbior utworzony w LOS-stat; wartosci nie pochodza z rzeczywistych obrazow satelitarnych.
+        - Zbiór utworzony w LOS-stat; wartości nie pochodzą z rzeczywistych obrazów satelitarnych.
     tags:
       - kosmos
       - dane przestrzenne

@@ -32,13 +32,13 @@ options:
       type: List
       options:
         - name: knn
-          title: k najblizszych sasiadow (k-NN)
+          title: k najbliższych sąsiadów (k-NN)
         - name: drzewo
           title: Drzewo decyzyjne
       default: knn
 
     - name: k
-      title: Liczba sasiadow (k)
+      title: Liczba sąsiadów (k)
       type: Number
       min: 1
       max: 51

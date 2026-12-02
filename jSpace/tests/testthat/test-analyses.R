@@ -45,16 +45,16 @@ test_that("tleorbit: ISS propagation gives a sane LEO orbit", {
   expect_true(okres > 88 && okres < 96)
 
   st <- res$staty$asDF
-  wys <- st[st$wielkosc == "Wysokosc [km]", ]
+  wys <- st[st$wielkosc == "Wysokość [km]", ]
   expect_true(wys$min > 350 && wys$max < 500)
-  pred <- st[st$wielkosc == "Predkosc [km/s]", ]
+  pred <- st[st$wielkosc == "Prędkość [km/s]", ]
   expect_true(pred$mean > 7 && pred$mean < 8)
 })
 
 test_that("tleorbit: GEO satellite runs through the SDP4 branch", {
   res <- jSpace::tleorbit(satelita = "goes16", czasProp = 6, krok = 10)
   st <- res$staty$asDF
-  wys <- st[st$wielkosc == "Wysokosc [km]", ]
+  wys <- st[st$wielkosc == "Wysokość [km]", ]
   expect_true(abs(wys$mean - 35786) < 50)
 })
 

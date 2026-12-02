@@ -1,4 +1,4 @@
-title: Porownanie grup satelitow
+title: Porównanie grup satelitów
 name: satgroups
 jus: '3.0'
 stage: 0
@@ -16,7 +16,7 @@ children:
             isTarget: true
             maxItemCount: 1
       - type: TargetLayoutBox
-        label: Zmienna grupujaca
+        label: Zmienna grupująca
         children:
           - type: VariablesListBox
             name: group
@@ -52,8 +52,8 @@ children:
             children:
               - type: CheckBox
                 name: showPlot
-                label: Wykres pudelkowy
+                label: Wykres pudełkowy
               - type: CheckBox
                 name: plotMeans
-                label: Srednie na wykresie
+                label: Średnie na wykresie
                 enable: (showPlot)

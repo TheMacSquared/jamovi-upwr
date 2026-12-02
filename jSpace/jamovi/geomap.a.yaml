@@ -12,7 +12,7 @@ options:
       type: Data
 
     - name: lon
-      title: Dlugosc geograficzna (lon)
+      title: Długość geograficzna (lon)
       type: Variable
       suggested:
         - continuous
@@ -20,7 +20,7 @@ options:
         - numeric
 
     - name: lat
-      title: Szerokosc geograficzna (lat)
+      title: Szerokość geograficzna (lat)
       type: Variable
       suggested:
         - continuous
@@ -28,7 +28,7 @@ options:
         - numeric
 
     - name: wartosc
-      title: Wartosc (opcjonalnie)
+      title: Wartość (opcjonalnie)
       type: Variable
       suggested:
         - continuous
@@ -53,21 +53,21 @@ options:
         - name: europa
           title: Europa
         - name: swiat
-          title: Caly swiat
+          title: Cały świat
       default: auto
 
     - name: pokazRegiony
-      title: Statystyki wedlug panstw
+      title: Statystyki według państw
       type: Bool
       default: true
 
     - name: korelacja
-      title: Korelacja wartosci z szerokoscia geograficzna
+      title: Korelacja wartości z szerokością geograficzną
       type: Bool
       default: false
 
     - name: kartogram
-      title: Kartogram (panstwa)
+      title: Kartogram (państwa)
       type: Bool
       default: false
 
@@ -76,10 +76,10 @@ options:
       type: List
       options:
         - name: srednia
-          title: Srednia
+          title: Średnia
         - name: mediana
           title: Mediana
         - name: n
-          title: Liczba punktow
+          title: Liczba punktów
       default: srednia
 ...

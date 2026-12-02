@@ -47,7 +47,7 @@ children:
         stretchFactor: 1
         children:
           - type: Label
-            label: Podzial i wykres
+            label: Podział i wykres
             children:
               - type: TextBox
                 name: procTren

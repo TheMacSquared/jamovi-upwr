@@ -10,13 +10,13 @@ options:
       type: Data
 
     - name: zrodlo
-      title: Zrodlo danych TLE
+      title: Źródło danych TLE
       type: List
       options:
         - name: przyklad
-          title: Przykladowy satelita
+          title: Przykładowy satelita
         - name: wlasne
-          title: Wlasne TLE (dwie linie)
+          title: Własne TLE (dwie linie)
       default: przyklad
 
     - name: satelita
@@ -76,7 +76,7 @@ options:
       default: true
 
     - name: pokazProfil
-      title: Profil wysokosci
+      title: Profil wysokości
       type: Bool
       default: true
 ...
