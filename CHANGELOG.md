@@ -19,6 +19,9 @@ Zmiany:
 - jRISK 0.4.9: w analizie modeli czasu życia określenie „intensywność
   uszkodzeń” zastąpiono terminem „hazard” (opcja wykresu, tytuły wykresów,
   uwaga pod tabelą, opis modułu).
+- jRISK 0.4.10: polskie znaki w nazwie modułu, w menu („Prawdopodobieństwo”,
+  „Niezawodność”), w tytułach analiz „Modele czasu życia” i „Niezawodność
+  systemów” oraz w opisie modułu. Nazwy zmiennych w zbiorach danych bez zmian.
 - jSpace 0.3.6: polskie znaki we wszystkich tekstach modułu (menu, opcje,
   tabele, wykresy, uwagi, opisy zbiorów danych), np. „Porównanie grup
   satelitów”, „Macierz pomyłek”. Nazwy kolumn i wartości w zbiorach danych

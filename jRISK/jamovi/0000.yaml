@@ -1,13 +1,13 @@
 ---
-title: Ryzyko i niezawodnosc
+title: Ryzyko i niezawodność
 name: jRISK
-version: 0.4.9
+version: 0.4.10
 jms: '1.0'
 authors:
   - LOS-stat Team
 maintainer: LOS-stat Team <maciej.karczewski@upwr.edu.pl>
 description: >
-  Modele czasu zycia oraz niezawodnosc systemow zlozonych na potrzeby kursu
+  Modele czasu życia oraz niezawodność systemów złożonych na potrzeby kursu
   analizy ryzyka.
 analyses:
   - title: Zdarzenia i warunkowanie
@@ -15,35 +15,35 @@ analyses:
     ns: jRISK
     menuGroup: Ryzyko
     menuTitle: Zdarzenia i warunkowanie
-    menuSubgroup: Prawdopodobienstwo
+    menuSubgroup: Prawdopodobieństwo
     category: analyses
   - title: Schemat Bernoulliego (seria binarna)
     name: bernoulli
     ns: jRISK
     menuGroup: Ryzyko
     menuTitle: Schemat Bernoulliego (seria binarna)
-    menuSubgroup: Prawdopodobienstwo
+    menuSubgroup: Prawdopodobieństwo
     category: analyses
-  - title: Modele czasu zycia
+  - title: Modele czasu życia
     name: lifetime
     ns: jRISK
     menuGroup: Ryzyko
-    menuTitle: Modele czasu zycia
-    menuSubgroup: Niezawodnosc
+    menuTitle: Modele czasu życia
+    menuSubgroup: Niezawodność
     category: analyses
-  - title: Niezawodnosc systemow
+  - title: Niezawodność systemów
     name: relsystem
     ns: jRISK
     menuGroup: Ryzyko
-    menuTitle: Niezawodnosc systemow
-    menuSubgroup: Niezawodnosc
+    menuTitle: Niezawodność systemów
+    menuSubgroup: Niezawodność
     category: analyses
   - title: Drzewo błędów (FTA)
     name: fta
     ns: jRISK
     menuGroup: Ryzyko
     menuTitle: Drzewo błędów (FTA)
-    menuSubgroup: Niezawodnosc
+    menuSubgroup: Niezawodność
     category: analyses
 datasets:
   - name: Bananpol — urządzenia dojrzewalni
