@@ -19,6 +19,9 @@ Zmiany:
 - jRISK 0.4.9: w analizie modeli czasu życia określenie „intensywność
   uszkodzeń” zastąpiono terminem „hazard” (opcja wykresu, tytuły wykresów,
   uwaga pod tabelą, opis modułu).
+- jRISK 0.4.10: polskie znaki w nazwie modułu, w menu („Prawdopodobieństwo”,
+  „Niezawodność”), w tytułach analiz „Modele czasu życia” i „Niezawodność
+  systemów” oraz w opisie modułu. Nazwy zmiennych w zbiorach danych bez zmian.
 
 ## 1.5.0 — 2026-11-29 (linia latest, jamovi 28.17)
 
