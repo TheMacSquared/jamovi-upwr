@@ -61,3 +61,31 @@ Moduł instalowany z pliku `.jmo` może dostarczać własny dział pomocy:
   wytłuszczone: **Analizy → Testy t → Dwie grupy**.
 - Strona modułu odpowiada na pytania: do czego służy, jakie dane są potrzebne,
   co pokazują wyniki, gdzie szukać opcji dodatkowych.
+
+## Wzory
+
+- Wzory zapisuje się w notacji TeX: `$…$` w tekście, `$$…$$` jako osobny
+  blok (w osobnych wierszach, z pustym wierszem przed i po). Okno pomocy
+  składa je biblioteką KaTeX (`helpmath.ts`); obsługiwane polecenia:
+  <https://katex.org/docs/supported.html>.
+- Wzór w tekście zaczyna się i kończy znakiem innym niż spacja
+  (`$x$`, nie `$ x $`); samotny znak `$` pozostaje zwykłym tekstem.
+  Wewnątrz `` `…` `` wzory nie są składane.
+- Przecinek dziesiętny: `0{,}5`. Wartość bezwzględna: `\lvert x \rvert`.
+- Oznaczenia wspólne dla strony objaśnia się raz, na początku.
+
+## Strony analiz (opis metod)
+
+Wzorzec: `03-analizy/04-testy-t.md`. Dla każdej analizy:
+
+1. Ścieżka w menu, pola danych, wymagania (minimalna liczebność, liczba grup).
+2. Tabela opcji: **Opcja** (nazwa z programu) | metoda | statystyka |
+   oszacowanie | wielkość efektu.
+3. Dla każdej metody podrozdział: wzór statystyki i liczby stopni swobody,
+   rozkład przy hipotezie zerowej, założenia, wzór wielkości efektu,
+   funkcja R użyta w module (`stats::t.test(…)`).
+4. Opcje wspólne (hipoteza, założenia, wykresy) – raz, w osobnych rozdziałach.
+5. Literatura na końcu strony.
+
+Wzory i funkcje R przepisuje się z kodu modułu (`R/*.R`), nie z podręczników:
+opis ma odpowiadać temu, co program faktycznie liczy.

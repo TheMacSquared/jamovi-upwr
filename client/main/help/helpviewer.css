@@ -1,3 +1,5 @@
+@import '../../node_modules/katex/dist/katex.min.css';
+
 /* jUPWR: the help button beside the ribbon tabs and the help window
    (task 34). Colours from common/jupwr-colors.css. */
 
@@ -317,4 +319,22 @@ body.windows.electron .jmv-ribbon-help {
 .jupwr-help-content th {
     border-bottom-color: var(--jupwr-line, #D0D0D0);
     font-weight: 600;
+}
+
+/* formulas (KaTeX), see helpmath.ts */
+
+.jupwr-help-math {
+    overflow-x: auto;
+    overflow-y: hidden;
+    margin: 10px 0 14px 0;
+}
+
+.jupwr-help-content .katex {
+    font-size: 1.05em;
+}
+
+/* a formula in a table cell stays on one line; the table scrolls instead */
+.jupwr-help-content td .katex,
+.jupwr-help-content th .katex {
+    white-space: nowrap;
 }

@@ -12,6 +12,7 @@ import { HELP_PICTURES, HELP_SECTIONS } from './helpfiles';
 import { HelpPage, HelpSection, modulePictureUrl, resolveLink, searchPages, slug, withoutFirstHeading } from './helpcontent';
 import type { Modules } from '../modules';
 import { fetchModuleSections } from './modulehelp';
+import { renderWithMath } from './helpmath';
 
 // the help is written in Polish only, so its own labels are Polish as well
 const LABELS = {
@@ -224,7 +225,8 @@ class HelpViewer {
 
     renderPage(page: HelpPage) {
         let section = this.sections.find(s => s.id === page.section);
-        let html = marked.parse(withoutFirstHeading(page.markdown), { async: false }) as string;
+        let html = renderWithMath(withoutFirstHeading(page.markdown),
+            text => marked.parse(text, { async: false }) as string);
         let $content = h('div', { class: 'jupwr-help-content' });
         $content.innerHTML = html;  // trusted: the application's own files
 
