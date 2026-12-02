@@ -21,9 +21,12 @@ Nowe:
   funkcje i operatory formuł, filtry), wszystkie grupy analiz i kategorie
   wykresów. Treść jest częścią programu, więc działa bez sieci. Przycisk jest
   dostępny w obu wyglądach interfejsu.
+- Strony analiz w pomocy opisują zastosowane metody ze wzorami (eksploracja,
+  rozkłady, przedziały ufności, testy t, ANOVA, regresja, częstości, testy
+  permutacyjne). Wzory są składane w oknie pomocy, także bez sieci.
 - Pomoc w modułach dodatkowych: moduł `.jmo` może dostarczać własny dział
   pomocy, widoczny w oknie pomocy po jego zainstalowaniu. Działy mają jRISK
-  i jSpace.
+  i jSpace: przegląd modułu oraz opis metod ze wzorami.
 - Karta „Edytuj”: przycisk „Symbole” wstawia w tekście w wynikach litery
   greckie i symbole matematyczne (α, σ, μ, ≤, ≥, ≠, ±, √, ∑, x̄, p̂, χ i inne,
   razem 56 znaków). Znak trafia w miejsce kursora jako zwykły tekst, przejmuje
