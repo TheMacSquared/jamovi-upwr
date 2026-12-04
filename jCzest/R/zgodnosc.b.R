@@ -67,13 +67,16 @@ zgodnoscClass <- if (requireNamespace('jmvcore', quietly = TRUE)) R6::R6Class(
 
             if (isTRUE(o$plot)) {
                 if (one) {
-                    self$results$plot$setTitle("Proporcja z przedziałem ufności")
+                    self$results$plot$setTitle(if (is.null(ci)) "Proporcja"
+                                               else "Proporcja z przedziałem ufności")
                     self$results$plot$setState(list(
                         type = "one", level = names(obs)[1], est = obs[[1]] / sum(obs),
-                        lower = ci[["lower"]], upper = ci[["upper"]], p0 = o$p0, var = o$var))
-                    private$.metody$add("Wykres", paste(
-                        "Udział wybranej kategorii (p̂) z przedziałem ufności Cloppera-Pearsona;",
-                        "linia przerywana oznacza p₀."))
+                        lower = if (is.null(ci)) NA_real_ else ci[["lower"]],
+                        upper = if (is.null(ci)) NA_real_ else ci[["upper"]],
+                        p0 = o$p0, var = o$var))
+                    private$.metody$add("Wykres",
+                        "Udział wybranej kategorii (p̂)%s; linia przerywana oznacza p₀.",
+                        if (is.null(ci)) "" else " z przedziałem ufności Cloppera-Pearsona")
                 } else {
                     self$results$plot$setState(list(obs = obs, e = e, var = o$var))
                     private$.metody$add("Wykres", "Słupki obserwowane obok oczekiwanych dla każdej kategorii (liczności).")
@@ -203,8 +206,8 @@ zgodnoscClass <- if (requireNamespace('jmvcore', quietly = TRUE)) R6::R6Class(
             }
         },
 
-        # one-category mode: p-hat with confidence interval(s); returns the
-        # Clopper-Pearson interval for the plot
+        # one-category mode: p-hat, with confidence interval(s) only when
+        # requested; returns the Clopper-Pearson interval for the plot (or NULL)
         .fillEstimate = function(obs, e) {
             o <- self$options
             t <- self$results$estimate
@@ -212,6 +215,12 @@ zgodnoscClass <- if (requireNamespace('jmvcore', quietly = TRUE)) R6::R6Class(
             lvl <- o$ciWidth / 100
             for (col in c("ciLower", "ciUpper"))
                 t$getColumn(col)$setSuperTitle(sprintf("%s%% przedział ufności", o$ciWidth))
+            if (!isTRUE(o$ci)) {
+                t$addRow(rowKey = "est", values = list(
+                    level = names(obs)[1], x = as.integer(x), n = as.integer(n),
+                    est = x / n, p0 = o$p0))
+                return(NULL)
+            }
             methods <- c(clopperPearson = "Cloppera-Pearsona")
             if (isTRUE(o$zTest)) methods <- c(methods, wilson = "Wilsona")
             out <- NULL
@@ -262,9 +271,11 @@ zgodnoscClass <- if (requireNamespace('jmvcore', quietly = TRUE)) R6::R6Class(
                 df <- data.frame(kategoria = st$level, p = st$est,
                                  lo = st$lower, hi = st$upper, stringsAsFactors = FALSE)
                 p <- ggplot2::ggplot(df, ggplot2::aes(x = kategoria, y = p)) +
-                    ggplot2::geom_col(fill = theme$fill[2], colour = theme$color[1], width = 0.5) +
-                    ggplot2::geom_errorbar(ggplot2::aes(ymin = lo, ymax = hi), width = 0.15,
-                                           colour = theme$color[1]) +
+                    ggplot2::geom_col(fill = theme$fill[2], colour = theme$color[1], width = 0.5)
+                if (is.finite(st$lower))
+                    p <- p + ggplot2::geom_errorbar(ggplot2::aes(ymin = lo, ymax = hi), width = 0.15,
+                                                    colour = theme$color[1])
+                p <- p +
                     ggplot2::geom_hline(yintercept = st$p0, linetype = "dashed", colour = theme$color[1]) +
                     ggplot2::annotate("text", x = 0.5, y = st$p0, label = sprintf("p₀ = %.3f", st$p0),
                                       hjust = 0, vjust = -0.5) +

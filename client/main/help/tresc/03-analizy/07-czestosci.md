@@ -22,18 +22,19 @@ hipotezie zerowej, $N$ – liczba obserwacji, $k$ – liczba kategorii.
 ## Jedna zmienna
 
 **Analizy → Częstości → Jedna zmienna.** Pola: **Zmienna**, **Liczności
-(opcjonalnie)**. Wybór **Co testujesz?**:
+(opcjonalnie)**. Przełącznik trybu nad opcjami pokazuje tylko pola
+wybranego trybu:
 
 - **Cały rozkład** (domyślnie) – porównanie liczności wszystkich kategorii
-  z oczekiwanymi. **Proporcje oczekiwane (cały rozkład)** – wagi kategorii
+  z oczekiwanymi. **Proporcje oczekiwane** – wagi kategorii
   (domyślnie równe), normalizowane do sumy 1; $E_j = N\pi_j$.
-- **Udział jednej kategorii** – wybrana kategoria wobec wszystkich
+- **Jedna kategoria vs reszta** – wybrana kategoria wobec wszystkich
   pozostałych łącznie, z wpisaną wartością hipotezy $p_0$ (opis niżej).
 
 ### Udział jednej kategorii (kategoria vs reszta)
 
-Pola: **Kategoria** (domyślnie pierwsza), **Wartość p₀** (od 0 do 1, bez
-końców; domyślnie 0,5) i **Hipoteza alternatywna**. Pozostałe kategorie
+Pola: **Kategoria** (domyślnie pierwsza) i **Wartość p₀** (od 0 do 1, bez
+końców; domyślnie 0,5); pod przełącznikiem **Hipoteza alternatywna**. Pozostałe kategorie
 są łączone w jedną, więc tryb działa dla dowolnej liczby kategorii.
 $x$ – liczność wybranej kategorii, $\hat{p} = x/N$.
 
@@ -45,10 +46,11 @@ $$
 z = \frac{\hat{p} - p_0}{\sqrt{p_0(1 - p_0)/N}}
 $$
 
-Tabela **Proporcja** podaje $\hat{p}$ i przedział ufności Cloppera-Pearsona
-(dokładny, zgodny z testem dwumianowym); z testem z także przedział Wilsona.
-Poziom ufności ustawia opcja **Poziom ufności** (domyślnie 95%). Przy
-hipotezie jednostronnej przedział jest jednostronny.
+Tabela **Proporcja** podaje $x$, $N$, $\hat{p}$ i $p_0$. Opcja **Przedział
+ufności dla p** (Zaawansowane) dodaje przedział Cloppera-Pearsona (dokładny,
+zgodny z testem dwumianowym), a z testem z także przedział Wilsona; poziom
+ufności domyślnie 95%. Przy hipotezie jednostronnej przedział jest
+jednostronny.
 
 Wielkość efektu – h Cohena i różnica $\hat{p} - p_0$:
 
@@ -57,7 +59,7 @@ h = 2\arcsin\sqrt{\hat{p}} - 2\arcsin\sqrt{p_0}
 $$
 
 Progi Cohena dla $\lvert h \rvert$: 0,2 – mały, 0,5 – średni, 0,8 – duży.
-Wykres pokazuje $\hat{p}$ z przedziałem ufności i linią $p_0$.
+Wykres pokazuje $\hat{p}$ i linię $p_0$ (z włączonym przedziałem ufności także przedział).
 
 ### Test χ² zgodności
 

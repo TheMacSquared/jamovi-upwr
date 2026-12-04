@@ -117,7 +117,7 @@ test_that("bledne proporcje i przypadki brzegowe nie wywalaja analizy", {
 test_that("jedna kategoria: wybor kategorii i p0 bez wag, takze przy k > 2", {
     trzy <- data.frame(k = factor(c("a", "b", "c")), n = c(30, 50, 20))
     res <- jCzest:::zgodnosc(data = trzy, var = "k", counts = "n",
-                             mode = "oneCategory", level = "b", p0 = 0.4)
+                             mode = "oneCategory", level = "b", p0 = 0.4, ci = TRUE)
     tests <- res$tests$asDF
     expect_match(tests$test[1], "dwumianowy")
     expect_equal(tests$stat[1], 50)
@@ -138,7 +138,7 @@ test_that("jedna kategoria przy k = 2: druga kategoria nazwana, kierunek hipotez
     dwa <- data.frame(w = factor(c("tak", "nie")), n = c(30, 20))
     res <- jCzest:::zgodnosc(data = dwa, var = "w", counts = "n",
                              mode = "oneCategory", level = "tak", p0 = 0.5,
-                             hypothesis = "greater")
+                             hypothesis = "greater", ci = TRUE)
     expect_equal(res$props$asDF$level, c("tak", "nie"))
     expect_equal(res$tests$asDF$p[1],
                  binom.test(30, 50, 0.5, alternative = "greater")$p.value)
@@ -150,7 +150,7 @@ test_that("jedna kategoria: test z, przedzial Wilsona i h Cohena", {
     trzy <- data.frame(k = factor(c("a", "b", "c")), n = c(30, 50, 20))
     res <- jCzest:::zgodnosc(data = trzy, var = "k", counts = "n",
                              mode = "oneCategory", level = "a", p0 = 0.25,
-                             zTest = TRUE, ciWidth = 90)
+                             zTest = TRUE, ci = TRUE, ciWidth = 90)
     tests <- res$tests$asDF
     z <- tests[tests$test == "Test z dla proporcji", ]
     pt <- prop.test(30, 100, 0.25, correct = FALSE)
@@ -171,6 +171,11 @@ test_that("jedna kategoria: bez wybranej kategorii bierze pierwsza, bledne p0 da
     trzy <- data.frame(k = factor(c("a", "b", "c")), n = c(30, 50, 20))
     res <- jCzest:::zgodnosc(data = trzy, var = "k", counts = "n", mode = "oneCategory")
     expect_equal(res$tests$asDF$stat[1], 30)
+    # przedzial ufnosci tylko na zyczenie (Zaawansowane)
+    est <- res$estimate$asDF
+    expect_equal(nrow(est), 1)
+    expect_equal(est$est[1], 0.3)
+    expect_false(res$estimate$getColumn("ciLower")$visible)
 
     zle <- jCzest:::zgodnosc(data = trzy, var = "k", counts = "n",
                              mode = "oneCategory", level = "a", p0 = 1)

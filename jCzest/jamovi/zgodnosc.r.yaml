@@ -21,6 +21,7 @@ items:
         - chiSqCorr
         - exact
         - zTest
+        - ci
         - ciWidth
         - effSize
         - plot
@@ -78,14 +79,17 @@ items:
         - name: method
           title: Metoda PU
           type: text
+          visible: (ci)
         - name: ciLower
           title: Dolna
           type: number
           superTitle: Przedział ufności
+          visible: (ci)
         - name: ciUpper
           title: Górna
           type: number
           superTitle: Przedział ufności
+          visible: (ci)
 
     - name: tests
       title: Test zgodności

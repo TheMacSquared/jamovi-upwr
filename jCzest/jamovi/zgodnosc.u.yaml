@@ -28,89 +28,74 @@ children:
             isTarget: true
             maxItemCount: 1
 
-  # --- rdzeń: najpierw wybór, co testujemy; przy jednej kategorii
-  # wskazuje się ją z listy i wpisuje p₀ zamiast operować wagami ---
-  - type: LayoutBox
-    margin: large
+  # --- rdzeń: przełącznik trybu pokazuje tylko pola wybranego trybu
+  # (jedna kategoria: kategoria + p₀; cały rozkład: wagi) ---
+  - type: ModeSelector
+    name: mode
     stretchFactor: 1
+    margin: large
     children:
-      - type: LayoutBox
-        cell:
-          column: 0
-          row: 0
-        stretchFactor: 1
+      - type: Content
+        name: oneCategory
         children:
-          - type: Label
-            label: Co testujesz?
-            children:
-              - type: RadioButton
-                name: mode_oneCategory
-                optionName: mode
-                optionPart: oneCategory
-                label: Udział jednej kategorii
-              - type: RadioButton
-                name: mode_distribution
-                optionName: mode
-                optionPart: distribution
-                label: Cały rozkład
-      - type: LayoutBox
-        cell:
-          column: 1
-          row: 0
-        stretchFactor: 1
-        children:
-          - type: Label
-            label: Jedna kategoria vs reszta
+          - type: LayoutBox
+            margin: large
+            stretchFactor: 1
             children:
               - type: LevelSelector
                 name: level
-                enable: (var && mode:oneCategory)
+                enable: (var)
               - type: TextBox
                 name: p0
                 format: number
-                enable: (mode:oneCategory)
-              - type: ComboBox
-                name: hypothesis
+      - type: Content
+        name: distribution
+        children:
+          - type: LayoutBox
+            margin: large
+            stretchFactor: 1
+            children:
+              - type: Label
+                label: Proporcje oczekiwane
+                children:
+                  - type: ListBox
+                    name: ratio
+                    showColumnHeaders: true
+                    fullRowSelect: true
+                    height: large
+                    stretchFactor: 1
+                    events:
+                      change: './zgodnosc.events::onChange_ratio'
+                    columns:
+                      - name: level
+                        label: Kategoria
+                        headerAlign: left
+                        stretchFactor: 1
+                        isVirtual: true
+                        maxWidth: 300
+                        selectable: false
+                        template:
+                            type: Label
+                      - name: ratio
+                        label: Waga
+                        maxWidth: 60
+                        template:
+                            type: TextBox
+                            format: number
+                      - name: proportion
+                        label: Udział
+                        maxWidth: 60
+                        isVirtual: true
+                        selectable: false
+                        template:
+                            type: Label
 
   - type: LayoutBox
     margin: large
     stretchFactor: 1
     children:
-      - type: Label
-        label: Proporcje oczekiwane (cały rozkład)
-        children:
-          - type: ListBox
-            name: ratio
-            enable: (mode:distribution)
-            showColumnHeaders: true
-            fullRowSelect: true
-            height: large
-            stretchFactor: 1
-            events:
-              change: './zgodnosc.events::onChange_ratio'
-            columns:
-              - name: level
-                label: Kategoria
-                headerAlign: left
-                stretchFactor: 1
-                isVirtual: true
-                maxWidth: 300
-                selectable: false
-                template:
-                    type: Label
-              - name: ratio
-                label: Waga
-                maxWidth: 60
-                template:
-                    type: TextBox
-                    format: number
-              - name: proportion
-                label: Udział
-                maxWidth: 60
-                isVirtual: true
-                selectable: false
-                template:
-                    type: Label
+      - type: ComboBox
+        name: hypothesis
 
   # --- rdzeń: nazwy sekcji mówią, co jest w środku (wzór: tabela kontyngencji);
   # test dobiera się sam (2 kategorie → dwumianowy, więcej → χ²), więc nie ma
@@ -174,13 +159,17 @@ children:
                   - type: CheckBox
                     name: exact
               - type: Label
-                label: Przedział ufności (jedna kategoria)
+                label: Jedna kategoria vs reszta
                 children:
-                  - type: TextBox
-                    name: ciWidth
-                    suffix: '%'
-                    format: number
+                  - type: CheckBox
+                    name: ci
                     enable: (mode:oneCategory)
+                    children:
+                      - type: TextBox
+                        name: ciWidth
+                        suffix: '%'
+                        format: number
+                        enable: (ci && mode:oneCategory)
           - type: LayoutBox
             cell:
               column: 1

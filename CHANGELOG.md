@@ -10,14 +10,15 @@ zgodności modułów opcjonalnych: [`packaging/MODULES.md`](packaging/MODULES.md
 Moduły: jCzest 0.3.0.
 
 Nowe:
-- Częstości → Jedna zmienna: wybór „Co testujesz?”. Tryb „Udział jednej
-  kategorii” pozwala wskazać kategorię z listy i wpisać wartość hipotezy p₀
+- Częstości → Jedna zmienna: przełącznik trybu „Jedna kategoria vs reszta” /
+  „Cały rozkład”, który pokazuje tylko pola wybranego trybu. W trybie jednej
+  kategorii wybiera się kategorię z listy i wpisuje wartość hipotezy p₀
   zamiast ustawiać wagi; pozostałe kategorie są łączone w jedną, więc test
   działa dla dowolnej liczby kategorii. Wyniki: dokładny test dwumianowy,
-  opcjonalnie test z dla proporcji, p̂ z przedziałem ufności
-  Cloppera-Pearsona (z testem z także Wilsona), h Cohena i różnica p̂ − p₀,
-  wykres p̂ z przedziałem i linią p₀. Domyślny tryb „Cały rozkład” liczy
-  jak dotąd, więc starsze pliki .omv dają te same wyniki.
+  p̂ wobec p₀, h Cohena i różnica p̂ − p₀, wykres p̂ z linią p₀;
+  w Zaawansowanych test z dla proporcji i przedział ufności dla p
+  (Cloppera-Pearsona, z testem z także Wilsona). Domyślny tryb „Cały
+  rozkład” liczy jak dotąd, więc starsze pliki .omv dają te same wyniki.
 
 ## 1.5.1 — 2026-12-02 (linia latest, jamovi 28.17 z poprawkami z 28.18–28.19)
 

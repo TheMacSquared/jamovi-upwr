@@ -56,10 +56,10 @@ options:
       title: Co testujesz?
       type: List
       options:
-        - title: Cały rozkład (wszystkie kategorie)
-          name: distribution
-        - title: Udział jednej kategorii (kategoria vs reszta)
+        - title: Jedna kategoria vs reszta
           name: oneCategory
+        - title: Cały rozkład
+          name: distribution
       default: distribution
 
     - name: level
@@ -109,6 +109,11 @@ options:
 
     - name: zTest
       title: Test z dla proporcji
+      type: Bool
+      default: false
+
+    - name: ci
+      title: Przedział ufności dla p
       type: Bool
       default: false
 
