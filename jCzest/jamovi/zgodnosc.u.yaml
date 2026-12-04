@@ -158,6 +158,7 @@ children:
                     name: chiSqCorr
                   - type: CheckBox
                     name: exact
+                    enable: (mode:distribution)
               - type: Label
                 label: Jedna kategoria vs reszta
                 children:
@@ -181,6 +182,7 @@ children:
                 children:
                   - type: CheckBox
                     name: resid
+                    enable: (mode:distribution)
               - type: Label
                 label: Liczności
                 children:
