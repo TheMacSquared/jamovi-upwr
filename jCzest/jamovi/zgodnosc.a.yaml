@@ -40,7 +40,7 @@ options:
       default:
 
     - name: effSize
-      title: Wielkość efektu (w Cohena)
+      title: w Cohena (rozkład) / h Cohena (jedna kategoria)
       type: Bool
       default: true
 

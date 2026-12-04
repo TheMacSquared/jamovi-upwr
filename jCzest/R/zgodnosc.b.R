@@ -116,7 +116,7 @@ zgodnoscClass <- if (requireNamespace('jmvcore', quietly = TRUE)) R6::R6Class(
                     obs = obs[[i]], obsProp = obs[[i]] / n,
                     expCount = e[[i]], expProp = e[[i]] / n,
                     resid = res[[i]]))
-            if (isTRUE(self$options$resid))
+            if (isTRUE(self$options$resid) && !identical(self$options$mode, "oneCategory"))
                 private$.metody$add("Post-hoc", paste(
                     "Skorygowane reszty standaryzowane: (O − E) / √(E (1 − p)), w przybliżeniu N(0, 1);",
                     "|z| &gt; 1.96 (α = 0.05) wskazuje kategorie odstające od oczekiwań."))
@@ -191,7 +191,8 @@ zgodnoscClass <- if (requireNamespace('jmvcore', quietly = TRUE)) R6::R6Class(
                     t$setNote("cc", "Poprawka ciągłości dotyczy wyłącznie dwóch kategorii.")
             }
 
-            if (isTRUE(o$exact)) {
+            # in one-category mode the multinomial test duplicates the binomial one
+            if (isTRUE(o$exact) && !identical(o$mode, "oneCategory")) {
                 me <- multinomExact(obs, e)
                 if (is.null(me))
                     t$setNote("ex", "Dokładny test wielomianowy jest wykonalny tylko dla małych N i niewielu kategorii.")

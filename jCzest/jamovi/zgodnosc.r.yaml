@@ -51,7 +51,7 @@ items:
         - name: resid
           title: z
           type: number
-          visible: (resid)
+          visible: (resid && mode:distribution)
 
     # tylko w trybie "udzial jednej kategorii": p z przedzialem ufnosci
     - name: estimate

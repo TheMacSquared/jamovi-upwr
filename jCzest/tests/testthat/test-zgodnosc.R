@@ -189,3 +189,11 @@ test_that("tryb domyslny nie zmienia wynikow starszych analiz", {
     expect_equal(res$tests$asDF$p[1], binom.test(20, 50, 0.5)$p.value)
     expect_false(res$estimate$visible)
 })
+
+test_that("jedna kategoria: test wielomianowy i reszty pomijane (dublowalyby test dwumianowy)", {
+    trzy <- data.frame(k = factor(c("a", "b", "c")), n = c(30, 50, 20))
+    res <- jCzest:::zgodnosc(data = trzy, var = "k", counts = "n", mode = "oneCategory",
+                             level = "a", p0 = 0.3, exact = TRUE, resid = TRUE)
+    expect_false(any(res$tests$asDF$test == "Dokładny test wielomianowy"))
+    expect_false(res$props$getColumn("resid")$visible)
+})
