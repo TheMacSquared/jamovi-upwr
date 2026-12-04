@@ -10,7 +10,7 @@ zgodności modułów opcjonalnych: [`packaging/MODULES.md`](packaging/MODULES.md
 Moduły: jCzest 0.3.0.
 
 Nowe:
-- Częstości → Jedna zmienna: przełącznik trybu „Jedna kategoria vs reszta” /
+- Częstości → Jedna zmienna: przełącznik trybu „Jedna kategoria” /
   „Cały rozkład”, który pokazuje tylko pola wybranego trybu. W trybie jednej
   kategorii wybiera się kategorię z listy i wpisuje wartość hipotezy p₀
   zamiast ustawiać wagi; pozostałe kategorie są łączone w jedną, więc test

@@ -28,7 +28,7 @@ wybranego trybu:
 - **Cały rozkład** (domyślnie) – porównanie liczności wszystkich kategorii
   z oczekiwanymi. **Proporcje oczekiwane** – wagi kategorii
   (domyślnie równe), normalizowane do sumy 1; $E_j = N\pi_j$.
-- **Jedna kategoria vs reszta** – wybrana kategoria wobec wszystkich
+- **Jedna kategoria** – wybrana kategoria wobec wszystkich
   pozostałych łącznie, z wpisaną wartością hipotezy $p_0$ (opis niżej).
 
 ### Udział jednej kategorii (kategoria vs reszta)

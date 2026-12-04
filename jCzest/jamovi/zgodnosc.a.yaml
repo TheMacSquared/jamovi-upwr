@@ -40,7 +40,7 @@ options:
       default:
 
     - name: effSize
-      title: w Cohena (rozkład) / h Cohena (jedna kategoria)
+      title: w lub h Cohena
       type: Bool
       default: true
 
@@ -56,7 +56,7 @@ options:
       title: Co testujesz?
       type: List
       options:
-        - title: Jedna kategoria vs reszta
+        - title: Jedna kategoria
           name: oneCategory
         - title: Cały rozkład
           name: distribution
