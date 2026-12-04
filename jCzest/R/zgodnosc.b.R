@@ -28,38 +28,79 @@ zgodnoscClass <- if (requireNamespace('jmvcore', quietly = TRUE)) R6::R6Class(
                 return()
             }
 
-            e <- gofExpected(obs, o$ratio)
-            if (is.null(e)) {
-                self$results$tests$setNote("r", paste(
-                    "Proporcje oczekiwane muszą być nieujemne, nie wszystkie zerowe",
-                    "i podane dla każdej kategorii."))
-                return()
+            k <- length(obs)
+            one <- identical(o$mode, "oneCategory")
+            if (one) {
+                # one category vs the rest: collapse to two cells, chosen first,
+                # so the k = 2 machinery below (binomial, Yates) applies as is
+                lev <- if (optNonEmpty(o$level)) o$level else names(obs)[1]
+                obs <- oneVsRest(obs, lev)
+                if (is.null(obs)) {
+                    self$results$tests$setNote("lv", sprintf(
+                        "Kategorii „%s” nie ma w danych (mogła zostać odfiltrowana).", lev))
+                    return()
+                }
+                p0 <- o$p0
+                if (is.null(p0) || !is.finite(p0) || p0 <= 0 || p0 >= 1) {
+                    self$results$tests$setNote("p0", "Wartość p₀ musi leżeć między 0 a 1 (bez końców).")
+                    return()
+                }
+                e <- stats::setNames(sum(obs) * c(p0, 1 - p0), names(obs))
+                self$results$tests$setTitle("Test dla jednej proporcji")
+            } else {
+                e <- gofExpected(obs, o$ratio)
+                if (is.null(e)) {
+                    self$results$tests$setNote("r", paste(
+                        "Proporcje oczekiwane muszą być nieujemne, nie wszystkie zerowe",
+                        "i podane dla każdej kategorii."))
+                    return()
+                }
             }
 
             private$.metody <- jmvcore::metodyNew()
-            private$.describeData(obs, e)
+            private$.describeData(obs, e, k)
             private$.fillProps(obs, e)
             private$.assumptionNotice(obs, e)
             private$.fillTests(obs, e)
+            ci <- if (one) private$.fillEstimate(obs, e) else NULL
             private$.fillEffSize(obs, e)
 
             if (isTRUE(o$plot)) {
-                self$results$plot$setState(list(obs = obs, e = e, var = o$var))
-                private$.metody$add("Wykres", "Słupki obserwowane obok oczekiwanych dla każdej kategorii (liczności).")
+                if (one) {
+                    self$results$plot$setTitle("Proporcja z przedziałem ufności")
+                    self$results$plot$setState(list(
+                        type = "one", level = names(obs)[1], est = obs[[1]] / sum(obs),
+                        lower = ci[["lower"]], upper = ci[["upper"]], p0 = o$p0, var = o$var))
+                    private$.metody$add("Wykres", paste(
+                        "Udział wybranej kategorii (p̂) z przedziałem ufności Cloppera-Pearsona;",
+                        "linia przerywana oznacza p₀."))
+                } else {
+                    self$results$plot$setState(list(obs = obs, e = e, var = o$var))
+                    private$.metody$add("Wykres", "Słupki obserwowane obok oczekiwanych dla każdej kategorii (liczności).")
+                }
             }
             private$.metody$render(self$results$metody)
         },
 
-        .describeData = function(obs, e) {
+        # k = number of categories of the variable (before collapsing)
+        .describeData = function(obs, e, k = length(obs)) {
             o <- self$options
             m <- private$.metody
             n <- sum(obs)
             m$add("Dane", "Zmienna „%s”, liczba kategorii: %d, w kolejności poziomów; N = %s (braki pominięte).",
-                  o$var, length(obs), base::format(n, big.mark = " ", scientific = FALSE))
+                  o$var, k, base::format(n, big.mark = " ", scientific = FALSE))
             m$addIf(optNonEmpty(o$counts), "Dane",
                     "Dane zagregowane: liczności z kolumny „%s”.", o$counts)
-            m$add("Dane", "Proporcje oczekiwane (wagi z panelu znormalizowane do 1): %s.",
-                  paste(sprintf("„%s” %.3f", jmvcore::htmlEscape(names(obs)), e / n), collapse = ", "))
+            if (identical(o$mode, "oneCategory"))
+                m$add("Dane", paste(
+                    "Udział jednej kategorii: „%s” (%s z %s) wobec pozostałych kategorii łącznie;",
+                    "wartość hipotetyczna p₀ = %.3f."),
+                    jmvcore::htmlEscape(names(obs)[1]),
+                    base::format(obs[[1]], big.mark = " ", scientific = FALSE),
+                    base::format(n, big.mark = " ", scientific = FALSE), o$p0)
+            else
+                m$add("Dane", "Proporcje oczekiwane (wagi z panelu znormalizowane do 1): %s.",
+                      paste(sprintf("„%s” %.3f", jmvcore::htmlEscape(names(obs)), e / n), collapse = ", "))
         },
 
         .fillProps = function(obs, e) {
@@ -112,10 +153,12 @@ zgodnoscClass <- if (requireNamespace('jmvcore', quietly = TRUE)) R6::R6Class(
                     test = "Test dwumianowy (dokładny)", stat = obs[[1]], df = NA_integer_, p = b$p))
                 # ktora kategoria jest testowana i wobec jakiego p0 — bez tego
                 # wartosc statystyki (licznosc) nie ma odniesienia
+                one <- identical(o$mode, "oneCategory")
                 m$add("Testy", paste(
-                    "Dwie kategorie → dokładny test dwumianowy: statystyka = liczba obserwacji",
-                    "w kategorii „%s” (pierwszej) wobec p₀ = %.3f; hipoteza alternatywna: %s."),
-                    names(obs)[1], p0,
+                    "%s → dokładny test dwumianowy: statystyka = liczba obserwacji",
+                    "w kategorii „%s” (%s) wobec p₀ = %.3f; hipoteza alternatywna: %s."),
+                    if (one) "Jedna kategoria wobec reszty" else "Dwie kategorie",
+                    names(obs)[1], if (one) "wybranej" else "pierwszej", p0,
                     switch(o$hypothesis, greater = "udział większy niż p₀",
                            less = "udział mniejszy niż p₀", "udział różny od p₀ (dwustronna)"))
                 if (isTRUE(o$chiSqCorr)) {
@@ -126,6 +169,14 @@ zgodnoscClass <- if (requireNamespace('jmvcore', quietly = TRUE)) R6::R6Class(
                         test = "χ² z poprawką ciągłości", stat = x2y,
                         df = 1L, p = stats::pchisq(x2y, 1, lower.tail = FALSE)))
                     m$add("Testy", "χ² zgodności z poprawką ciągłości Yatesa, df = 1.")
+                }
+                if (identical(o$mode, "oneCategory") && isTRUE(o$zTest)) {
+                    z <- propZ(obs[[1]], n, p0, o$hypothesis)
+                    t$addRow(rowKey = "z", values = list(
+                        test = "Test z dla proporcji", stat = z$z, df = NA_integer_, p = z$p))
+                    m$add("Testy", paste(
+                        "Test z dla jednej proporcji: z = (p̂ − p₀) / √(p₀(1 − p₀) / N),",
+                        "przybliżenie normalne bez poprawki ciągłości."))
                 }
             } else {
                 r <- chiSqGof(obs, e)
@@ -152,9 +203,50 @@ zgodnoscClass <- if (requireNamespace('jmvcore', quietly = TRUE)) R6::R6Class(
             }
         },
 
+        # one-category mode: p-hat with confidence interval(s); returns the
+        # Clopper-Pearson interval for the plot
+        .fillEstimate = function(obs, e) {
+            o <- self$options
+            t <- self$results$estimate
+            x <- obs[[1]]; n <- sum(obs)
+            lvl <- o$ciWidth / 100
+            for (col in c("ciLower", "ciUpper"))
+                t$getColumn(col)$setSuperTitle(sprintf("%s%% przedział ufności", o$ciWidth))
+            methods <- c(clopperPearson = "Cloppera-Pearsona")
+            if (isTRUE(o$zTest)) methods <- c(methods, wilson = "Wilsona")
+            out <- NULL
+            for (mth in names(methods)) {
+                ci <- propCI(x, n, lvl, o$hypothesis, mth)
+                if (is.null(out)) out <- ci
+                t$addRow(rowKey = mth, values = list(
+                    level = names(obs)[1], x = as.integer(x), n = as.integer(n),
+                    est = x / n, p0 = o$p0, method = methods[[mth]],
+                    ciLower = ci[["lower"]], ciUpper = ci[["upper"]]))
+            }
+            private$.metody$add("Przedział ufności",
+                "%s%% przedział ufności dla p: Cloppera-Pearsona (dokładny, zgodny z testem dwumianowym)%s.%s",
+                o$ciWidth,
+                if (isTRUE(o$zTest)) " oraz Wilsona (zgodny z testem z)" else "",
+                if (o$hypothesis == "notequal") ""
+                else " Przy hipotezie jednostronnej przedział jest jednostronny.")
+            out
+        },
+
         .fillEffSize = function(obs, e) {
             if (!isTRUE(self$options$effSize)) return()
             t <- self$results$effsize
+            if (identical(self$options$mode, "oneCategory")) {
+                p <- obs[[1]] / sum(obs); p0 <- self$options$p0
+                h <- cohensH(p, p0)
+                interp <- if (!is.finite(h)) "" else if (abs(h) < 0.2) "poniżej małego"
+                          else if (abs(h) < 0.5) "mały" else if (abs(h) < 0.8) "średni" else "duży"
+                t$addRow(rowKey = "h", values = list(measure = "h Cohena", value = h, interp = interp))
+                t$addRow(rowKey = "d", values = list(measure = "Różnica p̂ − p₀", value = p - p0, interp = ""))
+                private$.metody$add("Wielkość efektu", paste(
+                    "h Cohena = 2·asin(√p̂) − 2·asin(√p₀); interpretacja |h| wg progów Cohena:",
+                    "mały 0.20, średni 0.50, duży 0.80. Różnica p̂ − p₀ w jednostkach proporcji."))
+                return()
+            }
             w <- cohensW(obs, e)
             interp <- if (!is.finite(w)) "" else if (w < 0.1) "poniżej słabego"
                       else if (w < 0.3) "słaby" else if (w < 0.5) "umiarkowany" else "silny"
@@ -166,6 +258,22 @@ zgodnoscClass <- if (requireNamespace('jmvcore', quietly = TRUE)) R6::R6Class(
         .plot = function(image, ggtheme, theme, ...) {
             st <- image$state
             if (is.null(st)) return(FALSE)
+            if (identical(st$type, "one")) {
+                df <- data.frame(kategoria = st$level, p = st$est,
+                                 lo = st$lower, hi = st$upper, stringsAsFactors = FALSE)
+                p <- ggplot2::ggplot(df, ggplot2::aes(x = kategoria, y = p)) +
+                    ggplot2::geom_col(fill = theme$fill[2], colour = theme$color[1], width = 0.5) +
+                    ggplot2::geom_errorbar(ggplot2::aes(ymin = lo, ymax = hi), width = 0.15,
+                                           colour = theme$color[1]) +
+                    ggplot2::geom_hline(yintercept = st$p0, linetype = "dashed", colour = theme$color[1]) +
+                    ggplot2::annotate("text", x = 0.5, y = st$p0, label = sprintf("p₀ = %.3f", st$p0),
+                                      hjust = 0, vjust = -0.5) +
+                    ggplot2::scale_y_continuous(limits = c(0, 1)) +
+                    ggplot2::labs(x = st$var, y = "Udział (p̂)") +
+                    ggtheme
+                print(p)
+                return(TRUE)
+            }
             df <- data.frame(
                 kategoria = rep(names(st$obs), 2),
                 typ = rep(c("Obserwowane", "Oczekiwane"), each = length(st$obs)),

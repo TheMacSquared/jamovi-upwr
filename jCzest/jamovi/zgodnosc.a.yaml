@@ -49,6 +49,31 @@ options:
       type: Bool
       default: false
 
+    # tryb testu: caly rozklad (wagi, chi2) albo udzial jednej kategorii
+    # wobec reszty (wybrana kategoria + wpisane p0); domyslnie caly rozklad,
+    # zeby starsze pliki .omv liczyly sie bez zmian
+    - name: mode
+      title: Co testujesz?
+      type: List
+      options:
+        - title: Cały rozkład (wszystkie kategorie)
+          name: distribution
+        - title: Udział jednej kategorii (kategoria vs reszta)
+          name: oneCategory
+      default: distribution
+
+    - name: level
+      title: Kategoria
+      type: Level
+      variable: (var)
+
+    - name: p0
+      title: Wartość p₀
+      type: Number
+      min: 0
+      max: 1
+      default: 0.5
+
     # --- zaawansowane ---
     - name: hypothesis
       title: Hipoteza alternatywna
@@ -81,6 +106,18 @@ options:
       title: Dokładny test wielomianowy (małe N)
       type: Bool
       default: false
+
+    - name: zTest
+      title: Test z dla proporcji
+      type: Bool
+      default: false
+
+    - name: ciWidth
+      title: Poziom ufności
+      type: Number
+      min: 50
+      max: 99.9
+      default: 95
 
     # --- opis metod (wspólny mechanizm jUPWR: jmvcore::metodyNew) ---
     - name: metody

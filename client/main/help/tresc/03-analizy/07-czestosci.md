@@ -8,7 +8,7 @@ jakościowej w pomiarach powtarzanych.
 
 | Analiza | Dane | Test główny | Wielkość efektu |
 |---|---|---|---|
-| Jedna zmienna | jedna zmienna jakościowa | χ² zgodności; dla 2 kategorii dokładny test dwumianowy | w Cohena |
+| Jedna zmienna | jedna zmienna jakościowa | χ² zgodności; dla 2 kategorii oraz dla jednej kategorii wobec reszty dokładny test dwumianowy | w Cohena; h Cohena dla jednej kategorii |
 | Tabela kontyngencji | dwie zmienne jakościowe | χ² niezależności | V Craméra |
 | Próby zależne | ta sama cecha w 2 lub więcej pomiarach | McNemara (2 pomiary), Q Cochrana (3 i więcej) | OR par niezgodnych |
 
@@ -22,8 +22,42 @@ hipotezie zerowej, $N$ – liczba obserwacji, $k$ – liczba kategorii.
 ## Jedna zmienna
 
 **Analizy → Częstości → Jedna zmienna.** Pola: **Zmienna**, **Liczności
-(opcjonalnie)**. **Proporcje oczekiwane** – wagi kategorii (domyślnie równe),
-normalizowane do sumy 1; $E_j = N\pi_j$.
+(opcjonalnie)**. Wybór **Co testujesz?**:
+
+- **Cały rozkład** (domyślnie) – porównanie liczności wszystkich kategorii
+  z oczekiwanymi. **Proporcje oczekiwane (cały rozkład)** – wagi kategorii
+  (domyślnie równe), normalizowane do sumy 1; $E_j = N\pi_j$.
+- **Udział jednej kategorii** – wybrana kategoria wobec wszystkich
+  pozostałych łącznie, z wpisaną wartością hipotezy $p_0$ (opis niżej).
+
+### Udział jednej kategorii (kategoria vs reszta)
+
+Pola: **Kategoria** (domyślnie pierwsza), **Wartość p₀** (od 0 do 1, bez
+końców; domyślnie 0,5) i **Hipoteza alternatywna**. Pozostałe kategorie
+są łączone w jedną, więc tryb działa dla dowolnej liczby kategorii.
+$x$ – liczność wybranej kategorii, $\hat{p} = x/N$.
+
+Test domyślny: dokładny test dwumianowy, $x \sim \operatorname{Bin}(N,\ p_0)$
+(`stats::binom.test()`). Opcja **Test z dla proporcji** (Zaawansowane)
+dodaje test z przybliżeniem normalnym:
+
+$$
+z = \frac{\hat{p} - p_0}{\sqrt{p_0(1 - p_0)/N}}
+$$
+
+Tabela **Proporcja** podaje $\hat{p}$ i przedział ufności Cloppera-Pearsona
+(dokładny, zgodny z testem dwumianowym); z testem z także przedział Wilsona.
+Poziom ufności ustawia opcja **Poziom ufności** (domyślnie 95%). Przy
+hipotezie jednostronnej przedział jest jednostronny.
+
+Wielkość efektu – h Cohena i różnica $\hat{p} - p_0$:
+
+$$
+h = 2\arcsin\sqrt{\hat{p}} - 2\arcsin\sqrt{p_0}
+$$
+
+Progi Cohena dla $\lvert h \rvert$: 0,2 – mały, 0,5 – średni, 0,8 – duży.
+Wykres pokazuje $\hat{p}$ z przedziałem ufności i linią $p_0$.
 
 ### Test χ² zgodności
 
@@ -37,8 +71,8 @@ Funkcja R: `stats::chisq.test(x, p = π)`.
 
 ### Dokładny test dwumianowy
 
-Dla $k = 2$ kategorii – test domyślny. Statystyka: liczność pierwszej
-kategorii $O_1$, $O_1 \sim \operatorname{Bin}(N,\ \pi_0)$, $\pi_0$ – proporcja
+W trybie **Cały rozkład** dla $k = 2$ kategorii – test domyślny. Statystyka:
+liczność pierwszej kategorii $O_1$, $O_1 \sim \operatorname{Bin}(N,\ \pi_0)$, $\pi_0$ – proporcja
 oczekiwana pierwszej kategorii. Opcja **Hipoteza alternatywna**: udział
 różny od $\pi_0$ (domyślnie), większy, mniejszy. Funkcja R:
 `stats::binom.test()`.
@@ -237,6 +271,8 @@ niezgodnych dla każdej pary pomiarów, wartości p skorygowane metodą Holma.
 - Agresti, A. (2013). *Categorical Data Analysis* (wyd. 3). Hoboken: Wiley.
 - Armitage, P. (1955). Tests for linear trends in proportions and frequencies.
   *Biometrics*, 11, 375–386.
+- Clopper, C. J., Pearson, E. S. (1934). The use of confidence or fiducial
+  limits illustrated in the case of the binomial. *Biometrika*, 26, 404–413.
 - Cochran, W. G. (1950). The comparison of percentages in matched samples.
   *Biometrika*, 37, 256–266.
 - Cohen, J. (1988). *Statistical Power Analysis for the Behavioral Sciences*
@@ -250,3 +286,6 @@ niezgodnych dla każdej pary pomiarów, wartości p skorygowane metodą Holma.
   *Biometrics*, 29, 205–220.
 - McNemar, Q. (1947). Note on the sampling error of the difference between
   correlated proportions or percentages. *Psychometrika*, 12, 153–157.
+- Wilson, E. B. (1927). Probable inference, the law of succession, and
+  statistical inference. *Journal of the American Statistical Association*,
+  22, 209–212.

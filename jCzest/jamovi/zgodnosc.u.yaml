@@ -28,16 +28,60 @@ children:
             isTarget: true
             maxItemCount: 1
 
-  # --- rdzeń ---
+  # --- rdzeń: najpierw wybór, co testujemy; przy jednej kategorii
+  # wskazuje się ją z listy i wpisuje p₀ zamiast operować wagami ---
+  - type: LayoutBox
+    margin: large
+    stretchFactor: 1
+    children:
+      - type: LayoutBox
+        cell:
+          column: 0
+          row: 0
+        stretchFactor: 1
+        children:
+          - type: Label
+            label: Co testujesz?
+            children:
+              - type: RadioButton
+                name: mode_oneCategory
+                optionName: mode
+                optionPart: oneCategory
+                label: Udział jednej kategorii
+              - type: RadioButton
+                name: mode_distribution
+                optionName: mode
+                optionPart: distribution
+                label: Cały rozkład
+      - type: LayoutBox
+        cell:
+          column: 1
+          row: 0
+        stretchFactor: 1
+        children:
+          - type: Label
+            label: Jedna kategoria vs reszta
+            children:
+              - type: LevelSelector
+                name: level
+                enable: (var && mode:oneCategory)
+              - type: TextBox
+                name: p0
+                format: number
+                enable: (mode:oneCategory)
+              - type: ComboBox
+                name: hypothesis
+
   - type: LayoutBox
     margin: large
     stretchFactor: 1
     children:
       - type: Label
-        label: Proporcje oczekiwane
+        label: Proporcje oczekiwane (cały rozkład)
         children:
           - type: ListBox
             name: ratio
+            enable: (mode:distribution)
             showColumnHeaders: true
             fullRowSelect: true
             height: large
@@ -120,17 +164,23 @@ children:
             stretchFactor: 1
             children:
               - type: Label
-                label: Hipoteza (2 kategorie)
-                children:
-                  - type: ComboBox
-                    name: hypothesis
-              - type: Label
                 label: Dodatkowe testy
                 children:
+                  - type: CheckBox
+                    name: zTest
+                    enable: (mode:oneCategory)
                   - type: CheckBox
                     name: chiSqCorr
                   - type: CheckBox
                     name: exact
+              - type: Label
+                label: Przedział ufności (jedna kategoria)
+                children:
+                  - type: TextBox
+                    name: ciWidth
+                    suffix: '%'
+                    format: number
+                    enable: (mode:oneCategory)
           - type: LayoutBox
             cell:
               column: 1

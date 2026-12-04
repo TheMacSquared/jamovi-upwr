@@ -5,6 +5,20 @@ Do wersji 1.4.3 dystrybucja nazywała się jUPWR; od 1.5.0 nazywa się LOS-stat
 jamovi (plik `version`). Rejestr modułów i macierz
 zgodności modułów opcjonalnych: [`packaging/MODULES.md`](packaging/MODULES.md).
 
+## Niewydane (linia latest)
+
+Moduły: jCzest 0.3.0.
+
+Nowe:
+- Częstości → Jedna zmienna: wybór „Co testujesz?”. Tryb „Udział jednej
+  kategorii” pozwala wskazać kategorię z listy i wpisać wartość hipotezy p₀
+  zamiast ustawiać wagi; pozostałe kategorie są łączone w jedną, więc test
+  działa dla dowolnej liczby kategorii. Wyniki: dokładny test dwumianowy,
+  opcjonalnie test z dla proporcji, p̂ z przedziałem ufności
+  Cloppera-Pearsona (z testem z także Wilsona), h Cohena i różnica p̂ − p₀,
+  wykres p̂ z przedziałem i linią p₀. Domyślny tryb „Cały rozkład” liczy
+  jak dotąd, więc starsze pliki .omv dają te same wyniki.
+
 ## 1.5.1 — 2026-12-02 (linia latest, jamovi 28.17 z poprawkami z 28.18–28.19)
 
 Moduły: jmv 2.8.6, jmvcore 28.3.6, scatr 2.9.17, jTestyT 0.4.9, jANOVA 0.5.9,

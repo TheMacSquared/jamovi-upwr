@@ -111,3 +111,76 @@ test_that("bledne proporcje i przypadki brzegowe nie wywalaja analizy", {
     braki <- data.frame(k = factor(c("a", "b", NA, "a")))
     expect_error(jCzest:::zgodnosc(data = braki, var = "k"), NA)
 })
+
+# --- tryb "udzial jednej kategorii" (kategoria vs reszta, wpisane p0) ---
+
+test_that("jedna kategoria: wybor kategorii i p0 bez wag, takze przy k > 2", {
+    trzy <- data.frame(k = factor(c("a", "b", "c")), n = c(30, 50, 20))
+    res <- jCzest:::zgodnosc(data = trzy, var = "k", counts = "n",
+                             mode = "oneCategory", level = "b", p0 = 0.4)
+    tests <- res$tests$asDF
+    expect_match(tests$test[1], "dwumianowy")
+    expect_equal(tests$stat[1], 50)
+    expect_equal(tests$p[1], binom.test(50, 100, 0.4)$p.value)
+
+    props <- res$props$asDF
+    expect_equal(nrow(props), 2)
+    expect_equal(props$level, c("b", "pozostałe (2)"))
+    expect_equal(props$obs, c(50, 50))
+
+    est <- res$estimate$asDF
+    expect_equal(est$est[1], 0.5)
+    ci <- binom.test(50, 100, 0.4)$conf.int
+    expect_equal(c(est$ciLower[1], est$ciUpper[1]), c(ci[1], ci[2]))
+})
+
+test_that("jedna kategoria przy k = 2: druga kategoria nazwana, kierunek hipotezy", {
+    dwa <- data.frame(w = factor(c("tak", "nie")), n = c(30, 20))
+    res <- jCzest:::zgodnosc(data = dwa, var = "w", counts = "n",
+                             mode = "oneCategory", level = "tak", p0 = 0.5,
+                             hypothesis = "greater")
+    expect_equal(res$props$asDF$level, c("tak", "nie"))
+    expect_equal(res$tests$asDF$p[1],
+                 binom.test(30, 50, 0.5, alternative = "greater")$p.value)
+    est <- res$estimate$asDF
+    expect_equal(est$ciUpper[1], 1)      # przedzial jednostronny
+})
+
+test_that("jedna kategoria: test z, przedzial Wilsona i h Cohena", {
+    trzy <- data.frame(k = factor(c("a", "b", "c")), n = c(30, 50, 20))
+    res <- jCzest:::zgodnosc(data = trzy, var = "k", counts = "n",
+                             mode = "oneCategory", level = "a", p0 = 0.25,
+                             zTest = TRUE, ciWidth = 90)
+    tests <- res$tests$asDF
+    z <- tests[tests$test == "Test z dla proporcji", ]
+    pt <- prop.test(30, 100, 0.25, correct = FALSE)
+    expect_equal(z$stat^2, unname(pt$statistic))
+    expect_equal(z$p, pt$p.value)
+
+    est <- res$estimate$asDF
+    expect_equal(nrow(est), 2)
+    w <- prop.test(30, 100, correct = FALSE, conf.level = 0.9)$conf.int
+    expect_equal(c(est$ciLower[2], est$ciUpper[2]), c(w[1], w[2]))
+
+    eff <- res$effsize$asDF
+    expect_equal(eff$value[1], 2 * asin(sqrt(0.3)) - 2 * asin(sqrt(0.25)))
+    expect_equal(eff$value[2], 0.3 - 0.25)
+})
+
+test_that("jedna kategoria: bez wybranej kategorii bierze pierwsza, bledne p0 daje komunikat", {
+    trzy <- data.frame(k = factor(c("a", "b", "c")), n = c(30, 50, 20))
+    res <- jCzest:::zgodnosc(data = trzy, var = "k", counts = "n", mode = "oneCategory")
+    expect_equal(res$tests$asDF$stat[1], 30)
+
+    zle <- jCzest:::zgodnosc(data = trzy, var = "k", counts = "n",
+                             mode = "oneCategory", level = "a", p0 = 1)
+    expect_equal(nrow(zle$tests$asDF), 0)
+    expect_match(zle$tests$notes$p0$note, "p₀")
+})
+
+test_that("tryb domyslny nie zmienia wynikow starszych analiz", {
+    dwa <- data.frame(w = factor(c("tak", "nie")), n = c(30, 20))
+    res <- jCzest:::zgodnosc(data = dwa, var = "w", counts = "n")
+    expect_equal(res$tests$asDF$p[1], binom.test(20, 50, 0.5)$p.value)
+    expect_false(res$estimate$visible)
+})

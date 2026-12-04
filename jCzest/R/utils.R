@@ -241,6 +241,46 @@ binomGof <- function(obs, p0, hypothesis = "notequal") {
          estimate = unname(bt$estimate), p0 = p0)
 }
 
+#' Jedna kategoria vs reszta: zwija liczności do dwóch pozycji (wybrana
+#' kategoria, suma pozostałych). Przy k = 2 druga pozycja nosi nazwę drugiej
+#' kategorii, przy k > 2 — „pozostałe (k−1)”. NULL, gdy kategorii nie ma.
+oneVsRest <- function(obs, level) {
+    if (is.null(level) || !(level %in% names(obs))) return(NULL)
+    i <- match(level, names(obs))
+    rest <- if (length(obs) == 2) names(obs)[-i]
+            else sprintf("pozostałe (%d)", length(obs) - 1)
+    out <- c(obs[[i]], sum(obs[-i]))
+    names(out) <- c(level, rest)
+    as.table(out)
+}
+
+#' Przedział ufności dla jednej proporcji. method: "clopperPearson" (dokładny,
+#' zgodny z testem dwumianowym) albo "wilson" (zgodny z testem z / score).
+#' Przy hipotezie jednostronnej przedział jest jednostronny.
+propCI <- function(x, n, level = 0.95, hypothesis = "notequal", method = "clopperPearson") {
+    alt <- switch(hypothesis, greater = "greater", less = "less", "two.sided")
+    ci <- if (method == "wilson")
+        suppressWarnings(stats::prop.test(x, n, correct = FALSE, alternative = alt,
+                                          conf.level = level)$conf.int)
+    else
+        stats::binom.test(x, n, alternative = alt, conf.level = level)$conf.int
+    c(lower = ci[1], upper = ci[2])
+}
+
+#' Test z dla jednej proporcji (score): z = (p̂ − p₀) / √(p₀(1 − p₀)/n).
+propZ <- function(x, n, p0, hypothesis = "notequal") {
+    z <- (x / n - p0) / sqrt(p0 * (1 - p0) / n)
+    p <- switch(hypothesis,
+                greater = stats::pnorm(z, lower.tail = FALSE),
+                less = stats::pnorm(z),
+                2 * stats::pnorm(-abs(z)))
+    list(z = z, p = p)
+}
+
+#' h Cohena dla proporcji wobec wartości hipotetycznej:
+#' h = 2·asin(√p̂) − 2·asin(√p₀); progi 0.2 / 0.5 / 0.8.
+cohensH <- function(p, p0) 2 * asin(sqrt(p)) - 2 * asin(sqrt(p0))
+
 #' w Cohena — wielkość efektu dla testu zgodności (w = sqrt(chi2 / n)).
 #' Progi Cohena: 0.1 slaby, 0.3 umiarkowany, 0.5 silny (niezależne od k).
 cohensW <- function(obs, e) {
