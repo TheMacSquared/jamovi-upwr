@@ -60,6 +60,9 @@ $$
 
 Progi Cohena dla $\lvert h \rvert$: 0,2 – mały, 0,5 – średni, 0,8 – duży.
 Wykres pokazuje $\hat{p}$ i linię $p_0$ (z włączonym przedziałem ufności także przedział).
+Opcje **Dokładny test wielomianowy** i **Reszty standaryzowane** dotyczą
+tylko trybu **Cały rozkład** (przy jednej kategorii dublowałyby test
+dwumianowy), więc w tym trybie są nieaktywne.
 
 ### Test χ² zgodności
 
