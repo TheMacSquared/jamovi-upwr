@@ -5,9 +5,12 @@ Do wersji 1.4.3 dystrybucja nazywała się jUPWR; od 1.5.0 nazywa się LOS-stat
 jamovi (plik `version`). Rejestr modułów i macierz
 zgodności modułów opcjonalnych: [`packaging/MODULES.md`](packaging/MODULES.md).
 
-## Niewydane (linia latest)
+## 1.5.2 — do wydania (linia latest, jamovi 28.17 z poprawkami z 28.18–28.19)
 
-Moduły: jCzest 0.3.0, scatr 2.9.18.
+Moduły: jCzest 0.3.0, scatr 2.9.18 (zmienione); pozostałe wbudowane jak w 1.5.1.
+jRISK 0.4.10 i jSpace 0.3.6 (opcjonalne `.jmo`, do przebudowania pod 1.5.2).
+
+Stan buildów: Docker, macOS i Windows do zbudowania.
 
 Nowe:
 - Częstości → Jedna zmienna: przełącznik trybu „Jedna kategoria” /
@@ -19,6 +22,9 @@ Nowe:
   w Zaawansowanych test z dla proporcji i przedział ufności dla p
   (Cloppera-Pearsona, z testem z także Wilsona). Domyślny tryb „Cały
   rozkład” liczy jak dotąd, więc starsze pliki .omv dają te same wyniki.
+- Pomoc: zakładka Wykresy ma stronę wyboru wykresu, stronę wspólnych opcji
+  edycji (tytuły, osie, legenda, rozmiar, eksport, motyw i paleta) oraz
+  strony wszystkich ośmiu grup wykresów z opisem pól, opcji i wzorów.
 
 Poprawki:
 - Zmienne obliczane: kategoria kolumny z etykietami (np. płeć zakodowana
