@@ -42,6 +42,8 @@ Poprawki:
   kolumnach pokazuje sam kod.
 - Wykresy (scatr): kod R w trybie składni odtwarza kolory obrysów motywów
   LOS-stat (jasnego i ciemnego), a nie motywu jamovi.
+- Windows: okienko uruchamiania przed otwarciem okna aplikacji pokazuje
+  ikonę LOS-stat zamiast znaku „jU”.
 
 ## 1.5.1 — 2026-12-02 (linia latest, jamovi 28.17 z poprawkami z 28.18–28.19)
 
