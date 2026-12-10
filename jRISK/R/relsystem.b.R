@@ -88,7 +88,7 @@ relsystemClass <- if (requireNamespace('jmvcore')) R6::R6Class(
       private$.extras(cc$phi, cc$r, cc$labels, cc$relFun)
 
       layout <- riskDiagramLayout(structure, n, m = m, npb = npb, r = r)
-      self$results$diagram$setState(private$.diagramCommonCause(layout))
+      private$.setDiagram(private$.diagramCommonCause(layout))
     },
 
     .runData = function() {
@@ -192,7 +192,7 @@ relsystemClass <- if (requireNamespace('jmvcore')) R6::R6Class(
       layout <- riskDiagramLayoutTwoLevel(groupSizes, drawInner, outerGate,
                                           r = r,
                                           labels = jmvcore::wrapLabels(labels, width = 14))
-      self$results$diagram$setState(private$.diagramCommonCause(layout))
+      private$.setDiagram(private$.diagramCommonCause(layout))
     },
 
     # optional common cause: one extra element in series with the system,
@@ -221,11 +221,17 @@ relsystemClass <- if (requireNamespace('jmvcore')) R6::R6Class(
                      "a wszystkie niezawodności odnoszą się do tego samego czasu misji.", sep = ""))
     },
 
+    .setDiagram = function(layout) {
+      image <- self$results$diagram
+      size <- riskDiagramSize(layout)
+      image$setSize(size$width, size$height)
+      image$setState(layout)
+    },
+
     .diagramCommonCause = function(layout) {
       if (!self$options$commonCause)
         return(layout)
-      riskDiagramAppendSeries(layout,
-        paste("CCF\n", format(1 - self$options$ccfProb, digits = 3), sep = ""))
+      riskDiagramAppendSeries(layout, "CCF", 1 - self$options$ccfProb)
     },
 
     # paths/cuts, state table, coherence (enumeration, phi non-NULL) and
@@ -288,20 +294,64 @@ relsystemClass <- if (requireNamespace('jmvcore')) R6::R6Class(
         return(FALSE)
       boxes <- layout$boxes
       edges <- layout$edges
-      w <- layout$boxW / 2
-      h <- layout$boxH / 2
+      g <- riskDiagramGeometry(layout)
+      w <- g$w
+      h <- g$h
+
+      # colours: light tint of the palette colour, palette-coloured outline,
+      # text in the theme ink -- readable whatever the palette
+      ink <- theme$color[1]
+      accent <- theme$color[2]
+      bg <- theme$fill[1]
+      dark <- riskLuminance(bg) < 0.2
+      boxFill <- riskMixColour(accent, bg, if (dark) 0.22 else 0.12)
+      lineCol <- riskMixColour(ink, bg, 0.75)
+
+      # points per layout unit in the rendered image; text is fitted to the box
+      k <- min((image$width - 40) / g$xr, (image$height - 40) / g$yr)
+      rows <- g$nLines + (if (all(is.na(boxes$rel))) 0 else 1)
+      fpt <- min(12.5,
+                 2 * h * k / (1.3 * rows + 0.3),
+                 2 * w * k / (0.6 * g$maxChars + 0.8))
+      labSize <- fpt / ggplot2::.pt
+      step <- 1.25 * fpt / k
+      nameLines <- lengths(strsplit(as.character(boxes$name), "\n", fixed = TRUE))
+      # each box centres its own text block (name lines + reliability line)
+      boxRows <- nameLines + (rows - g$nLines)
+      boxes$yName <- boxes$y + (boxRows - nameLines) * step / 2
+      boxes$yRel <- boxes$y - (boxRows - 1) * step / 2
+      fmtRel <- function(r) {
+        d <- ifelse(abs(r * 100 - round(r * 100)) < 1e-9, 2, 3)
+        vapply(seq_along(r), function(i) formatC(r[i], format = "f", digits = d[i]), "")
+      }
+
+      e <- edges
+      xs <- range(c(e$x, e$xend))
+      term <- data.frame(x = xs, y = c(e$y[which.min(pmin(e$x, e$xend))],
+                                       e$y[which.max(pmax(e$x, e$xend))]))
 
       Plot <- ggplot() +
         geom_segment(data = edges,
                      aes(x = x, y = y, xend = xend, yend = yend),
-                     colour = "grey60", linewidth = 0.7) +
-        geom_rect(data = boxes,
-                  aes(xmin = x - w, xmax = x + w, ymin = y - h, ymax = y + h),
-                  fill = theme$fill[2], colour = theme$color[1]) +
-        geom_text(data = boxes, aes(x = x, y = y, label = label),
-                  size = 3.6, lineheight = 0.9, colour = theme$color[1]) +
+                     colour = lineCol, linewidth = 0.8, lineend = "round") +
+        geom_polygon(data = riskRoundRects(boxes$x, boxes$y, w, h),
+                     aes(x = px, y = py, group = id),
+                     fill = boxFill, colour = accent, linewidth = 0.9) +
+        geom_text(data = boxes, aes(x = x, y = yName, label = name),
+                  size = labSize, fontface = "bold", lineheight = 0.95,
+                  colour = ink) +
+        geom_point(data = term, aes(x = x, y = y), size = 2.4, colour = lineCol) +
         theme_void() +
+        theme(plot.margin = margin(12, 16, 12, 16)) +
         coord_fixed(clip = "off")
+
+      if (!all(is.na(boxes$rel))) {
+        relBoxes <- boxes[!is.na(boxes$rel), ]
+        relBoxes$relLab <- paste("r = ", fmtRel(relBoxes$rel), sep = "")
+        Plot <- Plot +
+          geom_text(data = relBoxes, aes(x = x, y = yRel, label = relLab),
+                    size = 0.9 * labSize, colour = ink)
+      }
 
       print(Plot)
       TRUE

@@ -96,5 +96,6 @@ items:
       width: 620
       height: 340
       renderFun: .plotDiagram
+      mode: vector
       visible: (showDiagram)
 ...
