@@ -388,7 +388,9 @@ riskDiagramLayout <- function(structure, n, m = NULL, npb = NULL, r = NULL) {
     rbind(boxes, data.frame(
       x = x, y = y,
       label = if (is.null(r)) as.character(i)
-              else paste(i, "\n", format(r[i], digits = 3), sep = "")))
+              else paste(i, "\n", format(r[i], digits = 3), sep = ""),
+      name = as.character(i),
+      rel = if (is.null(r)) NA_real_ else r[i]))
   addEdge <- function(x, y, xend, yend)
     rbind(edges, data.frame(x = x, y = y, xend = xend, yend = yend))
 
@@ -500,7 +502,8 @@ riskDiagramLayoutTwoLevel <- function(groupSizes, inner, outer,
   boxes <- NULL
   edges <- NULL
   addBox <- function(x, y, i)
-    rbind(boxes, data.frame(x = x, y = y, label = mkLabel(i)))
+    rbind(boxes, data.frame(x = x, y = y, label = mkLabel(i), name = labels[i],
+                            rel = if (is.null(r)) NA_real_ else r[i]))
   addEdge <- function(x, y, xend, yend)
     rbind(edges, data.frame(x = x, y = y, xend = xend, yend = yend))
 
@@ -609,11 +612,13 @@ riskCaseWeights <- function(data, countVar) {
 
 # append one series element (e.g. the common cause) at the system exit of a
 # block-diagram layout; every layout leaves the system at y = 0 on the right
-riskDiagramAppendSeries <- function(layout, label) {
+riskDiagramAppendSeries <- function(layout, name, rel = NA_real_) {
+  label <- if (is.na(rel)) name else paste(name, "\n", format(rel, digits = 3), sep = "")
   w <- layout$boxW
   xExit <- max(layout$edges$xend, layout$edges$x)
   xC <- xExit + w / 2 + 0.3
-  layout$boxes <- rbind(layout$boxes, data.frame(x = xC, y = 0, label = label))
+  layout$boxes <- rbind(layout$boxes,
+                        data.frame(x = xC, y = 0, label = label, name = name, rel = rel))
   layout$edges <- rbind(layout$edges,
     data.frame(x = xExit, y = 0, xend = xC - w / 2, yend = 0),
     data.frame(x = xC + w / 2, y = 0, xend = xC + w / 2 + 0.6, yend = 0))
@@ -662,4 +667,64 @@ riskCompare <- function(nAB, nAnB, nnAB, nnAnB) {
   pBgnA <- if (nnAB + nnAnB > 0) nnAB / (nnAB + nnAnB) else NA
   list(pBgA = pBgA, pBgnA = pBgnA, rd = pBgA - pBgnA,
        rr = if (!is.na(pBgnA) && pBgnA > 0) pBgA / pBgnA else NA)
+}
+
+# --- block-diagram drawing helpers --------------------------------------------
+
+# mix colour a into colour b; t = share of a
+riskMixColour <- function(a, b, t) {
+  x <- grDevices::col2rgb(a)
+  y <- grDevices::col2rgb(b)
+  z <- t * x + (1 - t) * y
+  grDevices::rgb(z[1, ], z[2, ], z[3, ], maxColorValue = 255)
+}
+
+# relative luminance (WCAG), used to tell a dark background from a light one
+riskLuminance <- function(col) {
+  v <- grDevices::col2rgb(col)[, 1] / 255
+  v <- ifelse(v <= 0.03928, v / 12.92, ((v + 0.055) / 1.055)^2.4)
+  sum(c(0.2126, 0.7152, 0.0722) * v)
+}
+
+# drawing extents of a layout and the box half-sizes used to draw it: boxes
+# grow with the longest label (at most 0.55, which keeps every layout's rails
+# and neighbours clear) and with wrapped label lines (parallel rows are 1 apart)
+riskDiagramGeometry <- function(layout) {
+  b <- layout$boxes
+  e <- layout$edges
+  lines <- strsplit(as.character(b$name), "\n", fixed = TRUE)
+  maxChars <- max(vapply(lines, function(l) max(nchar(l)), 0))
+  nLines <- max(lengths(lines))
+  w <- min(0.55, max(layout$boxW / 2, 0.11 + 0.042 * maxChars))
+  h <- min(0.42, 0.30 + 0.07 * (nLines - 1))
+  list(w = w, h = h, maxChars = maxChars, nLines = nLines,
+       xr = diff(range(c(e$x, e$xend, b$x - w, b$x + w))),
+       yr = diff(range(c(e$y, e$yend, b$y - h, b$y + h))))
+}
+
+# image size (px at 72 ppi): about 75 px per layout unit, so text keeps a
+# readable size; wide diagrams get a wider image (620-900 px), and the
+# height follows the drawing (coord_fixed would leave empty bands otherwise)
+riskDiagramSize <- function(layout) {
+  g <- riskDiagramGeometry(layout)
+  width <- round(min(max(g$xr * 75 + 40, 620), 900))
+  k <- min((width - 40) / g$xr, 80)
+  height <- round(min(max(g$yr * k + 40, 150), 480))
+  list(width = width, height = height)
+}
+
+# rounded rectangles as polygon outlines, one id per box (geom_rect has no
+# corner radius)
+riskRoundRects <- function(x, y, w, h, rad = 0.06, n = 6) {
+  do.call(rbind, lapply(seq_along(x), function(i) {
+    cx <- x[i] + c(w - rad, -w + rad, -w + rad, w - rad)
+    cy <- y[i] + c(h - rad, h - rad, -h + rad, -h + rad)
+    a0 <- c(0, pi / 2, pi, 3 * pi / 2)
+    pts <- do.call(rbind, lapply(1:4, function(q) {
+      t <- seq(a0[q], a0[q] + pi / 2, length.out = n)
+      data.frame(px = cx[q] + rad * cos(t), py = cy[q] + rad * sin(t))
+    }))
+    pts$id <- i
+    pts
+  }))
 }

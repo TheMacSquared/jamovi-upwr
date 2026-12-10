@@ -112,3 +112,21 @@ test_that("risk comparison: RD and RR of B between A and its complement", {
   expect_true(is.na(riskCompare(1, 9, 0, 10)$rr))
   expect_true(is.na(riskCompare(0, 0, 1, 9)$rd))
 })
+
+test_that("diagram boxes keep the name and reliability apart and get a fitted size", {
+  lay <- riskDiagramLayoutTwoLevel(c(2, 1), "parallel", "series", r = c(0.95, 0.9, 0.8),
+                                   labels = c("Pompa A", "Pompa B", "Zawór"))
+  expect_equal(lay$boxes$name, c("Pompa A", "Pompa B", "Zawór"))
+  expect_equal(lay$boxes$rel, c(0.95, 0.9, 0.8))
+  lay2 <- riskDiagramAppendSeries(lay, "CCF", 0.98)
+  expect_equal(lay2$boxes$name[4], "CCF")
+  expect_equal(lay2$boxes$rel[4], 0.98)
+  expect_true(all(is.na(riskDiagramLayout("series", 3)$boxes$rel)))
+  # boxes stay clear of neighbours and the image follows the drawing
+  expect_lte(riskDiagramGeometry(lay2)$w, 0.55)
+  s1 <- riskDiagramSize(riskDiagramLayout("series", 3))
+  s5 <- riskDiagramSize(riskDiagramLayout("parallel", 5))
+  expect_lt(s1$height, s5$height)
+  expect_gte(s1$width, 620)
+  expect_lte(riskDiagramSize(riskDiagramLayout("series", 12))$width, 900)
+})
