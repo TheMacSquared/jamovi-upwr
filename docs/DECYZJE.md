@@ -642,7 +642,7 @@ Pozostaje:
   HLOOKUP, transformacje `_RECODE_*`) bierze etykiety z poziomów argumentów
   (kolumn i zagnieżdżonych wywołań). Decyzje: liczba to kod kategorii
   (`IF(x > 3, plec, 1)` → 1 = „K”, jak w `plec == 1`); kod z różnymi
-  etykietami w dwóch kolumnach → etykietą jest kod; poziomy rosnąco wg kodu
+  etykietami w dwóch kolumnach → etykietą jest kod (obie zasady zatwierdził Maciek 2026-12-10); poziomy rosnąco wg kodu
   (wcześniej w kolejności pojawienia się); bez żadnej etykiety innej niż kod
   zwraca `[ ]` jak dawniej. Świadomie bez zmian: IFMISS (bez `@levels`),
   wynik tekstowy (już dawał etykiety), `_RULES*` (osobne
@@ -655,7 +655,8 @@ Pozostaje:
 - Zgłoszenia do jamovi: szkice 3 zgłoszeń (read_dataset bez .omv/.omt,
   import zerujący dane przed odczytem źródeł, jsonlines) w
   `docs/audits/2026-12-10-zgloszenia-upstream.md`, sprawdzone na upstream
-  28.21 — CZEKAJĄ na akceptację i wysłanie przez Maćka. `set_svg` i trzy
+  28.21 — Maciek przegląda i wysyła je sam (decyzja 2026-12-10; agenci
+  ich NIE wysyłają). `set_svg` i trzy
   padające testy klienta są już naprawione w upstreamie / przechodzą
   (sprawdzone 2026-12-10), więc bez zgłoszeń. Opis pierwotny:
   Zgłosić do jamovi (upstream, PÓŹNIEJ): `read_dataset` bez .omv/.omt
