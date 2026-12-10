@@ -8,7 +8,7 @@ zgodności modułów opcjonalnych: [`packaging/MODULES.md`](packaging/MODULES.md
 ## 1.5.2 — do wydania (linia latest, jamovi 28.17 z poprawkami z 28.18–28.19)
 
 Moduły: jCzest 0.3.0, scatr 2.9.18 (zmienione); pozostałe wbudowane jak w 1.5.1.
-jRISK 0.4.10 i jSpace 0.3.6 (opcjonalne `.jmo`, do przebudowania pod 1.5.2).
+jRISK 0.4.11 i jSpace 0.3.6 (opcjonalne `.jmo`, do zbudowania pod 1.5.2).
 
 Stan buildów: Docker, macOS i Windows do zbudowania.
 
@@ -25,6 +25,13 @@ Nowe:
 - Pomoc: zakładka Wykresy ma stronę wyboru wykresu, stronę wspólnych opcji
   edycji (tytuły, osie, legenda, rozmiar, eksport, motyw i paleta) oraz
   strony wszystkich ośmiu grup wykresów z opisem pól, opcji i wzorów.
+
+Zmiany:
+- jRISK 0.4.11: czytelniejszy schemat blokowy w niezawodności systemów.
+  Bloki mają jasne wypełnienie w odcieniu palety i ramkę w jej kolorze,
+  a pod pogrubioną nazwą komponentu jest jego niezawodność (np. r = 0,90).
+  Wielkość tekstu dopasowuje się do bloku, a rozmiar obrazu do schematu.
+  Schemat jest rysowany wektorowo.
 
 Poprawki:
 - Zmienne obliczane: kategoria kolumny z etykietami (np. płeć zakodowana

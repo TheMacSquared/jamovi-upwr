@@ -6,7 +6,7 @@ zostały ostatnio zbudowane*. Lista wydań: [`../CHANGELOG.md`](../CHANGELOG.md)
 Automatyczna kontrola spójności: `packaging/scripts/release-check.sh`.
 
 Stan buildów **LOS-stat 1.5.2 / jamovi 28.17**: obraz Dockera, aplikacje Windows i macOS
-oraz `.jmo` jRISK 0.4.10 i jSpace 0.3.6 do zbudowania.
+oraz `.jmo` jRISK 0.4.11 i jSpace 0.3.6 do zbudowania.
 Wydanie **1.5.1**: obraz Dockera zbudowany 2026-12-02
 (commit 73be8a9d); macOS — aplikacja i `.jmo` jRISK 0.4.10 i jSpace 0.3.6 — zbudowane
 2026-12-02; Windows — instalator x64, wersja przenośna i `.jmo` jRISK 0.4.10 i jSpace
@@ -36,7 +36,7 @@ Wersji modułów nie podnosimy z powodu samej przebudowy.
 | `jRegr/` | jRegr | regresja: korelacja (para = jeden wiersz, więcej = macierz), regresja liniowa, logistyczna dwumianowa; zastępuje w menu Regresja jmv::simpleCorr, corrMatrix, linReg, logRegBin (ukryte w kliencie) | wbudowany | 0.1.11 |
 | `jANOVA/` | jANOVA | ANOVA: ANOVA z blokami i kowariantami, ANOVA powtórzonych pomiarów (format długi), litery (Tukey, Games-Howell, Dunnett); zastępuje w menu ANOVĘ jmv (ukrytą w kliencie) | wbudowany | 0.5.9 |
 | `jTestyT/` | jTestyT | testy t (jedna próba, dwie grupy, sparowane) z prostym panelem — tylko testowanie: statystyka, p, różnica i d Cohena jako punkty (przedziały ufności i wykres estymacyjny są w jCI); zastępuje w menu testy t jmv (ukryte w kliencie) | wbudowany | 0.4.9 |
-| `jRISK/` | jRISK | ryzyko i niezawodność (jeden kurs) | **opcjonalny — `.jmo` (sideload)** | 0.4.10 |
+| `jRISK/` | jRISK | ryzyko i niezawodność (jeden kurs) | **opcjonalny — `.jmo` (sideload)** | 0.4.11 |
 | `jSpace/` | jSpace | statystyka danych kosmicznych: orbity TLE/SGP4, mapy sf, rastry terra, klasyfikacja (jeden kurs) | **opcjonalny — `.jmo` (sideload)** | 0.3.6 |
 | `jRol/` | jRol | doświadczalnictwo rolnicze: układy CRD/RCBD/kwadrat łaciński/split-plot, porównania wielokrotne z literami i NIR, plan doświadczenia, 2 zbiory danych (jeden kurs) | wewnętrzny — poza wydaniem (zamrożony) | 0.1.3 |
 | `jPomiar/` | jPomiar | powtarzane pomiary, budżet niepewności, propagacja z korelacją, kowariancja i elipsy 2D; pilotaż międzykierunkowy | wewnętrzny — poza wydaniem (zamrożony) | 0.3.0 |
@@ -101,7 +101,7 @@ Od jUPWR 1.1.0 (jamovi 28.11) `jmc` odrzuca jamovi 28.0–28.3: `.jmo` zbudowany
 
 | jUPWR | jamovi | jRISK | `.jmo` macOS | `.jmo` Windows |
 |---|---|---|---|---|
-| 1.5.2 | 28.17 | 0.4.10 | ⬜ do zbudowania | ⬜ do zbudowania |
+| 1.5.2 | 28.17 | 0.4.11 | ⬜ do zbudowania | ⬜ do zbudowania |
 | 1.5.1 | 28.17 | 0.4.10 | ✅ 2026-12-02 | ✅ 2026-12-02 |
 | 1.5.0 | 28.17 | 0.4.8 | ✅ 2026-11-30 | ✅ 2026-11-30 |
 | 1.4.3 | 28.17 | 0.4.7 | ⬜ do zbudowania | ✅ 2026-11-26 |
