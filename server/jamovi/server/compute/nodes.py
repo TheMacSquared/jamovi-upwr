@@ -568,6 +568,12 @@ class Call(ast.Call, Node):
             # came before 1 if the data happened to start with a 3 -- the
             # wrong order for an ordinal scale
             return self._rule_integer_levels(row_count, filt)
+        if (self.data_type is DataType.INTEGER
+                and self.measure_type in (MeasureType.NOMINAL, MeasureType.ORDINAL)):
+            # jUPWR (task 22): a category of a labelled column passed through
+            # IF, RECODE or HLOOKUP kept its code but lost its label
+            # ('IF(x > 3, plec, 9)' showed 1, 2, 9 instead of K, M, 9)
+            return self._labelled_integer_levels(row_count, filt, arg_level_indices)
         if self.data_type is not DataType.TEXT:
             return [ ]
         if self.measure_type is MeasureType.ID:
@@ -636,6 +642,49 @@ class Call(ast.Call, Node):
             if isinstance(code, int) and not isinstance(code, bool):
                 labels.setdefault(code, label)
         return [ (code, labels[code]) for code in sorted(labels) ]
+
+    def _labelled_integer_levels(self, row_count, filt, label_args):
+        # jUPWR (task 22): the labels come from the levels of the arguments
+        # the result can take its value from (the columns and nested calls),
+        # so a whole number means the same category as in the column
+        # (1 is 'K' when the column codes K as 1, as in 'plec == 1'). A code
+        # two arguments label differently keeps the code as its label. The
+        # levels are the codes present, ascending. Without any label other
+        # than the code itself nothing changes: [ ] leaves the levels to
+        # the column, as before.
+        labels = { }
+        for arg_i in label_args:
+            if arg_i >= len(self.args):
+                continue
+            arg = self.args[arg_i]
+            if not arg.has_levels or arg.data_type is not DataType.INTEGER:
+                continue
+            for level in arg.get_levels(row_count, filt):
+                code, label = level[0], level[1]
+                labels.setdefault(code, set()).add(label)
+
+        if not any(found != { str(code) } for code, found in labels.items()):
+            return [ ]
+
+        codes = set()
+        for value in self.fvalues(row_count, filt):
+            if is_missing(value):
+                continue
+            if isinstance(value, tuple):
+                code = value[0]
+                labels.setdefault(code, set()).add(convert(value, str))
+            else:
+                code = value
+            if not isinstance(code, int) or isinstance(code, bool):
+                return [ ]  # not whole numbers after all: as before
+            codes.add(code)
+
+        levels = [ ]
+        for code in sorted(codes):
+            found = labels.get(code, set())
+            label = next(iter(found)) if len(found) == 1 else str(code)
+            levels.append((code, label))
+        return levels
 
     def _rule_levels(self, row_count, filt, label_args):
         # jUPWR: with the same filter as the cells, or values from column

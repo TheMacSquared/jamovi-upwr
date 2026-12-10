@@ -617,7 +617,7 @@ porównane z poprzednią wersją (klasy `*Options`/`*Class`, w obrazie brak
 wrapperów; urządzenie `png(type = "cairo")`, bo domyślny pdf daje „invalid font
 type"), eksport .docx/.odt ręcznie, otwarcie starego .omv, `release-check.sh`.
 
-### Zadanie 22: audyt 2026-10-14 (Codex) — pozostałe punkty i zgłoszenia do upstreamu
+### Zadanie 22: audyt 2026-10-14 (Codex) — pozostałe punkty i zgłoszenia do upstreamu — ZROBIONE 2026-12-10 (zgłoszenia czekają na wysłanie)
 Naprawione w ramach 1.1.1 i 1.0.8 (bez bumpu — nieopublikowane; na
 `release/1.0` cherry-pick bez importu .omv, który dotyczy tylko 28.11):
 import z .omv/.omt (`formatio/__init__.py` `read_dataset`,
@@ -634,11 +634,31 @@ Pozostaje:
   jako tekst~~ — ZROBIONE 2026-10-18 (`roundTrips` w `formulaToChain`; tylko latest).
 - ~~(marginalne) `transform.is_rules` szuka `$source` także w tekstach
   w cudzysłowie~~ — ZROBIONE 2026-10-18 (`_QUOTED` w `transform.py`).
-- IF z kategorią kolumny nominalnej z kodami i liczbą całkowitą daje typ
-  całkowity i kody zamiast etykiet (wnioskowanie typu IF, nie `_rule_levels`).
-  Ocena 2026-10-18: zmiana wnioskowania typu w `compute/nodes.py` dotyka
-  wszystkich formuł — nie jako drobna poprawka, osobno z testami.
-- Zgłosić do jamovi (upstream, PÓŹNIEJ): `read_dataset` bez .omv/.omt
+- ~~IF z kategorią kolumny nominalnej z kodami i liczbą całkowitą daje typ
+  całkowity i kody zamiast etykiet~~ — ZROBIONE 2026-12-10, BEZ zmiany
+  wnioskowania typu: typ i kody w komórkach zostają, zmieniają się tylko
+  poziomy. `Call._labelled_integer_levels` (`compute/nodes.py`) dla wyniku
+  całkowitego nominalnego/porządkowego funkcji z `@levels` (IF, RECODE,
+  HLOOKUP, transformacje `_RECODE_*`) bierze etykiety z poziomów argumentów
+  (kolumn i zagnieżdżonych wywołań). Decyzje: liczba to kod kategorii
+  (`IF(x > 3, plec, 1)` → 1 = „K”, jak w `plec == 1`); kod z różnymi
+  etykietami w dwóch kolumnach → etykietą jest kod; poziomy rosnąco wg kodu
+  (wcześniej w kolejności pojawienia się); bez żadnej etykiety innej niż kod
+  zwraca `[ ]` jak dawniej. Świadomie bez zmian: IFMISS (bez `@levels`),
+  wynik tekstowy (już dawał etykiety), `_RULES*` (osobne
+  `_rule_integer_levels`, etykieta z pierwszej wartości). Testy:
+  `tests/test_jupwr_if_labels.py` i migawka 100 formuł
+  `tests/test_jupwr_formula_regression.py` (+ `tests/data/
+  jupwr_formula_snapshot.json`, wygenerowana STARYM kodem; lista `CHANGED`
+  = 13 formuł, w których zmieniły się wyłącznie poziomy). Migawkę
+  przepisywać tylko świadomie: `JUPWR_WRITE_SNAPSHOT=1`.
+- Zgłoszenia do jamovi: szkice 3 zgłoszeń (read_dataset bez .omv/.omt,
+  import zerujący dane przed odczytem źródeł, jsonlines) w
+  `docs/audits/2026-12-10-zgloszenia-upstream.md`, sprawdzone na upstream
+  28.21 — CZEKAJĄ na akceptację i wysłanie przez Maćka. `set_svg` i trzy
+  padające testy klienta są już naprawione w upstreamie / przechodzą
+  (sprawdzone 2026-12-10), więc bez zgłoszeń. Opis pierwotny:
+  Zgłosić do jamovi (upstream, PÓŹNIEJ): `read_dataset` bez .omv/.omt
   i `import_from` zerujący wiersze przed odczytem źródła (błąd czytania
   dowolnego pliku nadal czyści dane — NAPRAWIONE lokalnie 2026-11-01:
   wszystkie źródła wczytywane przed podmianą, testy `test_safe_import.py`);
@@ -654,10 +674,16 @@ Pozostaje:
   `common/tests/formatio.test.ts` (eksport HTML z SVG dubluje `<rect>`);
   `common/tests/htmlelementcreator.test.ts` (marked 18 sam dekoduje encje
   liczbowe `&#8212;` przed ponownym kodowaniem w `richMarkdown`).
-- Testy składni scatr (`expect_plot_equivalent`, 14 testów: jmvbar, jmvhist
-  i in.) padają na rozjeździe kolorów (`colour`) między kodem składni
-  (`getSyntaxThemeColors`) a wykresem renderowanym z motywem jUPWR — stan
-  sprzed 2026-10-22, nie regresja; do zdiagnozowania osobno.
+- ~~Testy składni scatr (`expect_plot_equivalent`, 14 testów) padają na
+  rozjeździe kolorów (`colour`)~~ — ZROBIONE 2026-12-10 (scatr 2.9.18).
+  Przyczyna: `getSyntaxThemeColors` (`plots/R/syntax.R`) kopiował
+  `jmvcore::getTheme()` sprzed motywów jUPWR, które mają własny kolor
+  obrysu (`ink_soft`) i panelu. Teraz bierze kolory z `jmvcore:::getTheme`
+  (z dawną kopią jako zapasem dla jmvcore z CRAN). Świadomie NIE zmieniono
+  funkcji motywu w kodzie (`jmvcore::theme_default`): `theme_jupwr_*` nie ma
+  w jmvcore z CRAN, więc kod wyeksportowany do R by nie działał. Nowy test
+  `test-syntax-themes.R` (5 motywów × słupkowy i pudełkowy). Testy w obrazie:
+  `packaging/scripts/test-docker.sh` (pytest serwera + testthat scatr).
 
 
 ### Zadanie 23: jCzest — wykresy bez motywu i palety aplikacji — ZROBIONE 2026-10-18 (jCzest 0.2.4)

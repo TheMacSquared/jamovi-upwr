@@ -7,7 +7,7 @@ zgodności modułów opcjonalnych: [`packaging/MODULES.md`](packaging/MODULES.md
 
 ## Niewydane (linia latest)
 
-Moduły: jCzest 0.3.0.
+Moduły: jCzest 0.3.0, scatr 2.9.18.
 
 Nowe:
 - Częstości → Jedna zmienna: przełącznik trybu „Jedna kategoria” /
@@ -19,6 +19,16 @@ Nowe:
   w Zaawansowanych test z dla proporcji i przedział ufności dla p
   (Cloppera-Pearsona, z testem z także Wilsona). Domyślny tryb „Cały
   rozkład” liczy jak dotąd, więc starsze pliki .omv dają te same wyniki.
+
+Poprawki:
+- Zmienne obliczane: kategoria kolumny z etykietami (np. płeć zakodowana
+  1 = K, 2 = M) przepuszczona przez IF, RECODE albo HLOOKUP razem z liczbą
+  całkowitą zachowuje etykiety; `IF(wiek > 60, plec, 9)` pokazuje K, M i 9,
+  a nie 1, 2 i 9. Kody w komórkach i typ zmiennej są bez zmian, a poziomy
+  są uporządkowane według kodów. Kod opisany różnymi etykietami w dwóch
+  kolumnach pokazuje sam kod.
+- Wykresy (scatr): kod R w trybie składni odtwarza kolory obrysów motywów
+  LOS-stat (jasnego i ciemnego), a nie motywu jamovi.
 
 ## 1.5.1 — 2026-12-02 (linia latest, jamovi 28.17 z poprawkami z 28.18–28.19)
 

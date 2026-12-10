@@ -106,6 +106,10 @@ i powtarzany w każdym wierszu.
 Funkcje `IF` można zagnieżdżać:
 `IF(wynik >= 90, "bdb", IF(wynik >= 70, "db", "dst"))`.
 
+Kategoria zmiennej z etykietami zachowuje etykietę: gdy płeć ma kody
+1 = K i 2 = M, `IF(wiek > 60, plec, 9)` daje K, M i 9. Liczba oznacza kod
+kategorii, tak jak w `plec == 1`, więc `IF(wiek > 60, plec, 1)` daje K albo M.
+
 ## Funkcje tekstowe
 
 | Funkcja | Wynik |

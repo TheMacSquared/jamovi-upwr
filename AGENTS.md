@@ -313,7 +313,7 @@ wskazane dla niego w spisie. Nowe zadania i zmiany statusu wpisuj w
 | 19 | Opis zastosowanych metod | jmvcore, wszystkie moduły kursu | zrobione |
 | 20 | Bibliografia pakietów i zbiorów | wszystkie, klient | zrobione (bez literatury metod) |
 | 21 | Elementy wyników 28.4+ (Text, Svg, vector, File) | jmvcore, jEksplor, scatr | OTWARTE: vector w jEksplor i scatr zrobione; reszta do decyzji |
-| 22 | Audyt 2026-10-14 | serwer, klient | OTWARTE: typ IF, zgłoszenia do upstreamu, testy składni scatr |
+| 22 | Audyt 2026-10-14 | serwer, klient, scatr | zrobione (3 zgłoszenia do upstreamu czekają na wysłanie) |
 | 23 | Motyw i paleta na wykresach | jCzest, jperm, jCI | zrobione |
 | 24 | Audyt zmiennej przekształconej | klient, serwer | OTWARTE: punkty 4, 7, 10 i drobniejsze |
 | 25 | Częstości naturalne | jRISK | zrobione |
