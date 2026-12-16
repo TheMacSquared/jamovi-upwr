@@ -1,0 +1,8 @@
+"wezel","rodzic","bramka","p"
+"Chłodzenie komory zawodzi","","AND",
+"Tor A zawodzi","Chłodzenie komory zawodzi","OR",
+"Rozdzielnica Z","Tor A zawodzi","",0.01
+"Wentylator A","Tor A zawodzi","",0.08
+"Tor B zawodzi","Chłodzenie komory zawodzi","OR",
+"Rozdzielnica Z","Tor B zawodzi","",0.01
+"Wentylator B","Tor B zawodzi","",0.05

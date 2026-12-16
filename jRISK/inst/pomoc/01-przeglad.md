@@ -103,5 +103,6 @@ Po instalacji moduł dodaje do
 | Ćwiczenia — dwie bariery ze wspólną przyczyną | drzewo błędów zapisane przez przekroje, zdarzenie powtórzone | 5 × 3 |
 | Ćwiczenia — drzewo pożaru magazynu (tabela węzłów) | drzewo błędów z trzema poziomami bramek | 9 × 4 |
 | Ćwiczenia — drzewo pożaru ze wspólną rozdzielnicą (tabela węzłów) | drzewo błędów ze zdarzeniem bazowym pod dwiema bramkami | 10 × 4 |
+| Ćwiczenia — dwa wentylatory i jedna rozdzielnica (tabela węzłów) | drzewo błędów z powtórzonym zdarzeniem bazowym (przykład 9.6 z wykładu 09) | 7 × 4 |
 
 Okno **O zbiorze** każdego zbioru wskazuje analizę i przypisanie zmiennych.

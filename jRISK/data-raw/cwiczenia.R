@@ -57,3 +57,15 @@ out(data.frame(
   bramka = c("AND", "", "OR", "OR", "", "", "OR", "", "", ""),
   p = c(NA, 0.005, NA, NA, 0.01, 0.05, NA, 0.01, 0.08, 0.02)),
   "drzewo_rozdzielnica")
+
+# two fans and one switchboard (lecture 09, example 9.6; data of lecture 08):
+# TOP = (Z OR A) AND (Z OR B) with Z under both tracks; one event, so the
+# cut sets are {Z} and {A, B} and P(TOP) = 0.01396 (naive 0.00531)
+out(data.frame(
+  wezel = c("Chłodzenie komory zawodzi", "Tor A zawodzi", "Rozdzielnica Z",
+            "Wentylator A", "Tor B zawodzi", "Rozdzielnica Z", "Wentylator B"),
+  rodzic = c("", "Chłodzenie komory zawodzi", "Tor A zawodzi", "Tor A zawodzi",
+             "Chłodzenie komory zawodzi", "Tor B zawodzi", "Tor B zawodzi"),
+  bramka = c("AND", "OR", "", "", "OR", "", ""),
+  p = c(NA, NA, 0.01, 0.08, NA, 0.01, 0.05)),
+  "dwa_wentylatory")

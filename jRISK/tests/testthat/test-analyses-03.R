@@ -191,6 +191,27 @@ test_that("fta node-table mode with a shared switchboard", {
   expect_equal(imp$critical[1], 1, tolerance = 1e-12)
 })
 
+test_that("fta node table with a repeated event: two fans, one switchboard (9.6)", {
+  d <- readSet("dwa_wentylatory")
+  args <- list(data = d, inputMode = "nodes", labelVar = "wezel", probVar = "p",
+               parentVar = "rodzic", gateVar = "bramka")
+  # without the option the repeated label is reported, not computed naively
+  res <- do.call(jRISK::fta, args)
+  expect_equal(res$topTable$status, "error")
+
+  res <- do.call(jRISK::fta, c(args, sharedEvents = TRUE))
+  expect_equal(res$topTable$asDF$ptop, 0.01396, tolerance = 1e-12)
+  cuts <- res$cutsTable$asDF
+  expect_equal(cuts$cut, c("{Rozdzielnica Z}", "{Wentylator A, Wentylator B}"))
+  expect_equal(cuts$order, c(1, 2))
+  expect_equal(cuts$prob, c(0.01, 0.004), tolerance = 1e-12)
+  imp <- res$importanceTable$asDF
+  expect_equal(imp$event[1], "Rozdzielnica Z")
+  expect_equal(imp$birnbaum[1], 0.996, tolerance = 1e-12)
+  expect_equal(imp$birnbaum[imp$event == "Wentylator B"], 0.0792, tolerance = 1e-12)
+  expect_equal(imp$critical[1], 0.00996 / 0.01396, tolerance = 1e-12)
+})
+
 test_that("fta on the exercise trees (10.1, 10.2, 10.3, 10.a)", {
   d <- data.frame(zdarzenie = c("C", "A", "B"), p = c(0.01, 0.05, 0.05),
                   galaz = c("C", "AB", "AB"))

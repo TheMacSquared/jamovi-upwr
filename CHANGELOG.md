@@ -60,6 +60,9 @@ Zmiany:
   istotność Birnbauma i krytyczną oraz oszacowania z przekrojów. Nowy zbiór
   ćwiczeniowy „drzewo pożaru ze wspólną rozdzielnicą (tabela węzłów)”
   z jednym zdarzeniem bazowym pod dwiema bramkami.
+  Drugi nowy zbiór, „dwa wentylatory i jedna rozdzielnica (tabela węzłów)”,
+  odtwarza przykład 9.6 z wykładu 09: P(TOP) = 0,01396, minimalne przekroje
+  {Z} rzędu 1 i {A, B} rzędu 2.
 
 Poprawki:
 - Zmienne obliczane: kategoria kolumny z etykietami (np. płeć zakodowana

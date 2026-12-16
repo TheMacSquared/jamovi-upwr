@@ -118,3 +118,4 @@ powtórzone ma ten sam symbol w każdym miejscu drzewa.
 | Ćwiczenia — dwie bariery ze wspólną przyczyną | gałęzie | drzewo zapisane przez przekroje, zdarzenie I powtórzone |
 | Ćwiczenia — drzewo pożaru magazynu (tabela węzłów) | tabela węzłów | trzy poziomy bramek, bez powtórzeń |
 | Ćwiczenia — drzewo pożaru ze wspólną rozdzielnicą (tabela węzłów) | tabela węzłów | „Brak zasilania” pod dwiema bramkami |
+| Ćwiczenia — dwa wentylatory i jedna rozdzielnica (tabela węzłów) | tabela węzłów | „Rozdzielnica Z” pod dwiema bramkami; przekroje rzędu 1 i 2 (przykład 9.6) |

@@ -333,6 +333,32 @@ datasets:
     tags:
       - ryzyko
       - drzewo błędów
+  - name: Ćwiczenia — dwa wentylatory i jedna rozdzielnica (tabela węzłów)
+    path: dwa_wentylatory.csv
+    description: "Powtórzone zdarzenie bazowe: chłodzenie zawodzi = (Z lub A) i (Z lub B)"
+    documentation:
+      summary: >-
+        Komorę chłodzą dwa wentylatory A (0,08) i B (0,05); każdy tor zawodzi, gdy stanie jego wentylator albo gdy zawiedzie wspólna rozdzielnica Z (0,01). Rozdzielnica występuje w drzewie dwa razy, ale jest jednym zdarzeniem (przykład 9.6 z wykładu 09).
+      details: >-
+        Analiza: Ryzyko → Drzewo błędów, opis drzewa „Tabela węzłów” (etykieta = wezel, prawdopodobieństwo = p, rodzic = rodzic, bramka = bramka) z zaznaczoną opcją „Powtórzona etykieta = to samo zdarzenie”. Bez tej opcji analiza zgłasza powtórzoną etykietę. Wynik: P(zdarzenie szczytowe) = 0,01396, minimalne przekroje {Rozdzielnica Z} rzędu 1 i {Wentylator A, Wentylator B} rzędu 2; rachunek naiwny, z dwiema niezależnymi kopiami Z, dałby 0,00531.
+      variables:
+        - name: wezel
+          description: "Nazwa zdarzenia (węzła drzewa); Rozdzielnica Z w dwóch wierszach."
+        - name: rodzic
+          description: "Zdarzenie, pod które podpięty jest węzeł; puste dla zdarzenia szczytowego."
+        - name: bramka
+          description: "Bramka zdarzenia: AND albo OR; puste dla zdarzeń bazowych."
+        - name: p
+          description: "Prawdopodobieństwo zdarzenia bazowego; puste dla zdarzeń z bramką."
+      source: Dane ćwiczeniowe LOS-stat (skrypt data-raw/cwiczenia.R).
+      provenance:
+        package: jRISK
+        dataset: data-raw/cwiczenia.R
+      changes:
+        - Zbiór utworzony w LOS-stat do ćwiczeń z analizy ryzyka; wartości ustalone ręcznie.
+    tags:
+      - ryzyko
+      - drzewo błędów
 usesNative: true
 minApp: 1.0.8
 
