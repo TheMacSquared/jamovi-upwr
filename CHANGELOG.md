@@ -8,7 +8,7 @@ zgodności modułów opcjonalnych: [`packaging/MODULES.md`](packaging/MODULES.md
 ## 1.5.2 — do wydania (linia latest, jamovi 28.17 z poprawkami z 28.18–28.19)
 
 Moduły: jCzest 0.3.0, scatr 2.9.18 (zmienione); pozostałe wbudowane jak w 1.5.1.
-jRISK 0.4.13 i jSpace 0.3.6 (opcjonalne `.jmo`, do zbudowania pod 1.5.2).
+jRISK 0.4.14 i jSpace 0.3.6 (opcjonalne `.jmo`, do zbudowania pod 1.5.2).
 
 Stan buildów: Docker, macOS i Windows do zbudowania.
 
@@ -49,6 +49,11 @@ Zmiany:
   gałęzi można nadać nazwę zdarzeniu szczytowemu. Nowy zbiór ćwiczeniowy
   „drzewo pożaru magazynu (tabela węzłów)”. Dotychczasowy tryb gałęzi liczy
   bez zmian.
+- jRISK 0.4.14: drzewo błędów zgodnie z wykładem 09. Ranking zdarzeń
+  pokazuje istotność Birnbauma i istotność krytyczną (kolejność według
+  krytycznej) zamiast spadku P(top) przy p = 0. Tabela minimalnych
+  przekrojów ma kolumnę „Rząd”, a pod nią przybliżenie rzadkich zdarzeń
+  ΣP(Kⱼ) z dolnym oszacowaniem obok dokładnego P(TOP).
 
 Poprawki:
 - Zmienne obliczane: kategoria kolumny z etykietami (np. płeć zakodowana

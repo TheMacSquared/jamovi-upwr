@@ -102,49 +102,16 @@ ftaClass <- if (requireNamespace('jmvcore')) R6::R6Class(
           prob = branchProbs[[b]]))
       }
 
-      # from here on work on distinct events: with shared events the leaves
-      # map onto them through ev, otherwise every leaf is its own event
-      if (!shared) {
-        ev <- seq_along(probs)
-        pEv <- probs
-      }
-      evLabels <- labels[!duplicated(ev)]
-      occLeaves <- riskFtaOccurrence(as.integer(branch), innerGate, topGate)
-      occ <- function(x) occLeaves(x[ev])
-
-      if (self$options$showCuts) {
-        cutsTable <- self$results$cutsTable
-        nEv <- length(pEv)
-        if (nEv > 12) {
-          cutsTable$setNote("limit",
-            "Minimalne przekroje wyznaczane są dla maksymalnie 12 zdarzeń bazowych.")
-        } else {
-          cuts <- riskMinimalPaths(occ, nEv)
-          for (ci in seq_along(cuts)) {
-            s <- cuts[[ci]]
-            cutsTable$addRow(rowKey = ci, values = list(
-              cut = paste("{", paste(evLabels[s], collapse = ", "), "}", sep = ""),
-              prob = prod(pEv[s])))
-          }
-        }
-      }
-
-      if (self$options$showImportance) {
-        importanceTable <- self$results$importanceTable
-        imp <- if (shared) riskFtaImportanceShared(pEv, ev, as.integer(branch), innerGate, topGate)
-               else riskFtaImportance(probs, branch, innerGate, topGate)
-        ord <- order(imp, decreasing = TRUE)
-        for (i in ord)
-          importanceTable$addRow(rowKey = i, values = list(
-            event = evLabels[i], prob = pEv[i], drop = imp[i]))
-      }
-
-      # the same tree as in the node-table mode, drawn in the lecture convention
-      tr <- riskFtaFromBranches(labels, probs, as.character(branch),
+      # cut sets, importance and the diagram from the same tree as in the
+      # node-table mode
+      tt <- riskFtaFromBranches(labels, probs, as.character(branch),
                                 gateLabel[[innerGate]], gateLabel[[topGate]],
-                                private$.topLabel())$tree
+                                private$.topLabel())
+      tr <- tt$tree
       gates <- tr$kind == "gate"
+      tr$p[!gates] <- probs[!duplicated(labels)][tr$ev[!gates]]
       tr$p[gates] <- c(pTop, branchProbs[tr$label[gates][-1]])
+      private$.cutsAndImportance(tr, tt$pEv, tt$evLabels)
       private$.setDiagram(tr)
     },
 
@@ -201,6 +168,14 @@ ftaClass <- if (requireNamespace('jmvcore')) R6::R6Class(
           events = paste(tree$label[tree$parent %in% g], collapse = ", "),
           prob = tree$p[g]))
 
+      private$.cutsAndImportance(tree, pEv, evLabels)
+      private$.setDiagram(tree)
+    },
+
+    # minimal cut sets with their order and the rare-event bounds (9.7),
+    # Birnbaum and critical importance (9.9, 9.10); tree$p[1] is P(TOP)
+    .cutsAndImportance = function(tree, pEv, evLabels) {
+      pTop <- tree$p[1]
       if (self$options$showCuts) {
         cutsTable <- self$results$cutsTable
         if (length(pEv) > 12) {
@@ -212,20 +187,25 @@ ftaClass <- if (requireNamespace('jmvcore')) R6::R6Class(
             s <- cuts[[ci]]
             cutsTable$addRow(rowKey = ci, values = list(
               cut = paste("{", paste(evLabels[s], collapse = ", "), "}", sep = ""),
+              order = length(s),
               prob = prod(pEv[s])))
           }
+          b <- riskFtaCutBounds(cuts, pEv)
+          cutsTable$setNote("bounds", paste(
+            "Przybliżenie rzadkich zdarzeń: ΣP(Kⱼ) = ", riskFtaFmtP(b$upper),
+            " (górne oszacowanie); dolne oszacowanie ΣP(Kⱼ) − ΣP(Kⱼ ∩ Kₖ) = ",
+            riskFtaFmtP(b$lower), "; dokładnie P(TOP) = ", riskFtaFmtP(pTop), ".", sep = ""))
         }
       }
 
       if (self$options$showImportance) {
         importanceTable <- self$results$importanceTable
-        imp <- riskFtaTreeImportance(tree, pEv)
-        for (i in order(imp, decreasing = TRUE))
+        ib <- riskFtaTreeBirnbaum(tree, pEv)
+        icr <- if (pTop > 0) pEv * ib / pTop else rep(NaN, length(pEv))
+        for (i in order(icr, ib, decreasing = TRUE))
           importanceTable$addRow(rowKey = i, values = list(
-            event = evLabels[i], prob = pEv[i], drop = imp[i]))
+            event = evLabels[i], prob = pEv[i], birnbaum = ib[i], critical = icr[i]))
       }
-
-      private$.setDiagram(tree)
     },
 
     .topLabel = function() {

@@ -205,3 +205,22 @@ test_that("fault tree from a node table: any depth, k/n gates, shared events", {
   expect_match(riskFtaFromNodes(c("T", "A"), c("", "T"), c("OR", ""), c(NA, NA))$error,
                "Brak prawdopodobieństwa")
 })
+
+test_that("fault-tree importance and rare-event bounds follow the lecture (9.7, 9.9, 9.10)", {
+  # Bananpol: TOP = I AND (D OR S), p = 0.005, 0.05, 0.08
+  tt <- riskFtaFromNodes(c("TOP", "I", "M", "D", "S"), c("", "TOP", "TOP", "M", "M"),
+                         c("AND", "", "OR", "", ""), c(NA, 0.005, NA, 0.05, 0.08))
+  tree <- tt$tree
+  top <- riskFtaNodeProbs(tree, tt$pEv)[1]
+  expect_equal(top, 0.00063, tolerance = 1e-12)
+  ib <- riskFtaTreeBirnbaum(tree, tt$pEv)
+  expect_equal(round(ib, 5), c(0.126, 0.0046, 0.00475))
+  icr <- tt$pEv * ib / top
+  expect_equal(icr[1], 1)
+  expect_equal(round(icr[2:3], 2), c(0.37, 0.60))
+  cuts <- riskMinimalPaths(riskFtaTreeOccurrence(tree), 3)
+  b <- riskFtaCutBounds(cuts, tt$pEv)
+  expect_equal(b$upper, 0.00065, tolerance = 1e-12)
+  expect_equal(b$lower, 0.00065 - 0.005 * 0.05 * 0.08, tolerance = 1e-12)
+  expect_true(b$lower <= top && top <= b$upper)
+})

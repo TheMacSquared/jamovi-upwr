@@ -43,6 +43,9 @@ items:
         - name: cut
           title: Zbiór zdarzeń
           type: text
+        - name: order
+          title: Rząd
+          type: integer
         - name: prob
           title: P(przekrój)
           type: number
@@ -59,8 +62,11 @@ items:
         - name: prob
           title: p
           type: number
-        - name: drop
-          title: Spadek P(top) przy p = 0
+        - name: birnbaum
+          title: Istotność Birnbauma
+          type: number
+        - name: critical
+          title: Istotność krytyczna
           type: number
 
     - name: diagram

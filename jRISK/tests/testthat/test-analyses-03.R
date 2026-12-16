@@ -160,7 +160,12 @@ test_that("fta node-table mode handles a three-level tree", {
   expect_equal(nrow(gates), 4)
   expect_equal(gates$prob[gates$branch == "Gaszenie zawiodło"], 0.024, tolerance = 1e-12)
   expect_equal(nrow(res$cutsTable$asDF), 4)
-  expect_equal(nrow(res$importanceTable$asDF), 5)
+  imp <- res$importanceTable$asDF
+  expect_equal(nrow(imp), 5)
+  # ranked by critical importance (9.10): detection first, I_CR(D) ≈ 0.670
+  expect_equal(imp$event[1], "Czujka milczy")
+  expect_equal(round(imp$critical[1], 3), 0.670)
+  expect_equal(res$cutsTable$asDF$order, c(2, 2, 3, 3))
 
   # a broken table is reported, not computed
   d$rodzic <- as.character(d$rodzic)

@@ -951,6 +951,28 @@ riskFtaTreeOccurrence <- function(tree) {
   }
 }
 
+# Birnbaum importance (9.9): P(TOP) with event i certain minus P(TOP) with
+# event i impossible; critical importance is p_i * I_B / P(TOP) (9.10)
+riskFtaTreeBirnbaum <- function(tree, pEv)
+  vapply(seq_along(pEv), function(i) {
+    p1 <- pEv; p1[i] <- 1
+    p0 <- pEv; p0[i] <- 0
+    riskFtaNodeProbs(tree, p1)[1] - riskFtaNodeProbs(tree, p0)[1]
+  }, 0)
+
+# rare-event approximation and its lower bound (9.7): sum of P(K_j), minus
+# the pairwise intersections; independent events, so P(K_j ∩ K_k) is the
+# product over the union of both cut sets
+riskFtaCutBounds <- function(cuts, pEv) {
+  pk <- vapply(cuts, function(s) prod(pEv[s]), 0)
+  pairs <- 0
+  m <- length(cuts)
+  if (m > 1)
+    for (j in 1:(m - 1)) for (k in (j + 1):m)
+      pairs <- pairs + prod(pEv[union(cuts[[j]], cuts[[k]])])
+  list(upper = sum(pk), lower = sum(pk) - pairs)
+}
+
 # importance: drop in P(top) when distinct event i is made impossible
 riskFtaTreeImportance <- function(tree, pEv) {
   top <- riskFtaNodeProbs(tree, pEv)[1]
