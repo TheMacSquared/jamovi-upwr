@@ -130,3 +130,23 @@ test_that("diagram boxes keep the name and reliability apart and get a fitted si
   expect_gte(s1$width, 620)
   expect_lte(riskDiagramSize(riskDiagramLayout("series", 12))$width, 900)
 })
+
+test_that("fault-tree layout: symbols, single-event branches and size", {
+  lab <- c("Sieć", "Agregat", "Pompa 1", "Pompa 2", "Sterownik")
+  br <- c("Zasilanie", "Zasilanie", "Pompy", "Pompy", "Sterownik")
+  p <- c(0.02, 0.1, 0.05, 0.05, 0.001)
+  bp <- c(Zasilanie = 0.002, Pompy = 0.0025, Sterownik = 0.001)
+  L <- riskFtaTreeLayout(lab, p, br, "AND", "OR", 0.00549, bp)
+  N <- L$nodes
+  expect_equal(sum(N$kind == "leaf"), 5)
+  # two branch gates + the top gate; the one-event branch hangs on the top gate
+  expect_equal(sum(N$kind == "gate"), 3)
+  top <- which(N$depth == 0)
+  expect_equal(N$parent[N$label == "Sterownik"], top)
+  expect_equal(N$sym[N$kind == "leaf"], paste("E", 1:5, sep = ""))
+  expect_gt(L$width, 5 * 100)
+  # short labels are their own symbols, a shared label keeps one symbol
+  expect_equal(riskFtaSymbols(c("I", "C", "I", "B1")), c("I", "C", "I", "B1"))
+  expect_equal(riskFtaSymbols(c("Zapłon", "Czujka", "Zapłon")), c("E1", "E2", "E1"))
+  expect_equal(riskFtaFmtP(c(0.08, 0.126, 0.00063, 0)), c("0.08", "0.126", "0.00063", "0"))
+})

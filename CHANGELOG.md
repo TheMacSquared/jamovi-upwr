@@ -8,7 +8,7 @@ zgodności modułów opcjonalnych: [`packaging/MODULES.md`](packaging/MODULES.md
 ## 1.5.2 — do wydania (linia latest, jamovi 28.17 z poprawkami z 28.18–28.19)
 
 Moduły: jCzest 0.3.0, scatr 2.9.18 (zmienione); pozostałe wbudowane jak w 1.5.1.
-jRISK 0.4.11 i jSpace 0.3.6 (opcjonalne `.jmo`, do zbudowania pod 1.5.2).
+jRISK 0.4.12 i jSpace 0.3.6 (opcjonalne `.jmo`, do zbudowania pod 1.5.2).
 
 Stan buildów: Docker, macOS i Windows do zbudowania.
 
@@ -32,6 +32,13 @@ Zmiany:
   a pod pogrubioną nazwą komponentu jest jego niezawodność (np. r = 0,90).
   Wielkość tekstu dopasowuje się do bloku, a rozmiar obrazu do schematu.
   Schemat jest rysowany wektorowo.
+- jRISK 0.4.12: diagram drzewa błędów rysowany w konwencji z wykładu.
+  Zdarzenie szczytowe i zdarzenia pośrednie (gałęzie) to prostokąty z bramką
+  AND lub OR pod spodem i prawdopodobieństwem obok bramki, zdarzenia bazowe
+  to koła z symbolem (E1, E2, … albo krótka etykieta), nazwą i p pod spodem.
+  Gałąź z jednym zdarzeniem podpina je wprost pod bramkę szczytową, a
+  powtórzone zdarzenie ma ten sam symbol w każdej gałęzi. Diagram jest
+  rysowany wektorowo, a rozmiar obrazu wynika z drzewa.
 
 Poprawki:
 - Zmienne obliczane: kategoria kolumny z etykietami (np. płeć zakodowana

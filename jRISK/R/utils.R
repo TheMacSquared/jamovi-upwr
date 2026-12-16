@@ -728,3 +728,171 @@ riskRoundRects <- function(x, y, w, h, rad = 0.06, n = 6) {
     pts
   }))
 }
+
+# ---- fault-tree drawing (lecture convention, analiza-ryzyka 09) -------------
+# Events with a gate: rounded rectangle, a short stem, the gate symbol below
+# (AND: flat base + semicircle; OR: shield), "AND"/"OR" written inside and the
+# event probability to the right of the gate. Basic events: circle with a
+# short symbol inside, the label below, the probability under the label.
+# Children hang on an orthogonal bus. Units are image pixels, y grows down.
+
+riskFtaFmtP <- function(x) {
+  d <- ifelse(x > 0 & x < 0.01, pmax(3, pmin(12, ceiling(-log10(x)) + 2)), 3)
+  s <- vapply(seq_along(x), function(i) formatC(x[i], format = "f", digits = d[i]), "")
+  sub("\\.$", "", sub("0+$", "", s))
+}
+
+# symbol inside a basic-event circle: the label itself when it is short,
+# otherwise E1, E2, ... numbered over distinct events (a shared event keeps
+# one symbol wherever it appears)
+riskFtaSymbols <- function(labels) {
+  u <- unique(labels)
+  sym <- if (all(nchar(u) <= 3)) u else paste("E", seq_along(u), sep = "")
+  sym[match(labels, u)]
+}
+
+riskFtaGeometry <- function()
+  list(sx = 118, sy = 132, bw = 132, bh = 44, gw = 44, gh = 34, r = 23,
+       padL = 16, padR = 24, padT = 10, lab = 12, sym = 15, wrap = 15)
+
+# tree as nodes + edges; a branch with a single event hangs that event
+# directly under the top gate (a one-input gate means nothing)
+riskFtaTreeLayout <- function(labels, probs, branch, innerGate, topGate,
+                              pTop, branchProbs, topLabel = "Zdarzenie szczytowe") {
+  G <- riskFtaGeometry()
+  sym <- riskFtaSymbols(labels)
+  branches <- unique(branch)
+  slot <- 0
+  nodes <- list()
+  add <- function(...) { nodes[[length(nodes) + 1]] <<- data.frame(...); length(nodes) }
+  kids <- integer(0)
+  for (bi in seq_along(branches)) {
+    i <- which(branch == branches[bi])
+    leafIds <- vapply(i, function(j) {
+      slot <<- slot + 1
+      add(kind = "leaf", depth = NA, col = slot - 0.5, label = labels[j], sym = sym[j],
+          gate = NA, p = probs[j], parent = NA)
+    }, 0L)
+    if (length(i) == 1) {
+      kids <- c(kids, leafIds)
+    } else {
+      id <- add(kind = "gate", depth = 1, col = mean(slot - length(i):1 + 0.5),
+                label = branches[bi], sym = NA, gate = innerGate, p = branchProbs[bi], parent = NA)
+      for (k in leafIds) nodes[[k]]$parent <- id
+      kids <- c(kids, id)
+    }
+  }
+  top <- add(kind = "gate", depth = 0, col = slot / 2, label = topLabel, sym = NA,
+             gate = topGate, p = pTop, parent = NA)
+  for (k in kids) nodes[[k]]$parent <- top
+  N <- do.call(rbind, nodes)
+  # a leaf sits one level below its parent
+  N$depth[N$kind == "leaf"] <- N$depth[N$parent[N$kind == "leaf"]] + 1
+  N$x <- G$padL + N$col * G$sx
+  N$y <- G$padT + N$depth * G$sy
+  N$id <- seq_len(nrow(N))
+
+  # orthogonal edges: gate bottom -> bus -> child top
+  E <- do.call(rbind, lapply(which(N$kind == "gate"), function(g) {
+    ch <- N[!is.na(N$parent) & N$parent == g, ]
+    yb <- N$y[g] + G$bh + 8 + G$gh
+    bus <- N$y[g] + G$sy - 16
+    rbind(data.frame(x = N$x[g], y = yb - 6, xend = N$x[g], yend = bus),
+          data.frame(x = min(ch$x, N$x[g]), y = bus, xend = max(ch$x, N$x[g]), yend = bus),
+          data.frame(x = ch$x, y = bus, xend = ch$x, yend = ch$y + 2))
+  }))
+  lv <- N$kind == "leaf" & N$sym != N$label    # labels written under circles
+  leafLines <- if (any(lv))
+    max(lengths(strsplit(riskFtaWrap(N$label[lv], G$wrap), "\n"))) else 0
+  leafH <- 2 * G$r + 22 + leafLines * 15 + 10
+  h <- max(N$y + ifelse(N$kind == "leaf", leafH, G$bh + 8 + G$gh)) + 6
+  w <- G$padL + slot * G$sx + G$padR
+  list(nodes = N, edges = E, width = round(w), height = round(h), G = G)
+}
+
+# word wrap without jmvcore, so the layout can be tested on its own
+riskFtaWrap <- function(x, width)
+  vapply(x, function(s) paste(strwrap(s, width = width), collapse = "\n"), "", USE.NAMES = FALSE)
+
+riskFtaGatePolygon <- function(kind, cx, yt, G, id, n = 24) {
+  w <- G$gw / 2
+  yb <- yt + G$gh
+  if (kind == "AND") {
+    t <- seq(pi, 0, length.out = n)
+    px <- c(cx - w, cx - w, cx + w * cos(t), cx + w, cx + w)
+    py <- c(yb, yt + w, yt + w - w * sin(t), yt + w, yb)
+  } else {
+    q <- function(p0, p1, p2, t)
+      (1 - t)^2 %o% p0 + (2 * (1 - t) * t) %o% p1 + t^2 %o% p2
+    t <- seq(0, 1, length.out = n)
+    a <- q(c(cx - w, yb), c(cx - w, yt + G$gh * 0.3), c(cx, yt), t)
+    b <- q(c(cx, yt), c(cx + w, yt + G$gh * 0.3), c(cx + w, yb), t)
+    c3 <- q(c(cx + w, yb), c(cx, yb - G$gh * 0.3), c(cx - w, yb), t)
+    px <- c(a[, 1], b[, 1], c3[, 1])
+    py <- c(a[, 2], b[, 2], c3[, 2])
+  }
+  data.frame(px = px, py = -py, id = id)
+}
+
+riskFtaPlot <- function(L, theme, family = "") {
+  G <- L$G
+  N <- L$nodes
+  ink <- theme$color[1]
+  bg <- theme$fill[1]
+  soft <- riskMixColour(ink, bg, 0.85)       # outlines
+  subtle <- riskMixColour(ink, bg, 0.55)     # edges, probabilities
+  sunken <- riskMixColour(ink, bg, 0.07)     # gate fill
+  pt <- ggplot2::.pt
+
+  gates <- N[N$kind == "gate", ]
+  leaves <- N[N$kind == "leaf", ]
+  rects <- riskRoundRects(gates$x, -(gates$y + G$bh / 2), G$bw / 2, G$bh / 2, rad = 5)
+  gatePolys <- do.call(rbind, lapply(seq_len(nrow(gates)), function(i)
+    riskFtaGatePolygon(gates$gate[i], gates$x[i], gates$y[i] + G$bh + 8, G, i)))
+  stems <- data.frame(x = gates$x, y = -(gates$y + G$bh), yend = -(gates$y + G$bh + 10))
+  gateLab <- riskFtaWrap(gates$label, 17)
+  gates$nl <- lengths(strsplit(gateLab, "\n"))
+  gates$lab <- gateLab
+  gates$gy <- gates$y + G$bh + 8
+  gates$ty <- gates$gy + G$gh * ifelse(gates$gate == "AND", 0.66, 0.62)
+  gates$plab <- riskFtaFmtP(gates$p)
+  leaves$cy <- leaves$y + G$r + 2
+  # a label short enough to be its own symbol is not repeated under the circle
+  leaves$lab <- ifelse(leaves$sym == leaves$label, "", riskFtaWrap(leaves$label, G$wrap))
+  leaves$nl <- ifelse(leaves$lab == "", 0L, lengths(strsplit(leaves$lab, "\n")))
+  leaves$plab <- riskFtaFmtP(leaves$p)
+  circ <- do.call(rbind, lapply(seq_len(nrow(leaves)), function(i) {
+    t <- seq(0, 2 * pi, length.out = 49)
+    data.frame(px = leaves$x[i] + G$r * cos(t), py = -(leaves$cy[i] + G$r * sin(t)), id = i)
+  }))
+
+  ggplot() +
+    geom_segment(data = L$edges, aes(x = x, y = -y, xend = xend, yend = -yend),
+                 colour = subtle, linewidth = 1.6 / 2.13, lineend = "square") +
+    geom_segment(data = stems, aes(x = x, y = y, xend = x, yend = yend),
+                 colour = subtle, linewidth = 1.6 / 2.13) +
+    geom_polygon(data = rects, aes(x = px, y = py, group = id),
+                 fill = bg, colour = soft, linewidth = 1.6 / 2.13) +
+    geom_polygon(data = gatePolys, aes(x = px, y = py, group = id),
+                 fill = sunken, colour = soft, linewidth = 1.6 / 2.13) +
+    geom_polygon(data = circ, aes(x = px, y = py, group = id),
+                 fill = bg, colour = soft, linewidth = 1.6 / 2.13) +
+    geom_text(data = gates, aes(x = x, y = -(y + G$bh / 2), label = lab),
+              size = G$lab / pt, lineheight = 0.95, colour = ink, family = family,
+              fontface = ifelse(gates$depth == 0, "bold", "plain")) +
+    geom_text(data = gates, aes(x = x, y = -ty, label = gate),
+              size = 9.5 / pt, fontface = "bold", colour = ink, family = family) +
+    geom_text(data = gates, aes(x = x + G$gw / 2 + 8, y = -(gy + G$gh / 2), label = plab),
+              size = 12.5 / pt, fontface = "bold", hjust = 0, colour = ink, family = "mono") +
+    geom_text(data = leaves, aes(x = x, y = -cy, label = sym),
+              size = G$sym / pt, fontface = "bold", colour = ink, family = family) +
+    geom_text(data = leaves, aes(x = x, y = -(y + 2 * G$r + 12), label = lab),
+              size = G$lab / pt, lineheight = 0.95, vjust = 1, colour = ink, family = family) +
+    geom_text(data = leaves, aes(x = x, y = -(y + 2 * G$r + 16 + nl * G$lab * 1.15), label = plab),
+              size = 12 / pt, vjust = 1, colour = subtle, family = "mono") +
+    scale_x_continuous(limits = c(0, L$width), expand = c(0, 0)) +
+    scale_y_continuous(limits = c(-L$height, 0), expand = c(0, 0)) +
+    coord_fixed(clip = "off") +
+    theme_void() +
+    theme(plot.margin = margin(0, 0, 0, 0))
+}

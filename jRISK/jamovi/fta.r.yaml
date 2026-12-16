@@ -70,5 +70,6 @@ items:
       width: 640
       height: 420
       renderFun: .plotTree
+      mode: vector
       visible: (showDiagram)
 ...

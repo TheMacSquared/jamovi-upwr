@@ -87,14 +87,16 @@ ftaClass <- if (requireNamespace('jmvcore')) R6::R6Class(
 
       branchTable <- self$results$branchTable
       byBranch <- split(seq_along(probs), branch)
+      branchProbs <- numeric(0)
       for (b in names(byBranch)) {
         i <- byBranch[[b]]
+        branchProbs[b] <- if (shared) riskFtaBranchProb(pEv[unique(ev[i])], innerGate)
+                          else riskFtaBranchProb(probs[i], innerGate)
         branchTable$addRow(rowKey = b, values = list(
           branch = b,
           gate = gateLabel[[innerGate]],
           events = paste(labels[i], collapse = ", "),
-          prob = if (shared) riskFtaBranchProb(pEv[unique(ev[i])], innerGate)
-                 else riskFtaBranchProb(probs[i], innerGate)))
+          prob = branchProbs[[b]]))
       }
 
       # from here on work on distinct events: with shared events the leaves
@@ -134,66 +136,20 @@ ftaClass <- if (requireNamespace('jmvcore')) R6::R6Class(
             event = evLabels[i], prob = pEv[i], drop = imp[i]))
       }
 
-      # ~120 px per leaf so the leaf labels never overlap
-      self$results$diagram$setSize(max(640, 120 * length(labels) + 60), 420)
-      self$results$diagram$setState(list(
-        labels = labels, probs = probs, branch = as.character(branch),
-        innerGate = gateLabel[[innerGate]], topGate = gateLabel[[topGate]],
-        pTop = pTop))
+      # tree drawn in the lecture convention; the image follows the layout
+      layout <- riskFtaTreeLayout(labels, probs, as.character(branch),
+                                  gateLabel[[innerGate]], gateLabel[[topGate]],
+                                  pTop, branchProbs[levels(branch)])
+      self$results$diagram$setSize(layout$width, layout$height)
+      self$results$diagram$setState(layout)
     },
 
     .plotTree = function(image, ggtheme, theme, ...) {
-      s <- image$state
-      if (is.null(s))
+      layout <- image$state
+      if (is.null(layout))
         return(FALSE)
-      # Neutral panel fill keeps the text readable in every theme; palette
-      # colours only mark the borders: leaves (1st), top event (2nd)
-      Border <- jmvcore::colorPalette(2, theme$palette, 'color')
-
-      branches <- unique(s$branch)
-      nB <- length(branches)
-      # leaves laid out left to right, grouped by branch
-      leafX <- seq_along(s$labels)
-      branchX <- vapply(branches, function(b) mean(leafX[s$branch == b]), 0)
-      topX <- mean(leafX)
-
-      leaves <- data.frame(
-        x = leafX, y = 0,
-        label = paste(jmvcore::wrapLabels(s$labels, width = 14), "\n",
-                      format(s$probs, digits = 3), sep = ""))
-      gates <- data.frame(
-        x = branchX, y = 1.2,
-        label = paste(jmvcore::wrapLabels(branches, width = 14), "\n[", s$innerGate, "]", sep = ""))
-      top <- data.frame(
-        x = topX, y = 2.4,
-        label = paste("TOP [", s$topGate, "]\nP = ",
-                      format(signif(s$pTop, 3), scientific = FALSE), sep = ""))
-
-      edges <- rbind(
-        data.frame(x = leafX, y = 0.25,
-                   xend = branchX[match(s$branch, branches)], yend = 0.95),
-        data.frame(x = branchX, y = 1.45, xend = topX, yend = 2.15))
-
-      Plot <- ggplot() +
-        geom_segment(data = edges, aes(x = x, y = y, xend = xend, yend = yend),
-                     colour = "grey55", linewidth = 0.6) +
-        geom_label(data = leaves, aes(x = x, y = y, label = label),
-                   fill = theme$fill[1], text.colour = theme$color[1],
-                   border.colour = Border[1], linewidth = 0.7, size = 4.4,
-                   lineheight = 0.95, label.padding = unit(0.35, "lines")) +
-        geom_label(data = gates, aes(x = x, y = y, label = label),
-                   fill = theme$fill[1], text.colour = theme$color[1],
-                   border.colour = "grey55", linewidth = 0.7, size = 4.6,
-                   lineheight = 0.95, label.padding = unit(0.35, "lines")) +
-        geom_label(data = top, aes(x = x, y = y, label = label),
-                   fill = theme$fill[1], text.colour = theme$color[1],
-                   border.colour = Border[2], linewidth = 1.2, size = 5,
-                   fontface = "bold", lineheight = 0.95,
-                   label.padding = unit(0.4, "lines")) +
-        theme_void() +
-        coord_cartesian(xlim = c(0.4, max(leafX) + 0.6),
-                        ylim = c(-0.4, 2.8))
-
-      print(Plot)
+      family <- ggtheme$text$family
+      if (is.null(family)) family <- ""
+      print(riskFtaPlot(layout, theme, family))
       TRUE
     }))
