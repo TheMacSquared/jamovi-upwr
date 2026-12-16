@@ -5,7 +5,8 @@
 # build themselves from counts read off bananpol_alarmy.)
 #   - uklad_hamowania: small structure for relsystem (data mode),
 #   - dwie_bariery: fault tree for fta with a repeated event (needs repeated
-#     labels treated as one event).
+#     labels treated as one event),
+#   - drzewo_pozaru: three-level fault tree for fta in node-table mode.
 out <- function(d, name)
   write.csv(d, file.path("..", "data", paste(name, ".csv", sep = "")),
             row.names = FALSE, quote = TRUE, na = "")
@@ -24,3 +25,17 @@ out(data.frame(
   p = c(0.005, 0.01, 0.005, 0.05, 0.08),
   galaz = c("przekroj_IC", "przekroj_IC", "przekroj_IB", "przekroj_IB", "przekroj_IB")),
   "dwie_bariery")
+
+# Bananpol warehouse fire as a node table (one row per node, parent empty for
+# the top event, gate empty for basic events): TOP = Z AND (D OR (S AND O)),
+# Z = I1 OR I2 -- three gate levels, beyond the two-level branch model
+out(data.frame(
+  wezel = c("Nieopanowany pożar", "Zapłon", "Zwarcie w instalacji",
+            "Iskra przy ładowaniu", "Zabezpieczenia zawiodły", "Czujka milczy",
+            "Gaszenie zawiodło", "Instalacja nie gasi", "Obsługa nie ugasi"),
+  rodzic = c("", "Nieopanowany pożar", "Zapłon", "Zapłon", "Nieopanowany pożar",
+             "Zabezpieczenia zawiodły", "Zabezpieczenia zawiodły",
+             "Gaszenie zawiodło", "Gaszenie zawiodło"),
+  bramka = c("AND", "OR", "", "", "OR", "", "AND", "", ""),
+  p = c(NA, NA, 0.003, 0.002, NA, 0.05, NA, 0.08, 0.3)),
+  "drzewo_pozaru")

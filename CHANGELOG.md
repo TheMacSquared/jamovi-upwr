@@ -8,7 +8,7 @@ zgodności modułów opcjonalnych: [`packaging/MODULES.md`](packaging/MODULES.md
 ## 1.5.2 — do wydania (linia latest, jamovi 28.17 z poprawkami z 28.18–28.19)
 
 Moduły: jCzest 0.3.0, scatr 2.9.18 (zmienione); pozostałe wbudowane jak w 1.5.1.
-jRISK 0.4.12 i jSpace 0.3.6 (opcjonalne `.jmo`, do zbudowania pod 1.5.2).
+jRISK 0.4.13 i jSpace 0.3.6 (opcjonalne `.jmo`, do zbudowania pod 1.5.2).
 
 Stan buildów: Docker, macOS i Windows do zbudowania.
 
@@ -39,6 +39,16 @@ Zmiany:
   Gałąź z jednym zdarzeniem podpina je wprost pod bramkę szczytową, a
   powtórzone zdarzenie ma ten sam symbol w każdej gałęzi. Diagram jest
   rysowany wektorowo, a rozmiar obrazu wynika z drzewa.
+- jRISK 0.4.13: drzewo błędów dowolnej głębokości. Nowy opis drzewa
+  „Tabela węzłów”: każdy wiersz to jedno zdarzenie z rodzicem, bramką
+  (AND, OR albo k/n, np. 2/3) lub prawdopodobieństwem zdarzenia bazowego,
+  a zdarzenia pośrednie mają własne nazwy. Wyniki: P(zdarzenie szczytowe),
+  tabela zdarzeń z bramką z ich prawdopodobieństwami, minimalne przekroje,
+  ranking ważności i diagram. Analiza wskazuje typowe błędy w tabeli (brak
+  zdarzenia szczytowego, nieznany rodzic, cykl, bramka bez wejść). W trybie
+  gałęzi można nadać nazwę zdarzeniu szczytowemu. Nowy zbiór ćwiczeniowy
+  „drzewo pożaru magazynu (tabela węzłów)”. Dotychczasowy tryb gałęzi liczy
+  bez zmian.
 
 Poprawki:
 - Zmienne obliczane: kategoria kolumny z etykietami (np. płeć zakodowana

@@ -755,58 +755,248 @@ riskFtaGeometry <- function()
   list(sx = 118, sy = 132, bw = 132, bh = 44, gw = 44, gh = 34, r = 23,
        padL = 16, padR = 24, padT = 10, lab = 12, sym = 15, wrap = 15)
 
-# tree as nodes + edges; a branch with a single event hangs that event
-# directly under the top gate (a one-input gate means nothing)
-riskFtaTreeLayout <- function(labels, probs, branch, innerGate, topGate,
-                              pTop, branchProbs, topLabel = "Zdarzenie szczytowe") {
-  G <- riskFtaGeometry()
-  sym <- riskFtaSymbols(labels)
-  branches <- unique(branch)
-  slot <- 0
-  nodes <- list()
-  add <- function(...) { nodes[[length(nodes) + 1]] <<- data.frame(...); length(nodes) }
-  kids <- integer(0)
-  for (bi in seq_along(branches)) {
-    i <- which(branch == branches[bi])
-    leafIds <- vapply(i, function(j) {
-      slot <<- slot + 1
-      add(kind = "leaf", depth = NA, col = slot - 0.5, label = labels[j], sym = sym[j],
-          gate = NA, p = probs[j], parent = NA)
-    }, 0L)
-    if (length(i) == 1) {
-      kids <- c(kids, leafIds)
+# ---- fault tree of any depth -------------------------------------------------
+# A tree is a data frame of nodes in depth-first order (a parent always comes
+# before its children, children keep their input order): id, parent (NA for
+# the top event), kind ("gate" / "leaf"), label, gate ("AND", "OR" or "k/n"),
+# k (inputs that must occur), ev (index of the distinct basic event behind a
+# leaf; a shared event appears as several leaves with one ev), p, depth.
+
+# gate keyword -> list(gate label, k); NULL if not understood
+riskFtaParseGate <- function(g, n) {
+  s <- toupper(gsub("[[:space:]]", "", g))
+  if (s %in% c("AND", "I", "ORAZ", "∩")) return(list(gate = "AND", k = n))
+  if (s %in% c("OR", "LUB", "∪")) return(list(gate = "OR", k = 1L))
+  m <- regmatches(s, regexec("^([0-9]+)(/|Z|OF)([0-9]+)$", s))[[1]]
+  if (length(m) == 4)
+    return(list(gate = paste(m[2], "/", m[4], sep = ""), k = as.integer(m[2]),
+                n = as.integer(m[4])))
+  NULL
+}
+
+# tree from a node table: one row per node, `parent` empty for the top event,
+# `gate` filled for events developed by a gate, `p` for basic events. Returns
+# list(tree, pEv, evLabels) or list(error = message).
+riskFtaFromNodes <- function(name, parent, gate, p, shared = FALSE) {
+  clean <- function(x) { x <- trimws(as.character(x)); x[!is.na(x) & x == ""] <- NA; x }
+  name <- clean(name); parent <- clean(parent); gate <- clean(gate)
+  p <- suppressWarnings(as.numeric(p))
+  keep <- !is.na(name)
+  name <- name[keep]; parent <- parent[keep]; gate <- gate[keep]; p <- p[keep]
+  err <- function(...) list(error = paste(..., sep = ""))
+  if (length(name) == 0)
+    return(err("Brak wierszy z nazwą węzła."))
+  isGate <- !is.na(gate)
+  gNames <- name[isGate]
+  if (!any(isGate))
+    return(err("Żaden wiersz nie ma bramki: zdarzenie szczytowe i zdarzenia pośrednie ",
+               "potrzebują bramki (AND, OR albo k/n)."))
+  if (anyDuplicated(gNames))
+    return(err("Zdarzenie z bramką opisane w kilku wierszach: ",
+               paste(unique(gNames[duplicated(gNames)]), collapse = ", "), "."))
+  clash <- intersect(name[!isGate], gNames)
+  if (length(clash))
+    return(err("Ta sama nazwa jest zdarzeniem z bramką i zdarzeniem bazowym: ",
+               paste(clash, collapse = ", "), "."))
+  roots <- which(is.na(parent))
+  if (length(roots) == 0)
+    return(err("Brak zdarzenia szczytowego: jeden wiersz (z bramką) musi mieć pusty rodzic."))
+  if (length(roots) > 1)
+    return(err("Pusty rodzic ma kilka wierszy (", paste(name[roots], collapse = ", "),
+               "); zdarzenie szczytowe może być tylko jedno."))
+  if (!isGate[roots])
+    return(err("Zdarzenie szczytowe (", name[roots], ") musi mieć bramkę."))
+  badPar <- setdiff(parent[!is.na(parent)], gNames)
+  if (length(badPar))
+    return(err("Rodzic bez własnego wiersza z bramką: ", paste(badPar, collapse = ", "), "."))
+  pair <- paste(name, parent, sep = "\r")
+  if (anyDuplicated(pair[!is.na(parent)]))
+    return(err("To samo zdarzenie wpisane dwa razy pod tym samym rodzicem: ",
+               paste(unique(name[duplicated(pair)]), collapse = ", "), "."))
+  # every chain of parents must reach the top event
+  for (g in gNames) {
+    cur <- g
+    for (step in seq_len(length(gNames) + 1)) {
+      up <- parent[isGate & name == cur]
+      if (is.na(up)) break
+      cur <- up
+    }
+    if (!is.na(parent[isGate & name == cur]))
+      return(err("Cykl w drzewie: zdarzenie ", g, " jest pośrednio swoim własnym rodzicem."))
+  }
+  leaf <- which(!isGate)
+  if (any(is.na(p[leaf])))
+    return(err("Brak prawdopodobieństwa zdarzenia bazowego: ",
+               paste(unique(name[leaf][is.na(p[leaf])]), collapse = ", "), "."))
+  if (any(p[leaf] < 0 | p[leaf] > 1))
+    return(err("Prawdopodobieństwa zdarzeń muszą być w przedziale [0, 1]."))
+  lNames <- name[leaf]
+  if (anyDuplicated(lNames)) {
+    dup <- unique(lNames[duplicated(lNames)])
+    if (!shared)
+      return(err("Powtórzona etykieta zdarzenia (", paste(dup, collapse = ", "),
+                 ") — możliwa wspólna przyczyna lub podwójne liczenie; ",
+                 "naiwny rachunek przy założeniu niezależności byłby błędny. ",
+                 "Jeśli to to samo zdarzenie, zaznacz „Powtórzona etykieta = to samo zdarzenie”."))
+    bad <- dup[vapply(dup, function(d) diff(range(p[leaf][lNames == d])) > 1e-12, TRUE)]
+    if (length(bad))
+      return(err("Powtórzone zdarzenie ma różne prawdopodobieństwa w różnych wierszach: ",
+                 paste(bad, collapse = ", "), "."))
+  }
+  evLabels <- unique(lNames)
+  pEv <- p[leaf][!duplicated(lNames)]
+
+  rows <- list()
+  build <- function(i, par, depth) {
+    id <- length(rows) + 1
+    if (isGate[i]) {
+      ch <- which(!is.na(parent) & parent == name[i])
+      if (length(ch) == 0)
+        stop(paste("Zdarzenie ", name[i], " ma bramkę, ale żadnego wiersza z nim jako rodzicem.", sep = ""))
+      gt <- riskFtaParseGate(gate[i], length(ch))
+      if (is.null(gt))
+        stop(paste("Nieznana bramka „", gate[i], "” przy ", name[i],
+                   " (dozwolone: AND, OR albo k/n, np. 2/3).", sep = ""))
+      if (!is.null(gt$n) && (gt$n != length(ch) || gt$k < 1 || gt$k > gt$n))
+        stop(paste("Bramka ", gt$gate, " przy ", name[i], ": liczba wejść to ", length(ch),
+                   ", a k/n wymaga n = liczba wejść i 1 ≤ k ≤ n.", sep = ""))
+      rows[[id]] <<- data.frame(id = id, parent = par, kind = "gate", label = name[i],
+                                gate = gt$gate, k = gt$k, ev = NA_integer_, p = NA_real_,
+                                depth = depth)
+      for (c in ch) build(c, id, depth + 1)
     } else {
-      id <- add(kind = "gate", depth = 1, col = mean(slot - length(i):1 + 0.5),
-                label = branches[bi], sym = NA, gate = innerGate, p = branchProbs[bi], parent = NA)
-      for (k in leafIds) nodes[[k]]$parent <- id
-      kids <- c(kids, id)
+      ev <- match(name[i], evLabels)
+      rows[[id]] <<- data.frame(id = id, parent = par, kind = "leaf", label = name[i],
+                                gate = NA_character_, k = NA_integer_, ev = ev,
+                                p = pEv[ev], depth = depth)
     }
   }
-  top <- add(kind = "gate", depth = 0, col = slot / 2, label = topLabel, sym = NA,
-             gate = topGate, p = pTop, parent = NA)
-  for (k in kids) nodes[[k]]$parent <- top
-  N <- do.call(rbind, nodes)
-  # a leaf sits one level below its parent
-  N$depth[N$kind == "leaf"] <- N$depth[N$parent[N$kind == "leaf"]] + 1
+  res <- tryCatch({ build(roots, NA_integer_, 0); NULL },
+                  error = function(e) conditionMessage(e))
+  if (!is.null(res))
+    return(err(res))
+  list(tree = do.call(rbind, rows), pEv = pEv, evLabels = evLabels)
+}
+
+# the two-level model (events grouped into branches) as a tree; a branch with
+# a single event hangs that event directly under the top gate
+riskFtaFromBranches <- function(labels, probs, branch, innerGate, topGate,
+                                topLabel = "Zdarzenie szczytowe") {
+  branches <- unique(branch)
+  evLabels <- unique(labels)
+  nb <- length(branches)
+  rows <- list(data.frame(id = 1L, parent = NA_integer_, kind = "gate", label = topLabel,
+                          gate = topGate, k = if (topGate == "AND") nb else 1L,
+                          ev = NA_integer_, p = NA_real_, depth = 0))
+  leafRow <- function(j, par, depth)
+    data.frame(id = length(rows) + 1L, parent = par, kind = "leaf", label = labels[j],
+               gate = NA_character_, k = NA_integer_, ev = match(labels[j], evLabels),
+               p = probs[j], depth = depth)
+  for (b in branches) {
+    i <- which(branch == b)
+    if (length(i) == 1) {
+      rows[[length(rows) + 1]] <- leafRow(i, 1L, 1)
+    } else {
+      gid <- length(rows) + 1L
+      rows[[gid]] <- data.frame(id = gid, parent = 1L, kind = "gate", label = b,
+                                gate = innerGate, k = if (innerGate == "AND") length(i) else 1L,
+                                ev = NA_integer_, p = NA_real_, depth = 1)
+      for (j in i) rows[[length(rows) + 1]] <- leafRow(j, gid, 2)
+    }
+  }
+  list(tree = do.call(rbind, rows), pEv = probs[!duplicated(labels)], evLabels = evLabels)
+}
+
+# probability of every node; exact by recursion when every basic event appears
+# once (independent inputs), otherwise by enumerating the 2^m event states
+riskFtaNodeProbs <- function(tree, pEv) {
+  n <- nrow(tree)
+  out <- numeric(n)
+  leaves <- tree$kind == "leaf"
+  if (!anyDuplicated(tree$ev[leaves])) {
+    for (i in rev(seq_len(n))) {
+      out[i] <- if (leaves[i]) pEv[tree$ev[i]]
+                else riskKofNReliability(out[which(tree$parent == i)], tree$k[i])
+    }
+    return(out)
+  }
+  st <- riskFtaTreeStates(tree, pEv)
+  colSums(st$V * st$pr)
+}
+
+# node indicators over all 2^m states of the distinct events (states x nodes)
+# and the state probabilities
+riskFtaTreeStates <- function(tree, pEv) {
+  m <- length(pEv)
+  S <- riskAllStates(m)
+  V <- matrix(FALSE, nrow(S), nrow(tree))
+  for (i in rev(seq_len(nrow(tree)))) {
+    V[, i] <- if (tree$kind[i] == "leaf") S[, tree$ev[i]] == 1
+              else rowSums(V[, which(tree$parent == i), drop = FALSE]) >= tree$k[i]
+  }
+  pr <- rep(1, nrow(S))
+  for (j in seq_len(m)) pr <- pr * ifelse(S[, j] == 1, pEv[j], 1 - pEv[j])
+  list(V = V, pr = pr)
+}
+
+# top-event indicator over the distinct basic events (for minimal cut sets)
+riskFtaTreeOccurrence <- function(tree) {
+  ord <- rev(seq_len(nrow(tree)))
+  function(x) {
+    v <- logical(nrow(tree))
+    for (i in ord)
+      v[i] <- if (tree$kind[i] == "leaf") x[tree$ev[i]] == 1
+              else sum(v[which(tree$parent == i)]) >= tree$k[i]
+    as.integer(v[1])
+  }
+}
+
+# importance: drop in P(top) when distinct event i is made impossible
+riskFtaTreeImportance <- function(tree, pEv) {
+  top <- riskFtaNodeProbs(tree, pEv)[1]
+  vapply(seq_along(pEv), function(i) {
+    p0 <- pEv
+    p0[i] <- 0
+    top - riskFtaNodeProbs(tree, p0)[1]
+  }, 0)
+}
+
+# tree as nodes + edges for drawing; `tree$p` must hold every node's
+# probability (leaves: the event, gates: the event the gate develops)
+riskFtaTreeLayout <- function(tree) {
+  G <- riskFtaGeometry()
+  N <- tree
+  n <- nrow(N)
+  leaves <- N$kind == "leaf"
+  N$sym <- NA_character_
+  N$sym[leaves] <- riskFtaSymbols(N$label[leaves])
+  # leaves take consecutive columns in depth-first order, a gate stands over
+  # the middle of its children
+  N$col <- NA_real_
+  N$col[leaves] <- seq_len(sum(leaves)) - 0.5
+  for (i in rev(which(!leaves))) {
+    cc <- N$col[N$parent %in% i]
+    N$col[i] <- (min(cc) + max(cc)) / 2
+  }
+  slots <- sum(leaves)
   N$x <- G$padL + N$col * G$sx
   N$y <- G$padT + N$depth * G$sy
-  N$id <- seq_len(nrow(N))
 
   # orthogonal edges: gate bottom -> bus -> child top
-  E <- do.call(rbind, lapply(which(N$kind == "gate"), function(g) {
-    ch <- N[!is.na(N$parent) & N$parent == g, ]
+  E <- do.call(rbind, lapply(which(!leaves), function(g) {
+    ch <- N[N$parent %in% g, ]
     yb <- N$y[g] + G$bh + 8 + G$gh
     bus <- N$y[g] + G$sy - 16
     rbind(data.frame(x = N$x[g], y = yb - 6, xend = N$x[g], yend = bus),
           data.frame(x = min(ch$x, N$x[g]), y = bus, xend = max(ch$x, N$x[g]), yend = bus),
           data.frame(x = ch$x, y = bus, xend = ch$x, yend = ch$y + 2))
   }))
-  lv <- N$kind == "leaf" & N$sym != N$label    # labels written under circles
+  lv <- leaves & N$sym != N$label    # labels written under circles
   leafLines <- if (any(lv))
     max(lengths(strsplit(riskFtaWrap(N$label[lv], G$wrap), "\n"))) else 0
   leafH <- 2 * G$r + 22 + leafLines * 15 + 10
-  h <- max(N$y + ifelse(N$kind == "leaf", leafH, G$bh + 8 + G$gh)) + 6
-  w <- G$padL + slot * G$sx + G$padR
+  h <- max(N$y + ifelse(leaves, leafH, G$bh + 8 + G$gh)) + 6
+  w <- G$padL + slots * G$sx + G$padR
   list(nodes = N, edges = E, width = round(w), height = round(h), G = G)
 }
 

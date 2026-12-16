@@ -1,0 +1,10 @@
+"wezel","rodzic","bramka","p"
+"Nieopanowany pożar","","AND",
+"Zapłon","Nieopanowany pożar","OR",
+"Zwarcie w instalacji","Zapłon","",0.003
+"Iskra przy ładowaniu","Zapłon","",0.002
+"Zabezpieczenia zawiodły","Nieopanowany pożar","OR",
+"Czujka milczy","Zabezpieczenia zawiodły","",0.05
+"Gaszenie zawiodło","Zabezpieczenia zawiodły","AND",
+"Instalacja nie gasi","Gaszenie zawiodło","",0.08
+"Obsługa nie ugasi","Gaszenie zawiodło","",0.3

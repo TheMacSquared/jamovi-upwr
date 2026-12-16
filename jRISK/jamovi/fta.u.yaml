@@ -9,7 +9,7 @@ children:
     stretchFactor: 1
     children:
       - type: TargetLayoutBox
-        label: Etykieta zdarzenia
+        label: Etykieta zdarzenia (węzła)
         children:
           - type: VariablesListBox
             name: labelVar
@@ -29,13 +29,47 @@ children:
             name: branchVar
             maxItemCount: 1
             isTarget: true
+            enable: (inputMode:branches)
+      - type: TargetLayoutBox
+        label: Rodzic
+        children:
+          - type: VariablesListBox
+            name: parentVar
+            maxItemCount: 1
+            isTarget: true
+            enable: (inputMode:nodes)
+      - type: TargetLayoutBox
+        label: Bramka
+        children:
+          - type: VariablesListBox
+            name: gateVar
+            maxItemCount: 1
+            isTarget: true
+            enable: (inputMode:nodes)
+  - type: Label
+    label: Opis drzewa
+    children:
+      - type: RadioButton
+        name: inputMode_branches
+        optionName: inputMode
+        optionPart: branches
+      - type: RadioButton
+        name: inputMode_nodes
+        optionName: inputMode
+        optionPart: nodes
   - type: Label
     label: Bramki
     children:
+      - type: TextBox
+        name: topLabel
+        format: string
+        enable: (inputMode:branches)
       - type: ComboBox
         name: innerGate
+        enable: (inputMode:branches)
       - type: ComboBox
         name: topGate
+        enable: (inputMode:branches)
       - type: CheckBox
         name: sharedEvents
   - type: Label

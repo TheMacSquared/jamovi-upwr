@@ -1,7 +1,7 @@
 ---
 title: Ryzyko i niezawodność
 name: jRISK
-version: 0.4.12
+version: 0.4.13
 jms: '1.0'
 authors:
   - LOS-stat Team
@@ -272,6 +272,32 @@ datasets:
           description: "Prawdopodobieństwo zdarzenia bazowego."
         - name: galaz
           description: "Przekrój minimalny: przekroj_IC albo przekroj_IB."
+      source: Dane ćwiczeniowe LOS-stat (skrypt data-raw/cwiczenia.R).
+      provenance:
+        package: jRISK
+        dataset: data-raw/cwiczenia.R
+      changes:
+        - Zbiór utworzony w LOS-stat do ćwiczeń z analizy ryzyka; wartości ustalone ręcznie.
+    tags:
+      - ryzyko
+      - drzewo błędów
+  - name: Ćwiczenia — drzewo pożaru magazynu (tabela węzłów)
+    path: drzewo_pozaru.csv
+    description: "Trzy poziomy bramek: pożar = zapłon i zawiedzione zabezpieczenia; opis wiersz po wierszu"
+    documentation:
+      summary: >-
+        Drzewo błędów pożaru magazynu Bananpolu zapisane jako tabela węzłów: każdy wiersz to jedno zdarzenie z rodzicem, bramką (zdarzenia z bramką) albo prawdopodobieństwem (zdarzenia bazowe).
+      details: >-
+        Nieopanowany pożar (AND) wymaga zapłonu (OR: zwarcie w instalacji 0,003, iskra przy ładowaniu 0,002) i zawiedzionych zabezpieczeń (OR: czujka milczy 0,05 albo zawiedzie gaszenie, AND: instalacja nie gasi 0,08 i obsługa nie ugasi 0,3). Analiza: Ryzyko → Drzewo błędów, opis drzewa „Tabela węzłów” (etykieta = wezel, prawdopodobieństwo = p, rodzic = rodzic, bramka = bramka).
+      variables:
+        - name: wezel
+          description: "Nazwa zdarzenia (węzła drzewa)."
+        - name: rodzic
+          description: "Zdarzenie, pod które podpięty jest węzeł; puste dla zdarzenia szczytowego."
+        - name: bramka
+          description: "Bramka zdarzenia: AND, OR albo k/n; puste dla zdarzeń bazowych."
+        - name: p
+          description: "Prawdopodobieństwo zdarzenia bazowego; puste dla zdarzeń z bramką."
       source: Dane ćwiczeniowe LOS-stat (skrypt data-raw/cwiczenia.R).
       provenance:
         package: jRISK

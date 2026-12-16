@@ -135,18 +135,73 @@ test_that("fault-tree layout: symbols, single-event branches and size", {
   lab <- c("Sieć", "Agregat", "Pompa 1", "Pompa 2", "Sterownik")
   br <- c("Zasilanie", "Zasilanie", "Pompy", "Pompy", "Sterownik")
   p <- c(0.02, 0.1, 0.05, 0.05, 0.001)
-  bp <- c(Zasilanie = 0.002, Pompy = 0.0025, Sterownik = 0.001)
-  L <- riskFtaTreeLayout(lab, p, br, "AND", "OR", 0.00549, bp)
+  tr <- riskFtaFromBranches(lab, p, br, "AND", "OR")
+  tree <- tr$tree
+  tree$p <- riskFtaNodeProbs(tree, tr$pEv)
+  expect_equal(tree$p[1], riskFtaTopProb(p, br, "and", "or"))
+  L <- riskFtaTreeLayout(tree)
   N <- L$nodes
   expect_equal(sum(N$kind == "leaf"), 5)
   # two branch gates + the top gate; the one-event branch hangs on the top gate
   expect_equal(sum(N$kind == "gate"), 3)
-  top <- which(N$depth == 0)
-  expect_equal(N$parent[N$label == "Sterownik"], top)
+  expect_equal(N$parent[N$label == "Sterownik"], 1)
   expect_equal(N$sym[N$kind == "leaf"], paste("E", 1:5, sep = ""))
   expect_gt(L$width, 5 * 100)
   # short labels are their own symbols, a shared label keeps one symbol
   expect_equal(riskFtaSymbols(c("I", "C", "I", "B1")), c("I", "C", "I", "B1"))
   expect_equal(riskFtaSymbols(c("Zapłon", "Czujka", "Zapłon")), c("E1", "E2", "E1"))
   expect_equal(riskFtaFmtP(c(0.08, 0.126, 0.00063, 0)), c("0.08", "0.126", "0.00063", "0"))
+})
+
+test_that("fault tree from a node table: any depth, k/n gates, shared events", {
+  # TOP = Z AND (D OR (S AND O)), Z = I1 OR I2
+  w <- c("Pożar", "Zapłon", "I1", "I2", "Zabezp", "D", "Gaszenie", "S", "O")
+  r <- c("", "Pożar", "Zapłon", "Zapłon", "Pożar", "Zabezp", "Zabezp", "Gaszenie", "Gaszenie")
+  g <- c("AND", "or", "", "", "LUB", "", "i", "", "")
+  p <- c(NA, NA, 0.003, 0.002, NA, 0.05, NA, 0.08, 0.3)
+  tt <- riskFtaFromNodes(w, r, g, p)
+  expect_null(tt$error)
+  tree <- tt$tree
+  expect_equal(max(tree$depth), 3)
+  expect_equal(tree$gate[tree$kind == "gate"], c("AND", "OR", "OR", "AND"))
+  pr <- riskFtaNodeProbs(tree, tt$pEv)
+  z <- 1 - 0.997 * 0.998
+  expect_equal(pr[1], z * (1 - 0.95 * (1 - 0.08 * 0.3)), tolerance = 1e-12)
+  cuts <- riskMinimalPaths(riskFtaTreeOccurrence(tree), length(tt$pEv))
+  expect_equal(length(cuts), 4)       # {I1,D} {I1,S,O} {I2,D} {I2,S,O}
+  imp <- riskFtaTreeImportance(tree, tt$pEv)
+  expect_equal(tt$evLabels[which.max(imp)], "D")
+  # layout: leaves in depth-first order, a gate over its children
+  L <- riskFtaTreeLayout(transform(tree, p = pr))
+  N <- L$nodes
+  expect_equal(N$x[N$label == "Gaszenie"], mean(N$x[N$label %in% c("S", "O")]))
+
+  # 2/3 voting gate equals the k-of-n formula
+  tt <- riskFtaFromNodes(c("T", "A", "B", "C"), c(NA, "T", "T", "T"),
+                         c("2/3", NA, NA, NA), c(NA, 0.1, 0.2, 0.3))
+  expect_equal(riskFtaNodeProbs(tt$tree, tt$pEv)[1], riskKofNReliability(c(0.1, 0.2, 0.3), 2))
+
+  # shared event: exact enumeration, (I AND C) OR (I AND B1 AND B2)
+  w <- c("T", "IC", "I", "C", "IB", "I", "B1", "B2")
+  r <- c("", "T", "IC", "IC", "T", "IB", "IB", "IB")
+  g <- c("OR", "AND", "", "", "AND", "", "", "")
+  p <- c(NA, NA, 0.005, 0.01, NA, 0.005, 0.05, 0.08)
+  expect_match(riskFtaFromNodes(w, r, g, p)$error, "Powtórzona etykieta")
+  tt <- riskFtaFromNodes(w, r, g, p, shared = TRUE)
+  expect_equal(riskFtaNodeProbs(tt$tree, tt$pEv)[1], 0.005 * (1 - 0.99 * (1 - 0.05 * 0.08)),
+               tolerance = 1e-12)
+
+  # errors a student can make
+  expect_match(riskFtaFromNodes(c("T", "A"), c("T", "T"), c("OR", ""), c(NA, 0.1))$error,
+               "Brak zdarzenia szczytowego")
+  expect_match(riskFtaFromNodes(c("T", "A"), c("", "X"), c("OR", ""), c(NA, 0.1))$error,
+               "Rodzic bez")
+  expect_match(riskFtaFromNodes(c("T", "A"), c("", "T"), c("XOR", ""), c(NA, 0.1))$error,
+               "Nieznana bramka")
+  expect_match(riskFtaFromNodes(c("T", "M", "A"), c("", "T", "T"), c("OR", "AND", ""),
+                                c(NA, NA, 0.1))$error, "żadnego wiersza")
+  expect_match(riskFtaFromNodes(c("T", "M", "N", "A"), c("", "N", "M", "T"),
+                                c("OR", "AND", "AND", ""), c(NA, NA, NA, 0.1))$error, "Cykl")
+  expect_match(riskFtaFromNodes(c("T", "A"), c("", "T"), c("OR", ""), c(NA, NA))$error,
+               "Brak prawdopodobieństwa")
 })

@@ -5,6 +5,9 @@ ftaClass <- if (requireNamespace('jmvcore')) R6::R6Class(
 
     .run = function() {
 
+      if (self$options$inputMode == "nodes")
+        return(private$.runNodes())
+
       probVar <- self$options$probVar
       if (is.null(probVar))
         return()
@@ -136,10 +139,103 @@ ftaClass <- if (requireNamespace('jmvcore')) R6::R6Class(
             event = evLabels[i], prob = pEv[i], drop = imp[i]))
       }
 
-      # tree drawn in the lecture convention; the image follows the layout
-      layout <- riskFtaTreeLayout(labels, probs, as.character(branch),
-                                  gateLabel[[innerGate]], gateLabel[[topGate]],
-                                  pTop, branchProbs[levels(branch)])
+      # the same tree as in the node-table mode, drawn in the lecture convention
+      tr <- riskFtaFromBranches(labels, probs, as.character(branch),
+                                gateLabel[[innerGate]], gateLabel[[topGate]],
+                                private$.topLabel())$tree
+      gates <- tr$kind == "gate"
+      tr$p[gates] <- c(pTop, branchProbs[tr$label[gates][-1]])
+      private$.setDiagram(tr)
+    },
+
+    .runNodes = function() {
+      labelVar <- self$options$labelVar
+      parentVar <- self$options$parentVar
+      gateVar <- self$options$gateVar
+      probVar <- self$options$probVar
+      if (is.null(labelVar) || is.null(parentVar) || is.null(gateVar) || is.null(probVar))
+        return()
+
+      topTable <- self$results$topTable
+      d <- self$data
+      tt <- riskFtaFromNodes(d[[labelVar]], d[[parentVar]], d[[gateVar]],
+                             jmvcore::toNumeric(d[[probVar]]), self$options$sharedEvents)
+      if (!is.null(tt$error)) {
+        topTable$setError(tt$error)
+        return()
+      }
+      tree <- tt$tree
+      pEv <- tt$pEv
+      evLabels <- tt$evLabels
+      leaves <- tree$kind == "leaf"
+      shared <- anyDuplicated(tree$ev[leaves]) > 0
+      if (shared && length(pEv) > 16) {
+        topTable$setError("Rachunek dokładny z powtórzonymi zdarzeniami obsługuje maksymalnie 16 różnych zdarzeń.")
+        return()
+      }
+      tree$p <- riskFtaNodeProbs(tree, pEv)
+      gates <- which(!leaves)
+
+      topTable$setRow(rowNo = 1, values = list(
+        structure = paste(tree$label[1], " (zdarzeń z bramką: ", length(gates),
+                          ", zdarzeń bazowych: ", length(pEv),
+                          ", poziomów: ", max(tree$depth), ")", sep = ""),
+        ptop = tree$p[1]))
+      dupLab <- unique(tree$label[leaves][duplicated(tree$ev[leaves])])
+      topTable$setNote("assumptions", if (shared) paste(
+          "Założenia: różne zdarzenia bazowe są niezależne; powtórzone (",
+          paste(dupLab, collapse = ", "),
+          ") to jedno zdarzenie w kilku miejscach drzewa, prawdopodobieństwa dokładnie przez wyliczenie stanów; ",
+          "wszystkie odnoszą się do tego samego horyzontu.", sep = "")
+        else "Założenia: zdarzenia bazowe są niezależne i różne; wszystkie odnoszą się do tego samego horyzontu.")
+
+      branchTable <- self$results$branchTable
+      branchTable$setTitle("Zdarzenia z bramką")
+      branchTable$getColumn("branch")$setTitle("Zdarzenie")
+      branchTable$getColumn("events")$setTitle("Wejścia")
+      branchTable$getColumn("prob")$setTitle("P(zdarzenie)")
+      for (g in gates)
+        branchTable$addRow(rowKey = g, values = list(
+          branch = tree$label[g],
+          gate = tree$gate[g],
+          events = paste(tree$label[tree$parent %in% g], collapse = ", "),
+          prob = tree$p[g]))
+
+      if (self$options$showCuts) {
+        cutsTable <- self$results$cutsTable
+        if (length(pEv) > 12) {
+          cutsTable$setNote("limit",
+            "Minimalne przekroje wyznaczane są dla maksymalnie 12 zdarzeń bazowych.")
+        } else {
+          cuts <- riskMinimalPaths(riskFtaTreeOccurrence(tree), length(pEv))
+          for (ci in seq_along(cuts)) {
+            s <- cuts[[ci]]
+            cutsTable$addRow(rowKey = ci, values = list(
+              cut = paste("{", paste(evLabels[s], collapse = ", "), "}", sep = ""),
+              prob = prod(pEv[s])))
+          }
+        }
+      }
+
+      if (self$options$showImportance) {
+        importanceTable <- self$results$importanceTable
+        imp <- riskFtaTreeImportance(tree, pEv)
+        for (i in order(imp, decreasing = TRUE))
+          importanceTable$addRow(rowKey = i, values = list(
+            event = evLabels[i], prob = pEv[i], drop = imp[i]))
+      }
+
+      private$.setDiagram(tree)
+    },
+
+    .topLabel = function() {
+      lab <- trimws(self$options$topLabel)
+      if (identical(lab, "")) "Zdarzenie szczytowe" else lab
+    },
+
+    # the image follows the layout of the tree
+    .setDiagram = function(tree) {
+      layout <- riskFtaTreeLayout(tree)
       self$results$diagram$setSize(layout$width, layout$height)
       self$results$diagram$setState(layout)
     },

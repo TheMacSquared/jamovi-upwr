@@ -2,15 +2,25 @@
 name: fta
 title: Drzewo błędów (FTA)
 menuGroup: Ryzyko
-version: '0.3.0'
+version: '0.4.0'
 jas: '1.2'
 
 options:
     - name: data
       type: Data
 
+    - name: inputMode
+      title: Opis drzewa
+      type: List
+      options:
+        - title: Gałęzie (dwa poziomy bramek)
+          name: branches
+        - title: Tabela węzłów (dowolna głębokość)
+          name: nodes
+      default: branches
+
     - name: labelVar
-      title: Etykieta zdarzenia bazowego
+      title: Etykieta zdarzenia (węzła)
       type: Variable
       suggested:
         - nominal
@@ -31,6 +41,25 @@ options:
       suggested:
         - nominal
       default: null
+
+    - name: parentVar
+      title: Rodzic (zdarzenie wyżej w drzewie)
+      type: Variable
+      suggested:
+        - nominal
+      default: null
+
+    - name: gateVar
+      title: Bramka (AND, OR, k/n; puste = zdarzenie bazowe)
+      type: Variable
+      suggested:
+        - nominal
+      default: null
+
+    - name: topLabel
+      title: Nazwa zdarzenia szczytowego
+      type: String
+      default: Zdarzenie szczytowe
 
     - name: innerGate
       title: Bramka wewnątrz gałęzi

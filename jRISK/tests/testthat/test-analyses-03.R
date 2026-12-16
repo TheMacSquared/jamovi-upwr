@@ -150,6 +150,26 @@ test_that("relsystem: thermal mission once the fan reliability is typed in (11.1
   expect_equal(round(res$resultTable$asDF$rel, 6), 0.710574)
 })
 
+test_that("fta node-table mode handles a three-level tree", {
+  d <- readSet("drzewo_pozaru")
+  res <- jRISK::fta(data = d, inputMode = "nodes", labelVar = "wezel", probVar = "p",
+                    parentVar = "rodzic", gateVar = "bramka")
+  z <- 1 - 0.997 * 0.998
+  expect_equal(res$topTable$asDF$ptop, z * (1 - 0.95 * (1 - 0.08 * 0.3)), tolerance = 1e-12)
+  gates <- res$branchTable$asDF
+  expect_equal(nrow(gates), 4)
+  expect_equal(gates$prob[gates$branch == "Gaszenie zawiodło"], 0.024, tolerance = 1e-12)
+  expect_equal(nrow(res$cutsTable$asDF), 4)
+  expect_equal(nrow(res$importanceTable$asDF), 5)
+
+  # a broken table is reported, not computed
+  d$rodzic <- as.character(d$rodzic)
+  d$rodzic[2] <- "Brak takiego"
+  res <- jRISK::fta(data = d, inputMode = "nodes", labelVar = "wezel", probVar = "p",
+                    parentVar = "rodzic", gateVar = "bramka")
+  expect_equal(res$topTable$status, "error")
+})
+
 test_that("fta on the exercise trees (10.1, 10.2, 10.3, 10.a)", {
   d <- data.frame(zdarzenie = c("C", "A", "B"), p = c(0.01, 0.05, 0.05),
                   galaz = c("C", "AB", "AB"))
