@@ -63,6 +63,7 @@ children:
       - type: TextBox
         name: topLabel
         format: string
+        width: largest
         enable: (inputMode:branches)
       - type: ComboBox
         name: innerGate
