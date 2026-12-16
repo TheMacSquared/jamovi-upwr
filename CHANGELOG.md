@@ -8,7 +8,7 @@ zgodności modułów opcjonalnych: [`packaging/MODULES.md`](packaging/MODULES.md
 ## 1.5.2 — do wydania (linia latest, jamovi 28.17 z poprawkami z 28.18–28.19)
 
 Moduły: jCzest 0.3.0, scatr 2.9.18 (zmienione); pozostałe wbudowane jak w 1.5.1.
-jRISK 0.4.14 i jSpace 0.3.6 (opcjonalne `.jmo`, do zbudowania pod 1.5.2).
+jRISK 0.4.15 i jSpace 0.3.6 (opcjonalne `.jmo`, do zbudowania pod 1.5.2).
 
 Stan buildów: Docker, macOS i Windows do zbudowania.
 
@@ -54,6 +54,12 @@ Zmiany:
   krytycznej) zamiast spadku P(top) przy p = 0. Tabela minimalnych
   przekrojów ma kolumnę „Rząd”, a pod nią przybliżenie rzadkich zdarzeń
   ΣP(Kⱼ) z dolnym oszacowaniem obok dokładnego P(TOP).
+- jRISK 0.4.15: pomoc modułu ma stronę „Drzewo błędów (FTA)”: przygotowanie
+  danych w trybie gałęzi i tabeli węzłów, komunikaty o błędach tabeli,
+  zdarzenie powtórzone, wyniki i symbole diagramu; strona wzorów opisuje
+  istotność Birnbauma i krytyczną oraz oszacowania z przekrojów. Nowy zbiór
+  ćwiczeniowy „drzewo pożaru ze wspólną rozdzielnicą (tabela węzłów)”
+  z jednym zdarzeniem bazowym pod dwiema bramkami.
 
 Poprawki:
 - Zmienne obliczane: kategoria kolumny z etykietami (np. płeć zakodowana

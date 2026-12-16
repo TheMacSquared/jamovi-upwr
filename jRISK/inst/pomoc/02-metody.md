@@ -158,28 +158,46 @@ o niezawodności $1 - q$; $R_S' = (1 - q)\,R_S$.
 
 ## Drzewo błędów (FTA)
 
-Zdarzenia bazowe niezależne, o prawdopodobieństwach $p_i$, pogrupowane
-w gałęzie. Bramki:
+Zdarzenia bazowe niezależne, o prawdopodobieństwach $p_i$. Bramka o wejściach
+niezależnych o prawdopodobieństwach $q_1, \dots, q_n$:
 
 $$
-P_{\text{AND}} = \prod_i p_i, \qquad P_{\text{OR}} = 1 - \prod_i (1 - p_i)
+P_{\text{AND}} = \prod_{i=1}^{n} q_i, \qquad
+P_{\text{OR}} = 1 - \prod_{i=1}^{n} (1 - q_i)
 $$
 
-Prawdopodobieństwo zdarzenia szczytowego: bramka gałęzi zastosowana
-w każdej gałęzi, następnie bramka zdarzenia szczytowego zastosowana do
-wyników gałęzi. Przy opcji **Powtórzona etykieta = to samo zdarzenie**
-prawdopodobieństwo obliczane jest dokładnie przez przegląd wszystkich
-$2^m$ stanów $m$ różnych zdarzeń bazowych (wzory iloczynowe nie
-uwzględniają zależności wynikającej z powtórzeń).
+Bramka k/n zachodzi, gdy zachodzi co najmniej $k$ z $n$ wejść;
+prawdopodobieństwo liczone jest rekurencyjnie po kolejnych wejściach
+(rozkład liczby zaszłych wejść).
 
-**Minimalne przekroje** – minimalne zbiory zdarzeń bazowych, których
-łączne zajście powoduje zdarzenie szczytowe.
-
-**Ranking ważności zdarzeń** – spadek prawdopodobieństwa zdarzenia
-szczytowego po wyeliminowaniu zdarzenia $i$:
+Prawdopodobieństwo każdego zdarzenia z bramką liczone jest od zdarzeń
+bazowych w górę drzewa, bramka po bramce. W trybie gałęzi drzewo ma dwa
+poziomy: bramkę gałęzi i bramkę zdarzenia szczytowego. Gdy to samo zdarzenie
+bazowe występuje w kilku miejscach (opcja **Powtórzona etykieta = to samo
+zdarzenie**), wejścia bramek nie są niezależne i prawdopodobieństwa liczone
+są dokładnie przez przegląd wszystkich $2^m$ stanów $m$ różnych zdarzeń
+bazowych:
 
 $$
-I(i) = P_{\text{top}} - P_{\text{top}}(p_i = 0)
+P(\mathrm{TOP}) = \sum_{x:\ \mathrm{TOP}(x) = 1}\ \prod_{i=1}^{m} p_i^{x_i} (1 - p_i)^{1 - x_i}
+$$
+
+**Minimalne przekroje** $K_1, \dots, K_r$ – minimalne zbiory zdarzeń
+bazowych, których łączne zajście powoduje zdarzenie szczytowe; **rząd**
+przekroju to liczba jego zdarzeń, $P(K_j) = \prod_{i \in K_j} p_i$.
+Przybliżenie rzadkich zdarzeń i dolne oszacowanie (nota pod tabelą):
+
+$$
+\sum_j P(K_j) - \sum_{j<k} P(K_j \cap K_k) \;\le\; P(\mathrm{TOP}) \;\le\; \sum_j P(K_j),
+\qquad P(K_j \cap K_k) = \prod_{i \in K_j \cup K_k} p_i
+$$
+
+**Ranking ważności zdarzeń** – istotność Birnbauma i istotność krytyczna
+zdarzenia $i$; kolejność według istotności krytycznej:
+
+$$
+I_B(i) = P(\mathrm{TOP} \mid p_i = 1) - P(\mathrm{TOP} \mid p_i = 0), \qquad
+I_{CR}(i) = \frac{p_i\, I_B(i)}{P(\mathrm{TOP})}
 $$
 
 ## Literatura

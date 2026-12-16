@@ -1,7 +1,7 @@
 ---
 title: Ryzyko i niezawodność
 name: jRISK
-version: 0.4.14
+version: 0.4.15
 jms: '1.0'
 authors:
   - LOS-stat Team
@@ -296,6 +296,32 @@ datasets:
           description: "Zdarzenie, pod które podpięty jest węzeł; puste dla zdarzenia szczytowego."
         - name: bramka
           description: "Bramka zdarzenia: AND, OR albo k/n; puste dla zdarzeń bazowych."
+        - name: p
+          description: "Prawdopodobieństwo zdarzenia bazowego; puste dla zdarzeń z bramką."
+      source: Dane ćwiczeniowe LOS-stat (skrypt data-raw/cwiczenia.R).
+      provenance:
+        package: jRISK
+        dataset: data-raw/cwiczenia.R
+      changes:
+        - Zbiór utworzony w LOS-stat do ćwiczeń z analizy ryzyka; wartości ustalone ręcznie.
+    tags:
+      - ryzyko
+      - drzewo błędów
+  - name: Ćwiczenia — drzewo pożaru ze wspólną rozdzielnicą (tabela węzłów)
+    path: drzewo_rozdzielnica.csv
+    description: "Czujka i pompa z jednej rozdzielnicy: „Brak zasilania” pod dwiema bramkami"
+    documentation:
+      summary: >-
+        Drzewo błędów z przeglądu eksperckiego (wykład 09) zapisane jako tabela węzłów. Brak zasilania z jednej rozdzielnicy wyłącza czujkę i pompę instalacji, więc to jedno zdarzenie bazowe występujące pod dwiema bramkami.
+      details: >-
+        Nieopanowany pożar hali B (AND) wymaga zapłonu (0,005) i zawiedzionych zabezpieczeń (OR): czujka milczy (OR: brak zasilania 0,01, czujka uszkodzona 0,05) albo instalacja nie gasi (OR: brak zasilania 0,01, instalacja uszkodzona 0,08, zawór zamknięty 0,02). Analiza: Ryzyko → Drzewo błędów, opis drzewa „Tabela węzłów” (etykieta = wezel, prawdopodobieństwo = p, rodzic = rodzic, bramka = bramka). Bez opcji „Powtórzona etykieta = to samo zdarzenie” analiza zgłasza powtórzone zdarzenie; z opcją P(TOP) = 0,00076, minimalne przekroje mają rząd 2, a ranking według istotności krytycznej otwiera zapłon.
+      variables:
+        - name: wezel
+          description: "Nazwa zdarzenia (węzła drzewa); „Brak zasilania” dwukrotnie."
+        - name: rodzic
+          description: "Zdarzenie, pod które podpięty jest węzeł; puste dla zdarzenia szczytowego."
+        - name: bramka
+          description: "Bramka zdarzenia: AND albo OR; puste dla zdarzeń bazowych."
         - name: p
           description: "Prawdopodobieństwo zdarzenia bazowego; puste dla zdarzeń z bramką."
       source: Dane ćwiczeniowe LOS-stat (skrypt data-raw/cwiczenia.R).

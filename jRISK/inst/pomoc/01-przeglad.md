@@ -11,7 +11,7 @@ instalatora; instalację pliku `.jmo` opisuje strona
 | Schemat Bernoulliego (seria binarna) | Prawdopodobieństwo | seria prób sukces–porażka |
 | Modele czasu życia | Niezawodność | rozkłady czasu do awarii, dane z cenzurowaniem |
 | Niezawodność systemów | Niezawodność | niezawodność układów szeregowych, równoległych i złożonych |
-| Drzewo błędów (FTA) | Niezawodność | prawdopodobieństwo zdarzenia szczytowego z bramek AND i OR |
+| Drzewo błędów (FTA) | Niezawodność | prawdopodobieństwo zdarzenia szczytowego, przekroje i ważność zdarzeń w drzewie z bramkami AND i OR |
 
 ## Zdarzenia i warunkowanie
 
@@ -69,14 +69,24 @@ szeregowy)** z prawdopodobieństwem q.
 
 ## Drzewo błędów (FTA)
 
-Dane: **Etykieta zdarzenia bazowego**, **Prawdopodobieństwo zdarzenia**
-i opcjonalnie **Gałąź**. Bramki: **Bramka wewnątrz gałęzi** (AND albo OR)
-i **Bramka zdarzenia szczytowego** (OR albo AND). Opcja **Powtórzona
-etykieta = to samo zdarzenie** łączy wiersze o tej samej etykiecie
-w jedno zdarzenie bazowe.
+Pole **Opis drzewa**:
 
-Wyniki: tabela **Zdarzenie szczytowe** i **Gałęzie**; opcje: **Minimalne
-przekroje**, **Ranking ważności zdarzeń**, **Diagram drzewa**.
+- **Gałęzie (dwa poziomy bramek)**: **Etykieta zdarzenia (węzła)**,
+  **Prawdopodobieństwo** i opcjonalnie **Gałąź**; w sekcji **Bramki**
+  **Nazwa zdarzenia szczytowego**, **Bramka wewnątrz gałęzi** (AND albo OR)
+  i **Bramka zdarzenia szczytowego** (OR albo AND).
+- **Tabela węzłów (dowolna głębokość)**: jeden wiersz na zdarzenie,
+  zmienne **Etykieta zdarzenia (węzła)**, **Prawdopodobieństwo**, **Rodzic**
+  i **Bramka** (AND, OR albo k/n).
+
+Opcja **Powtórzona etykieta = to samo zdarzenie** łączy wiersze o tej samej
+etykiecie w jedno zdarzenie bazowe.
+
+Wyniki: tabela **Zdarzenie szczytowe** i **Gałęzie** (w tabeli węzłów:
+**Zdarzenia z bramką**); opcje: **Minimalne przekroje** z rzędem i
+przybliżeniem rzadkich zdarzeń, **Ranking ważności zdarzeń** (istotność
+Birnbauma i krytyczna), **Diagram drzewa**. Przygotowanie danych, symbole
+diagramu i przykłady: [Drzewo błędów (FTA)](03-drzewo-bledow.md).
 
 ## Zbiory danych
 
@@ -91,5 +101,7 @@ Po instalacji moduł dodaje do
 | Bananpol — linia dojrzewania (komponenty) | komponenty linii z niezawodnościami i prawdopodobieństwami awarii | 8 × 5 |
 | Ćwiczenia — układ hamowania | element wspólny szeregowo z dwoma równoległymi przewodami | 3 × 3 |
 | Ćwiczenia — dwie bariery ze wspólną przyczyną | drzewo błędów zapisane przez przekroje, zdarzenie powtórzone | 5 × 3 |
+| Ćwiczenia — drzewo pożaru magazynu (tabela węzłów) | drzewo błędów z trzema poziomami bramek | 9 × 4 |
+| Ćwiczenia — drzewo pożaru ze wspólną rozdzielnicą (tabela węzłów) | drzewo błędów ze zdarzeniem bazowym pod dwiema bramkami | 10 × 4 |
 
 Okno **O zbiorze** każdego zbioru wskazuje analizę i przypisanie zmiennych.

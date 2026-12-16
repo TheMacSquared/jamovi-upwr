@@ -1,0 +1,11 @@
+"wezel","rodzic","bramka","p"
+"Nieopanowany pożar hali B","","AND",
+"Zapłon","Nieopanowany pożar hali B","",0.005
+"Zabezpieczenia zawiodły","Nieopanowany pożar hali B","OR",
+"Czujka milczy","Zabezpieczenia zawiodły","OR",
+"Brak zasilania","Czujka milczy","",0.01
+"Czujka uszkodzona","Czujka milczy","",0.05
+"Instalacja nie gasi","Zabezpieczenia zawiodły","OR",
+"Brak zasilania","Instalacja nie gasi","",0.01
+"Instalacja uszkodzona","Instalacja nie gasi","",0.08
+"Zawór zamknięty","Instalacja nie gasi","",0.02

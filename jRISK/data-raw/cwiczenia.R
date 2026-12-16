@@ -6,7 +6,9 @@
 #   - uklad_hamowania: small structure for relsystem (data mode),
 #   - dwie_bariery: fault tree for fta with a repeated event (needs repeated
 #     labels treated as one event),
-#   - drzewo_pozaru: three-level fault tree for fta in node-table mode.
+#   - drzewo_pozaru: three-level fault tree for fta in node-table mode,
+#   - drzewo_rozdzielnica: node table with a shared basic event (one
+#     switchboard feeds the detector and the pump).
 out <- function(d, name)
   write.csv(d, file.path("..", "data", paste(name, ".csv", sep = "")),
             row.names = FALSE, quote = TRUE, na = "")
@@ -39,3 +41,19 @@ out(data.frame(
   bramka = c("AND", "OR", "", "", "OR", "", "AND", "", ""),
   p = c(NA, NA, 0.003, 0.002, NA, 0.05, NA, 0.08, 0.3)),
   "drzewo_pozaru")
+
+# lecture 09, expert review of a draft: the detector and the sprinkler pump
+# take power from one switchboard, so "Brak zasilania" is one basic event
+# under two gates (needs repeated labels treated as one event)
+out(data.frame(
+  wezel = c("Nieopanowany pożar hali B", "Zapłon", "Zabezpieczenia zawiodły",
+            "Czujka milczy", "Brak zasilania", "Czujka uszkodzona",
+            "Instalacja nie gasi", "Brak zasilania", "Instalacja uszkodzona",
+            "Zawór zamknięty"),
+  rodzic = c("", "Nieopanowany pożar hali B", "Nieopanowany pożar hali B",
+             "Zabezpieczenia zawiodły", "Czujka milczy", "Czujka milczy",
+             "Zabezpieczenia zawiodły", "Instalacja nie gasi",
+             "Instalacja nie gasi", "Instalacja nie gasi"),
+  bramka = c("AND", "", "OR", "OR", "", "", "OR", "", "", ""),
+  p = c(NA, 0.005, NA, NA, 0.01, 0.05, NA, 0.01, 0.08, 0.02)),
+  "drzewo_rozdzielnica")

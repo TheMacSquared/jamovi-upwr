@@ -175,6 +175,22 @@ test_that("fta node-table mode handles a three-level tree", {
   expect_equal(res$topTable$status, "error")
 })
 
+test_that("fta node-table mode with a shared switchboard", {
+  d <- readSet("drzewo_rozdzielnica")
+  res <- jRISK::fta(data = d, inputMode = "nodes", labelVar = "wezel", probVar = "p",
+                    parentVar = "rodzic", gateVar = "bramka")
+  expect_equal(res$topTable$status, "error")
+  res <- jRISK::fta(data = d, inputMode = "nodes", labelVar = "wezel", probVar = "p",
+                    parentVar = "rodzic", gateVar = "bramka", sharedEvents = TRUE)
+  expect_equal(res$topTable$asDF$ptop, 0.005 * (1 - 0.99 * 0.95 * 0.92 * 0.98),
+               tolerance = 1e-12)
+  expect_equal(res$cutsTable$asDF$order, rep(2, 4))
+  imp <- res$importanceTable$asDF
+  expect_equal(nrow(imp), 5)
+  expect_equal(imp$event[1], "Zapłon")
+  expect_equal(imp$critical[1], 1, tolerance = 1e-12)
+})
+
 test_that("fta on the exercise trees (10.1, 10.2, 10.3, 10.a)", {
   d <- data.frame(zdarzenie = c("C", "A", "B"), p = c(0.01, 0.05, 0.05),
                   galaz = c("C", "AB", "AB"))
