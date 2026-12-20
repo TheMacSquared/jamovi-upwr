@@ -1,0 +1,238 @@
+/* LOS-stat themes share the card geometry and editing behaviour of Light. */
+:root:is([data-ui-tone="steinhaus"], [data-ui-tone="academia"], [data-ui-tone="laboratorium"]) {
+    --los-logo: url('../assets/los-bordo.svg');
+    --los-gold: #e6ac41;
+    --jupwr-radius-small: 5px;
+
+    & .jmv-ribbon-header {
+        min-height: 52px;
+    }
+
+    @media (min-width: 1000px) {
+        & .jmv-ribbon-header::before {
+            content: '';
+            flex: 0 0 132px;
+            height: 44px;
+            background: var(--los-logo) center / contain no-repeat;
+        }
+    }
+
+    & .ribbon-tabs {
+        background: transparent;
+    }
+
+    & .jupwr-card-title, & .jupwr-card-button {
+        color: var(--jupwr-bordo);
+    }
+
+    & .jupwr-write-button.active {
+        color: white;
+    }
+
+    & .jmv-column-header:not(.highlighted):not(:hover),
+    & .jmv-row-header-cell:not(.highlighted):not(:hover) {
+        background-color: var(--jupwr-warm-surface);
+    }
+
+    & .jmv-analyses-button > .jmv-ribbon-button-icon {
+        width: 21px;
+        height: 21px;
+        background: var(--los-icon-color, var(--jupwr-bordo));
+        mask: var(--los-icon, url('../assets/jupwr-line/generic.svg')) center / contain no-repeat;
+    }
+}
+
+.jmv-analyses-button[data-name="composition"] { --los-icon: url('../assets/jupwr-line/plot-composition.svg'); }
+.jmv-analyses-button[data-name="evolution"] { --los-icon: url('../assets/jupwr-line/plot-evolution.svg'); }
+.jmv-analyses-button[data-name="factor"] { --los-icon: url('../assets/jupwr-line/factor.svg'); }
+.jmv-analyses-button[data-name="profiles"] { --los-icon: url('../assets/jupwr-line/plot-profiles.svg'); }
+.jmv-analyses-button[data-name="distribution"] { --los-icon: url('../assets/jupwr-line/plot-distribution.svg'); }
+.jmv-analyses-button[data-name="ranking"] { --los-icon: url('../assets/jupwr-line/plot-ranking.svg'); }
+.jmv-analyses-button[data-name="correlation"] { --los-icon: url('../assets/jupwr-line/plot-correlation.svg'); }
+.jmv-analyses-button[data-name="exploration"] { --los-icon: url('../assets/jupwr-line/exploration.svg'); }
+.jmv-analyses-button[data-name="comparison"] { --los-icon: url('../assets/jupwr-line/plot-comparison.svg'); }
+.jmv-analyses-button[data-name="anova"] { --los-icon: url('../assets/jupwr-line/anova.svg'); }
+.jmv-analyses-button[data-name="przestrzeń"] { --los-icon: url('../assets/jupwr-line/space.svg'); }
+.jmv-analyses-button[data-name="rozkłady"] { --los-icon: url('../assets/jupwr-line/distributions.svg'); }
+.jmv-analyses-button[data-name="frequencies"] { --los-icon: url('../assets/jupwr-line/frequencies.svg'); }
+.jmv-analyses-button[data-name="ryzyko"] { --los-icon: url('../assets/jupwr-line/risk.svg'); }
+.jmv-analyses-button[data-name="przedziały ufności"] { --los-icon: url('../assets/jupwr-line/intervals.svg'); }
+.jmv-analyses-button[data-name="t-tests"] { --los-icon: url('../assets/jupwr-line/ttests.svg'); }
+.jmv-analyses-button[data-name="testy permutacyjne"] { --los-icon: url('../assets/jupwr-line/permutations.svg'); }
+.jmv-analyses-button[data-name="regression"] { --los-icon: url('../assets/jupwr-line/regression.svg'); }
+.jmv-analyses-button[data-name="modules"] { --los-icon: url('../assets/jupwr-line/modules.svg'); }
+.jmv-analyses-button[data-name="other"] { --los-icon: url('../assets/jupwr-line/plot-other.svg'); }
+.jmv-analyses-button[data-name="pomiary"] { --los-icon: url('../assets/jupwr-line/measurement.svg'); }
+
+:root:is([data-ui-tone="steinhaus"], [data-ui-tone="laboratorium"]) {
+    & .ribbon-tabs {
+        align-self: stretch;
+        padding-block: 0;
+    }
+
+    & .ribbon-tabs .jmv-ribbon-tab {
+        display: flex;
+        align-items: center;
+    }
+
+    & .jmv-ribbon-tab.selected {
+        border-radius: 0;
+        color: white;
+        background: #ffffff16;
+        box-shadow: inset 0 -4px var(--los-gold);
+    }
+}
+
+:root[data-ui-tone="steinhaus"] {
+    --jupwr-radius: 10px;
+    --jupwr-gap: 12px;
+
+    & :is(#main-table, #main-options, #results) {
+        box-shadow: 0 1px 5px #27101a18;
+    }
+}
+
+:root[data-ui-tone="academia"] {
+    --los-logo: url('../assets/los-jasny.svg');
+    --jupwr-radius: 0px;
+    --jupwr-gap: 0px;
+
+    & .jmv-ribbon-header, & .jmv-ribbon-body {
+        background-color: #fbf8f6;
+        box-shadow: inset 0 -1px var(--jupwr-line);
+    }
+
+    & :is(.jmv-ribbon-tab, .jmv-ribbon-help) {
+        color: var(--jupwr-bordo);
+        border-radius: 20px;
+    }
+
+    & :is(.jmv-ribbon-tab, .jmv-ribbon-help, .jmv-ribbon-appmenu):hover {
+        background-color: var(--jupwr-bordo-tint);
+    }
+
+    & .jmv-ribbon-tab.selected {
+        color: white;
+        background-color: var(--jupwr-bordo);
+    }
+
+    & .jmv-ribbon-appmenu > .mif-more-vert {
+        background-color: var(--jupwr-bordo);
+    }
+
+    & .jmv-ribbon-fullscreen {
+        filter: brightness(0.35);
+    }
+
+    & .jupwr-card-title {
+        font: bold 125% var(--los-serif);
+    }
+}
+
+:root[data-ui-tone="laboratorium"] {
+    --jupwr-radius: 5px;
+    --jupwr-gap: 8px;
+
+    & body, & .silky-bs-op-panel {
+        background-color: var(--los-navy);
+    }
+
+    & .jmv-table-cell-selected:not(.has-edit-focus) {
+        background-color: rgb(16 102 95 / 8%) !important;
+    }
+
+    & .jupwr-card-header {
+        background-color: var(--los-slate);
+        border-color: var(--los-slate);
+    }
+
+    & .jupwr-card-header :is(.jupwr-card-title, .jupwr-card-subtitle) {
+        color: white;
+    }
+
+    & .jupwr-card-button:not(:hover):not(.active) {
+        background: transparent;
+        border-color: #ffffff55;
+        color: white;
+    }
+
+    & :is(#main-table, #main-options, #results) {
+        border-color: var(--los-slate);
+    }
+}
+
+/* The two category tabs share RibbonMenu. Leave editing tools horizontal
+   and give the entire width back to the workspace on small displays. */
+@media (min-width: 1200px) {
+    :root[data-ui-tone="laboratorium"] #main:has(#ribbon-body .jmv-analyses-button) {
+        --los-rail: 204px;
+        --los-top: 52px;
+
+        & .jmv-ribbon-header {
+            height: var(--los-top);
+        }
+
+        & #main-view {
+            margin-inline-start: var(--los-rail);
+        }
+
+        & .jmv-ribbon-body-frame {
+            height: 0;
+        }
+
+        & #ribbon-body {
+            --los-menu-side: inline;
+            --los-icon-color: var(--los-gold);
+            --jupwr-bordo-pale: #354757;
+            position: absolute;
+            inset-inline-start: 0;
+            width: var(--los-rail);
+            height: calc(100vh - var(--los-top) - var(--los-window-bar, 0px));
+            background: var(--los-navy);
+            border: 0;
+            overflow: hidden auto;
+            align-items: flex-start;
+            padding: 8px;
+            scrollbar-width: thin;
+        }
+
+        & .jmv-ribbon-scroll {
+            display: none;
+        }
+
+        & .jmv-ribbon-menu {
+            flex-direction: column;
+            gap: 5px;
+            min-height: 100%;
+            min-width: 0;
+        }
+
+        & .jmv-analyses-button {
+            box-sizing: border-box;
+            flex: none;
+            height: auto;
+            min-height: 42px;
+            padding: 7px 9px;
+            text-align: start;
+            justify-content: flex-start;
+            border-radius: 5px;
+            box-shadow: none;
+            background: transparent;
+        }
+
+        & .jmv-analyses-button > .jmv-ribbon-button-label {
+            white-space: normal !important;
+            overflow-wrap: anywhere;
+            color: white;
+        }
+
+        & .jmv-analyses-button:is(:hover, :focus-visible, .active) {
+            background: var(--jupwr-bordo-pale);
+            box-shadow: inset 3px 0 var(--los-gold);
+        }
+    }
+
+    :root[data-ui-tone="laboratorium"] body.windows.electron {
+        --los-window-bar: 34px;
+    }
+}

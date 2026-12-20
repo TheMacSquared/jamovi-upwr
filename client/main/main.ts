@@ -1173,6 +1173,11 @@ ready(async() => {
     if ( ! welcomeShown)
         resultsView.hidePlaceHolder();
 
+    if (import.meta.env.VITE_LOS_TRYBY === '1') {
+        const { setupWorkflows } = await import('./workflows');
+        setupWorkflows(instance, ribbon, splitPanel, resultsView);
+    }
+
 });
 
 })();

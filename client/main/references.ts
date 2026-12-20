@@ -367,7 +367,8 @@ export class References extends HTMLElement {
 
             h1 {
                 font-size: 160%;
-                color: #832034;
+                color: var(--jupwr-bordo, #832034);
+                font-family: var(--los-serif, inherit);
                 white-space: nowrap;
                 font-weight: bold ;
             }

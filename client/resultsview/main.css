@@ -855,3 +855,14 @@ pre {
     opacity: 1;
     overflow: visible;
 }
+
+/* Only style the on-screen report, leaving plots and printing independent. */
+@media screen {
+    [data-ui-tone="academia"] :is(h1, h2) {
+        font-family: var(--los-serif);
+    }
+
+    [data-ui-tone="laboratorium"] :is(h1, h2) {
+        color: var(--jupwr-bordo);
+    }
+}

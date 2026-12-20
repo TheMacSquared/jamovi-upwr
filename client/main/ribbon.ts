@@ -402,7 +402,13 @@ export class RibbonView extends EventDistributor {
 
     _updateScrollers() {
         let body = this.$body;
-        let rtl = getComputedStyle(body).direction === 'rtl';
+        const style = getComputedStyle(body);
+        const vertical = style.getPropertyValue('--los-menu-side').trim() === 'inline';
+        if (vertical)
+            body.setAttribute('vloop', 'true');
+        else
+            body.removeAttribute('vloop');
+        let rtl = style.direction === 'rtl';
         let max = body.scrollWidth - body.clientWidth;
         let pos = Math.abs(body.scrollLeft);
         let canLeft = ! rtl && pos > 1;

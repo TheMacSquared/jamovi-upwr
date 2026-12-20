@@ -1,0 +1,112 @@
+.los-launch, #los-picker button, #los-workflow button, #los-workflow select, #los-workflow textarea {
+    font: inherit;
+    padding: 9px 12px;
+    color: #752038;
+    background: white;
+    border: 1px solid #dcd5cf;
+    border-radius: 7px;
+    cursor: pointer;
+}
+
+.los-launch {
+    padding: 6px 12px;
+    font-weight: 600;
+    white-space: nowrap;
+    -webkit-app-region: no-drag;
+}
+
+#los-picker, #los-workflow {
+    font: 15px/1.45 system-ui, sans-serif;
+    color: #243543;
+    box-sizing: border-box;
+}
+
+#los-picker {
+    padding: 30px;
+    width: min(96vw, 560px);
+    border: none;
+    border-radius: 16px;
+}
+
+#los-picker::backdrop {
+    background: #12233580;
+}
+
+#los-picker .close { float: right; }
+#los-picker button { margin: 0 6px 6px 0; }
+#los-picker a {
+    display: grid;
+    gap: 5px;
+    padding: 16px;
+    border-radius: 8px;
+    color: #243543;
+    text-decoration: none;
+    background: #f2efeb;
+    margin-top: 10px;
+}
+#los-picker a:last-child { background: #e2f1ed; }
+#los-picker a:hover, #los-picker button:hover, #los-workflow button:hover {
+    box-shadow: inset 0 0 0 2px #832034;
+}
+
+#los-workflow { display: none; }
+body.los-working #main {
+    grid-template-columns: clamp(275px, 26vw, 370px) minmax(0, 1fr);
+    grid-template-rows: auto min-content minmax(0, 1fr);
+}
+body.los-working #header, body.los-working .silky-ribbon { grid-column: 1 / -1; }
+body.los-working .jmv-ribbon-body-frame, body.los-working .jmv-ribbon-fullscreen { display: none; }
+body.los-working #main-view {
+    grid-area: 3 / 2;
+    margin-inline-start: 0 !important;
+    min-width: 0;
+}
+body.los-working #los-workflow {
+    display: block;
+    grid-area: 3 / 1;
+    overflow: auto;
+    background: #f6f3ef;
+    padding: 24px;
+    border-inline-end: 1px solid #dcd5cf;
+}
+#los-workflow h2, #los-picker h2 { margin: 6px 0 24px; font-size: 26px; }
+#los-workflow h3 { margin: 25px 0 10px; font-size: 17px; }
+#los-workflow p { color: #52616a; line-height: 1.6; }
+#los-workflow small, #los-picker small { color: #832034; font-weight: 650; letter-spacing: .06em; }
+#los-workflow button, #los-workflow select, #los-workflow textarea {
+    display: block;
+    box-sizing: border-box;
+    width: 100%;
+    margin: 7px 0;
+    text-align: start;
+    overflow-wrap: anywhere;
+}
+#los-workflow button.active {
+    background: #f4e3e5;
+    border-color: #832034;
+    font-weight: 600;
+}
+#los-workflow button.primary {
+    background: #10665f;
+    color: white;
+}
+#los-workflow label { display: block; margin-top: 12px; }
+#los-workflow input { margin-inline-end: 8px; }
+#los-workflow textarea { color: #243543; cursor: text; resize: vertical; }
+#los-workflow hr { border: none; border-top: 1px solid #dcd5cf; margin: 24px 0; }
+body.los-working #los-workflow[data-mode="Przewodnik"] { background: #edf5f4; }
+#los-workflow[data-mode="Przewodnik"] small { color: #10665f; }
+#los-workflow[data-mode="Przewodnik"] button.active {
+    color: #10665f;
+    background: #d7eee8;
+    border-color: #10665f;
+}
+.los-steps { display: flex; gap: 5px; margin: 14px 0 24px; }
+.los-steps span {
+    flex: 1;
+    text-align: center;
+    border-radius: 6px;
+    background: #dbe5e7;
+    padding: 5px;
+}
+.los-steps .done { color: white; background: #10665f; }

@@ -7,10 +7,14 @@
 // so the classic look stays the untouched jamovi CSS
 
 export const UI_STYLE_CLASSIC = 'classic';
-// 'a-dim' is style A on a warm grey ground: it sets data-ui-style="a" (so all
-// of style A applies) plus data-ui-tone="dim", which only swaps the colour
-// tokens (common/jupwr-colors.css)
-export const UI_STYLES = [ UI_STYLE_CLASSIC, 'a', 'a-dim' ];
+// Card layouts share style A. Their tone is applied in all three documents.
+const tones: Record<string, string> = {
+    'a-dim': 'dim',
+    steinhaus: 'steinhaus',
+    academia: 'academia',
+    laboratorium: 'laboratorium',
+};
+export const UI_STYLES = [ UI_STYLE_CLASSIC, 'a', ...Object.keys(tones) ];
 
 // Style used until the user picks one in the preferences (LOS-stat 1.5.0:
 // light, was classic). An explicit choice, classic included, is stored in the
@@ -24,9 +28,10 @@ export function sanitizeUiStyle(style: unknown): string {
 export function applyUiStyle(style: unknown) {
     const sanitized = sanitizeUiStyle(style);
     const root = document.documentElement;
-    root.setAttribute('data-ui-style', sanitized === 'a-dim' ? 'a' : sanitized);
-    if (sanitized === 'a-dim')
-        root.setAttribute('data-ui-tone', 'dim');
+    const tone = tones[sanitized];
+    root.setAttribute('data-ui-style', tone ? 'a' : sanitized);
+    if (tone)
+        root.setAttribute('data-ui-tone', tone);
     else
         root.removeAttribute('data-ui-tone');
 }

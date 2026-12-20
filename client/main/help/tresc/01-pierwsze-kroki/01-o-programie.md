@@ -23,6 +23,17 @@ zmianie.
 - **Wyniki** (prawa część okna): tabele i wykresy kolejnych analiz.
   Kliknięcie wyniku otwiera panel jego opcji.
 
+## Wygląd interfejsu
+
+W **Ustawieniach** (ikona suwaków w prawym górnym rogu) lista **Wygląd
+interfejsu** zawiera sześć wariantów. Domyślny jest **Lekki (A)**.
+Pozostałe to **Klasyczny**, **Lekki, przyciemniony**, **Steinhaus**,
+**Academia** i **Laboratorium**. Program zapamiętuje wybór.
+
+W wariancie **Laboratorium** grupy poleceń zakładek **Analizy** i **Wykresy**
+znajdują się z boku okna. W wąskim oknie wracają na górną wstążkę.
+Paletę kolorów wykresów ustawia się osobno.
+
 ## Zakładki
 
 | Zakładka | Zawartość |

@@ -48,3 +48,40 @@
     --jupwr-ribbon: #E6E4E1;          /* ribbon body */
     --jupwr-card-edge: #8A8580;       /* card outline against the ground */
 }
+
+:root[data-ui-tone="steinhaus"] {
+    --jupwr-ground: #ede9e6;
+    --jupwr-warm-surface: #fbf8f6;
+    --jupwr-warm-sunken: #f0ebe9;
+    --jupwr-bordo-tint: #f3e1e4;
+    --jupwr-line: #ded8d5;
+    --jupwr-text: #28252a;
+}
+
+:root[data-ui-tone="academia"] {
+    --jupwr-ground: #e1d9cb;
+    --jupwr-warm-surface: #faf7ef;
+    --jupwr-warm-sunken: #f1eada;
+    --jupwr-surface-alt: #faf7ef;
+    --jupwr-bordo-tint: #f8e6c6;
+    --jupwr-bordo-pale: #fff7e7;
+    --jupwr-line: #ddd5c5;
+    --jupwr-line-light: #ebe5da;
+    --los-serif: Georgia, 'Times New Roman', serif;
+}
+
+:root[data-ui-tone="laboratorium"] {
+    --los-navy: #172534;
+    --los-slate: #293c4e;
+    --jupwr-ground: var(--los-navy);
+    --jupwr-warm-surface: #eff4f6;
+    --jupwr-warm-sunken: #dce7ea;
+    --jupwr-surface-alt: #eff4f6;
+    --jupwr-bordo: #10665f;
+    --jupwr-bordo-hover: #26535c;
+    --jupwr-bordo-tint: #d4ede8;
+    --jupwr-bordo-pale: #eaf7f5;
+    --jupwr-line: #cdd8dd;
+    --jupwr-line-light: #e1e9ed;
+    --jupwr-text: #172534;
+}

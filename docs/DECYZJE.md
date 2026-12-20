@@ -1328,6 +1328,63 @@ Stan wdrożenia (2026-11-29, 1.5.0):
   Reference, Misc, Simulation), terminologia „wyliczona/wyliczana”. Test
   `helpcontent.test.ts` wykrywa zerwane łącza między stronami.
 
+### Zadanie 35: trzy warianty interfejsu LOS-stat — ZROBIONE
+- Wybór w `client/main/ribbon/appmenu.ts` zapisuje istniejące ustawienie
+  `uiStyle`. Klucze `steinhaus`, `academia`, `laboratorium` w
+  `client/common/uistyle.ts` korzystają z układu kart A. Domyślny pozostaje
+  `a`. Klucze `classic` i `a-dim` zachowują swoje znaczenie.
+- `client/main/los-themes.css` korzysta z ikon `assets/jupwr-line` i logo
+  z `docs/redesign/los-stat/final` bez prostokąta tła. Kolory definiuje
+  `common/jupwr-colors.css`. Style opcji i wyników są w
+  `analysisui/jupwr-ui-a.css` i `resultsview/main.css`.
+- Steinhaus łączy bordo ze złotym podkreśleniem zakładki. Academia ma
+  kremowe tło i szeryfowe nagłówki. W Laboratorium od 1200 px szerokości
+  kategorie analiz i wykresów zajmują boczny pasek. Menu otwierają się
+  obok niego (`ribbon/ribbonmenu.ts`). Pozostałe zakładki i wąskie okna
+  zachowują wstążkę poziomą. Paleta wykresów pozostaje osobnym ustawieniem.
+
+### Zadanie 36 — Notatnik i Przewodnik (test w Dockerze)
+- Osobny projekt Compose `los-tryby` i plik `docker/tryby.compose.yaml`.
+  Argument `VITE_LOS_TRYBY=1` w etapie klienta włącza import
+  `client/main/workflows.ts` i `workflows.css` z `client/main/main.ts`.
+  Standardowe kompilacje pozostają bez przełącznika. Tryb pracy i skórka
+  to niezależne ustawienia. Wybór trybu dotyczy bieżącego widoku.
+- Notatnik zapewnia spis analiz, przełączanie wykresów w prostych analizach
+  ilościowych i dopisywanie wniosków. Przewodnik prowadzi przez opis próby
+  lub porównanie grup. Zmiana pomiaru lub grupowania dodaje nowy blok,
+  aby nie zmienić znaczenia wcześniejszych komentarzy. Pilot obsługuje
+  `jEksplor::ilosciowe` z jednym pomiarem i co najwyżej jednym podziałem.
+  Obliczenia wykonuje R. Wnioski są adnotacjami `results/desc/bottomText`.
+- Dane symulowane i instrukcja testu w `packaging/tests/manual/los-demo*`.
+  Pliki otwierane z menu są kopiami tymczasowymi. W zwykłym programie
+  te same pliki OMV działają jako standardowe dokumenty.
+
+### Zadanie 37 — Autorecenzja (test w Dockerze)
+- Panel w `client/main/review/panel.ts` działa w zwykłym widoku instancji
+  testowej z zadania 36, niezależnie od skórki. Reaguje na wybór, dodanie,
+  usunięcie i zmianę ustawień analizy. Licznik oznacza liczbę analiz.
+- `review/questions.ts` dobiera pytania na podstawie klucza modułu, analizy
+  i opcji. Reguły szczegółowe obejmują `jANOVA::anova`, `jTestyT::ttesttwo`,
+  `jRegr::korelacja` oraz `jEksplor::ilosciowe`. Pozostałe analizy mają
+  pytania ogólne. Panel nie ocenia odpowiedzi ani nie interpretuje wartości p.
+- Szkice żyją w karcie. Świadome dopisanie odpowiedzi w obsługiwanej analizie
+  rozszerza jej adnotację `results//topText`. Wpisy pozostają w raporcie
+  po zmianie opcji. Przykłady i test w `packaging/tests/manual/los-review*`.
+
+### Zadanie 38 — Edycja pytań Autorecenzji w Markdown
+- Źródłem pytań w prototypie jest [PYTANIA.md](../client/main/review/PYTANIA.md).
+  Przy dodaniu analizy dopisz jej nagłówek z kluczem `ns::name`. Sekcje bez
+  własnych pytań korzystają z zestawu ogólnego. Wyjątkiem jest `jmv::empty`,
+  czyli pole adnotacji pomijane przez panel.
+- `client/main/review/questions.ts` czyta tekst dołączany przez Vite i dobiera
+  wiersze z etykietami zależnymi od opcji. Zmiana tekstu, kolejności lub
+  dodanie zwykłego pytania wymaga tylko edycji Markdown i przebudowy klienta.
+  Własne pytania pozwalają dopisać odpowiedzi do raportu także w kolejnych
+  analizach. Zestaw ogólny pozostaje szkicownikiem.
+- `questions.test.ts` sprawdza poprawność etykiet i spis na podstawie
+  plików `.a.yaml` w repozytorium. Testy reguł używają osobnych pytań
+  testowych, aby nie ograniczać redakcji właściwej treści.
+
 ## Zadania techniczne
 
 ### Zadanie techniczne 8: Niezawodność obsługi analiz po merge 28.17

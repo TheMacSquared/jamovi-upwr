@@ -115,6 +115,7 @@ COPY $JAMOVI_ROOT/client/                           /tmp/source/client/
 COPY   $MODS_ROOT/client/                           /tmp/source/client/
 COPY $JAMOVI_ROOT/server/jamovi/server/jamovi.proto /tmp/source/client/assets/coms.proto
 
+ARG VITE_LOS_TRYBY=0
 RUN node_modules/.bin/vite build --outDir /usr/lib/jamovi/client
 
 COPY $JAMOVI_ROOT/version /usr/lib/jamovi/client
