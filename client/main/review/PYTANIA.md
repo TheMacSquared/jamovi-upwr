@@ -9,7 +9,11 @@ Ten plik zawiera pytania dla studenta. Program pobiera je podczas budowania klie
 3. Zmień brzmienie pytania, przestaw wiersze lub usuń cały wiersz. Kolejność na liście jest kolejnością w panelu.
 4. Pusta sekcja korzysta z pytań ogólnych. Pierwsze własne pytanie zastępuje zestaw ogólny dla tej analizy.
 
-> - Co zmieniłoby się w Twojej interpretacji po usunięciu jednej obserwacji?
+> - Jak oceniasz dokładność oszacowania na podstawie szerokości przedziału ufności?
+
+Pytaj o konkretny wynik, sprawdzenie ustawień lub możliwe przeoczenie w wykonanej analizie.
+Nie zakładaj, że wynik jest istotny lub ma określony znak. Unikaj poleceń, pytań o definicje
+i wymyślonych scenariuszy. Warianty pytań do opcjonalnych wyników oznaczaj etykietami.
 
 Pytanie bez etykiety pojawia się zawsze po skonfigurowaniu analizy. Etykieta w nawiasach kwadratowych
 ogranicza pytanie do wskazanego ustawienia. Skopiuj ją z innego wiersza **tej samej analizy**.
@@ -24,689 +28,750 @@ moduły wewnętrzne i analizy ukryte. Umieszczenie modułu w spisie nie instaluj
 
 ### Pytania ogólne `ogólne`
 
-- Jakie pytanie badawcze ma rozstrzygnąć ta analiza?
-- Jakie założenia wynikają ze sposobu zebrania danych?
-- Jakiego wniosku nie można wyciągnąć z tych wyników?
+- Który wynik odpowiada na Twoje pytanie i jak go interpretujesz?
+- Które obserwacje zostały pominięte w obliczeniach i z jakiego powodu?
+- Które ustawienie tej analizy warto jeszcze sprawdzić przed zapisaniem wniosku?
 
 ## Eksploracja
 
 ### Zmienne ilościowe `jEksplor::ilosciowe`
 
-- [grupy] Jak liczebność i rozrzut w grupach wpływają na porównanie?
-- [cała próba] Czy wspólny opis całej próby może ukrywać różnice między grupami?
-- [histogram] Jak zmiana szerokości klas histogramu mogłaby zmienić obraz rozkładu?
-- [pudełkowy bez histogramu] Co oznaczają punkty poza wąsami i jak sprawdzisz ich pochodzenie?
-- [bez wykresów] Jakie cechy rozkładu mogą pozostać niewidoczne w tabeli?
-- Która miara najlepiej opisuje typową obserwację i dlaczego?
+- [grupy] Jak różnią się grupy pod względem rozrzutu wyników?
+- [cała próba] Jak sprawdzisz, czy skrajne wyniki nie zniekształcają opisu danych?
+- [histogram] Co kształt histogramu mówi o symetrii rozkładu?
+- [pudełkowy bez histogramu] Co położenie mediany i długość wąsów mówią o symetrii rozkładu?
+- [bez wykresów] Jak na podstawie obliczonych statystyk oceniasz symetrię rozkładu?
+- Jak dobrze wybrana miara opisuje typowy wynik w tych danych?
+- [braki] Ilu pomiarów brakuje dla każdej zmiennej?
 
 ### Zmienne jakościowe `jEksplor::jakosciowe`
 
-- Kogo uwzględniasz w mianowniku przy obliczaniu odsetków?
-- Jak zmieniłby się wniosek, gdyby wszystkie braki odpowiedzi przypadały na najmniej liczną kategorię?
+- Które obserwacje stanowią 100% przy obliczaniu podanych odsetków?
+- Ile odpowiedzi brakuje i jak uwzględniono te braki przy obliczaniu odsetków?
 
 ### Szereg rozdzielczy `jEksplor::szereg`
 
-- Co tracisz, zastępując dokładne wartości przedziałami?
-- Które obserwacje zmieniłyby klasę po niewielkim przesunięciu granic i jak wpłynęłoby to na obraz rozkładu?
+- Jak dobrze wybrane przedziały pokazują, gdzie skupia się najwięcej wyników?
+- Do którego przedziału zaliczasz pomiar leżący dokładnie na granicy dwóch klas?
 
 ## Rozkłady
 
 ### Rozkład dwumianowy `distrACTION::BinomialDistribution`
 
-- Co w tym doświadczeniu jest jedną próbą, a co sukcesem?
-- Co mogłoby sprawić, że po pierwszym sukcesie szansa kolejnego się zmieni?
+- Co w tych obliczeniach liczysz jako pojedynczą próbę, a co jako sukces?
+- [prawdopodobieństwo] Jakie liczby sukcesów obejmuje obliczone prawdopodobieństwo?
+- [kwantyle] Jak zinterpretujesz otrzymane kwantyle w liczbie sukcesów?
+- [dane empiryczne] Dla jakich liczb sukcesów obserwowane częstości najbardziej odbiegają od modelu?
 
 ### Rozkład χ² `distrACTION::Chi2Distribution`
 
-- Skąd bierze się liczba stopni swobody w Twoim przykładzie?
-- Jak zmieni się pole na prawo od ustalonej dodatniej wartości, gdy zwiększysz liczbę stopni swobody?
+- Jak wyznaczono liczbę stopni swobody użytą w obliczeniach χ²?
+- [prawdopodobieństwo] Jakie wartości statystyki χ² obejmuje zaznaczony obszar pod krzywą?
+- [kwantyle] Jak sprawdzisz, czy wyznaczone granice rozkładu χ² odpowiadają wybranemu poziomowi prawdopodobieństwa?
 
 ### Rozkład wykładniczy `distrACTION::ExponentialDistribution`
 
-- W jakiej jednostce mierzysz czas i jak wyrażasz w niej intensywność zdarzeń?
-- Co model przewiduje dla dalszego czasu oczekiwania po godzinie bez zdarzenia i na ile to realistyczne?
+- Jakiej liczbie zdarzeń na jednostkę czasu odpowiada podana intensywność λ?
+- [prawdopodobieństwo] Jakiego czasu oczekiwania dotyczy obliczone prawdopodobieństwo?
+- [kwantyle] Jaki czas oczekiwania odpowiada każdej z wyznaczonych granic?
+- [dane empiryczne] W którym zakresie czasów oczekiwania histogram najbardziej odbiega od modelu?
 
 ### Rozkład F `distrACTION::FDistribution`
 
-- Któremu składnikowi ilorazu odpowiada każda z dwóch liczb stopni swobody?
-- Jak po odwróceniu ilorazu zapiszesz to samo zdarzenie za pomocą nierówności?
+- Którą liczbę stopni swobody przypisujesz licznikowi, a którą mianownikowi statystyki F?
+- [prawdopodobieństwo] Jakim wartościom statystyki F odpowiada obliczone prawdopodobieństwo?
+- [kwantyle] Jak zinterpretujesz wyznaczone wartości graniczne F przy podanych stopniach swobody?
 
 ### Rozkład gamma `distrACTION::GammaDistribution`
 
-- Jaką wielkość opisujesz i dlaczego ujemne wartości są wykluczone?
-- Jak zmieni się typowa wartość zmiennej po podwojeniu parametru intensywności przy stałym kształcie?
+- Jaką średnią otrzymujesz z podanych parametrów kształtu i intensywności?
+- Jak sprawdzisz, czy w polu λ podano intensywność, a nie skalę rozkładu gamma?
+- [prawdopodobieństwo] Jaki zakres wartości badanej cechy obejmuje obliczone prawdopodobieństwo?
+- [kwantyle] Jak zinterpretujesz otrzymane kwantyle gamma w jednostkach badanej cechy?
+- [dane empiryczne] Jak dobrze krzywa gamma opisuje największe wartości widoczne na histogramie?
 
 ### Rozkład geometryczny `distrACTION::GeometricDistribution`
 
-- Jaką wartość przyjmie zmienna, jeśli sukces nastąpi od razu?
-- Jak zapiszesz zdarzenie „pierwsze trzy próby zakończyły się porażką” w wybranej konwencji liczenia?
+- Co liczysz w wybranym trybie — porażki przed sukcesem czy wszystkie próby do pierwszego sukcesu?
+- [prawdopodobieństwo] W których próbach może wystąpić pierwszy sukces, żeby zaszło opisane zdarzenie?
+- [kwantyle] Jak przeliczysz otrzymany kwantyl na liczbę prób do pierwszego sukcesu?
+- [dane empiryczne] Jak w danych i w modelu liczysz próby do pierwszego sukcesu? Od jakiej liczby zaczynasz?
 
 ### Rozkład ujemny dwumianowy `distrACTION::NegBinomialDistribution`
 
-- Co ustalasz przed rozpoczęciem doświadczenia i kiedy kończysz próby?
-- Jaka jest najmniejsza możliwa wartość licznika w Twoim przykładzie i jaki przebieg prób ją daje?
+- Ile sukcesów kończy serię i co w wybranym trybie oznacza wartość X?
+- [prawdopodobieństwo] Jak przeliczysz podane granice na łączną liczbę prób, wliczając sukcesy?
+- [kwantyle] Jak odczytasz z wyznaczonych granic liczbę prób potrzebnych do uzyskania wymaganej liczby sukcesów?
+- [dane empiryczne] Gdzie częstości w danych najbardziej odbiegają od obliczonych prawdopodobieństw?
 
 ### Rozkład normalny `distrACTION::Normaldistribution`
 
-- Ile odchyleń standardowych od średniej leży wybrany próg i w którą stronę?
-- Jakie wartości model dopuszcza mimo ich fizycznej niemożliwości i czy ma to znaczenie dla obliczanego prawdopodobieństwa?
+- Czego dotyczy wpisane odchylenie standardowe — pojedynczych pomiarów czy ich średniej? Dlaczego?
+- [prawdopodobieństwo] Jakie wartości obejmuje zaznaczony obszar i jakiemu odsetkowi wyników odpowiada?
+- [kwantyle] Jaki odsetek wyników leży poniżej każdej z obliczonych granic w tym rozkładzie normalnym?
+- [dane empiryczne] W których miejscach histogram najbardziej odbiega od krzywej normalnej?
 
 ### Rozkład Poissona `distrACTION::PoissonDistribution`
 
-- Na jaki czas lub obszar przypada oczekiwana liczba zdarzeń?
-- Co w badanym procesie mogłoby powodować występowanie zdarzeń seriami i jak wpłynęłoby to na ocenę modelu?
+- Jak przeliczasz średnią liczbę zdarzeń λ na okres lub obszar użyty w obliczeniach?
+- [prawdopodobieństwo] Które liczby zdarzeń wliczasz do wyniku? Jak traktujesz wartość graniczną?
+- [kwantyle] Jak zinterpretujesz otrzymany kwantyl jako liczbę zdarzeń w rozpatrywanym okresie lub obszarze?
+- [dane empiryczne] Jak często w danych występuje zero zdarzeń w porównaniu z przewidywaniem modelu?
 
 ### Rozkład t `distrACTION::TDistribution`
 
-- Jak liczba stopni swobody wiąże się z danymi w Twoim przykładzie?
-- Dlaczego przy małej liczbie stopni swobody ta sama odległość od zera daje inne prawdopodobieństwo w ogonie niż w standardowym rozkładzie normalnym?
+- Skąd wynika liczba stopni swobody użyta w obliczeniach dla rozkładu t?
+- [prawdopodobieństwo] Jak sprawdzisz, czy wybrane pole pod krzywą odpowiada kierunkowi Twojego testu?
+- [kwantyle] Jak sprawdzisz, czy wartości krytyczne t odpowiadają wybranemu poziomowi ufności lub istotności?
 
 ### Rozkład Weibulla `distrACTION::WeibullDistribution`
 
-- Jak przy wybranym parametrze kształtu zmienia się z wiekiem chwilowe ryzyko awarii sprawnego urządzenia?
-- Jaki mechanizm zużycia lub wczesnych usterek mógłby wyjaśnić taki przebieg ryzyka?
+- Co wybrany parametr kształtu mówi o zmianie ryzyka awarii w czasie?
+- [prawdopodobieństwo] Jakiego przedziału czasu dotyczy obliczone prawdopodobieństwo awarii?
+- [kwantyle] Jak zinterpretujesz wyznaczone kwantyle w jednostkach czasu pracy urządzenia?
+- [dane empiryczne] Jak dobrze model opisuje czasy pracy widoczne na histogramie?
 
 ## Przedziały ufności
 
 ### Jak działa bootstrap `jCI::cibootstrap`
 
-- Co losujesz ze zwracaniem i dlaczego ta sama obserwacja może pojawić się kilka razy?
-- Którego problemu z doborem pierwotnej próby nie rozwiąże nawet milion powtórzeń?
+- Które obserwacje powtarzają się w pokazanych losowaniach i jak wpływają na obliczoną średnią?
+- Jak oceniasz, czy kolejne losowania nadal wyraźnie zmieniają granice przedziału?
 
 ### Korelacja `jCI::cicorrelation`
 
-- Jak różni się interpretacja zależności na obu krańcach przedziału ufności?
-- Czy przedział obejmuje korelacje na tyle słabe, że zmieniłyby Twój wniosek praktyczny?
+- Jak oceniasz dokładność oszacowania korelacji na podstawie szerokości przedziału?
+- Co położenie przedziału względem zera mówi o kierunku związku?
 
 ### Różnica proporcji `jCI::cidiffprop`
 
-- Od której proporcji odejmujesz którą i co oznacza ujemny wynik?
-- Jak oba krańce przedziału przełożysz na różnicę liczby zdarzeń na 100 osób w każdej grupie?
+- Jak kolejność grup w obliczeniach wpływa na interpretację znaku różnicy odsetków?
+- Jak zinterpretujesz obie granice przedziału dla różnicy odsetków w punktach procentowych?
 
 ### Średnia `jCI::cionemean`
 
-- [średnia] Średnią jakiej populacji próbujesz oszacować na podstawie tej próby?
-- [mediana] Co oznacza mediana w badanej populacji i dlaczego chcesz oszacować właśnie ją?
-- [mediana] Jak przesunięcie kilku największych wyników jeszcze wyżej wpłynęłoby na medianę próby?
-- [średnia ucięta] Które obserwacje pomijasz przy wybranym stopniu obcięcia i jak uzasadniasz ten wybór?
-- [średnia ucięta] Jak zmienia się interpretacja oszacowania po odrzuceniu skrajnych wartości z obu końców próby?
-- [średnia] Dlaczego przedział dla średniej może być wąski mimo dużych różnic między pojedynczymi wynikami?
+- [średnia] Z ilu pomiarów obliczono średnią po pominięciu braków danych?
+- [mediana] Jak oceniasz wybór mediany na podstawie rozkładu swoich wyników?
+- [mediana] Jak dokładnie udało się oszacować medianę według granic przedziału ufności?
+- [średnia ucięta] Ile wyników z każdej strony pomijasz przy wybranym stopniu obcięcia?
+- [średnia ucięta] Jak oceniasz precyzję oszacowania średniej uciętej po pominięciu skrajnych wyników?
+- [średnia] Jak oceniasz dokładność oszacowania średniej na podstawie szerokości przedziału?
 
 ### Średnia różnic `jCI::cipairedmeans`
 
-- Jak definiujesz różnicę w parze i co w tej kolejności oznacza poprawa?
-- Czy na obu krańcach przedziału dla średniej zmiany decyzja o zastosowaniu metody byłaby taka sama?
+- Który pomiar odjęto od którego i co w tej kolejności oznacza znak wyniku?
+- Co położenie przedziału względem zera mówi o kierunku średniej zmiany?
 
 ### Proporcja `jCI::ciproportion`
 
-- Jak określasz zbiorowość w mianowniku i które osoby z tej zbiorowości trafiają do licznika?
-- Jaką decyzję podejmiesz przy dolnej, a jaką przy górnej granicy przedziału dla proporcji?
+- Którą kategorię liczysz jako sukces i do jakiej liczby obserwacji odnosisz jej liczebność?
+- Ile punktów procentowych wynosi szerokość przedziału? Jak oceniasz taką dokładność oszacowania?
 
 ### Regresja liniowa `jCI::ciregression`
 
-- Jak zinterpretujesz nachylenie w jednostkach obu zmiennych?
-- Jakie zmiany średniej odpowiedzi przy wzroście predyktora o jednostkę są zgodne z przedziałem dla nachylenia?
+- Jak zinterpretujesz nachylenie prostej w jednostkach obu zmiennych?
+- Co granice przedziału dla nachylenia mówią o kierunku i wielkości zmiany średniej wartości Y?
 
 ### Różnica średnich `jCI::citwomeans`
 
-- Co oznacza dodatnia różnica przy przyjętej kolejności grup?
-- Jaką najmniejszą różnicę uznasz za ważną w praktyce i gdzie ten próg leży względem przedziału?
+- Jak zinterpretujesz znak różnicy średnich przy tej kolejności grup?
+- Jakie znaczenie w praktyce mają różnice średnich mieszczące się w tym przedziale?
 
 ## Testy t
 
 ### Jedna próba `jTestyT::ttestone`
 
-- Skąd pochodzi wartość odniesienia i dlaczego jest właściwa dla tej populacji?
-- Jaki parametr porównujesz z wartością odniesienia w wybranym teście?
+- Dlaczego porównujesz wyniki właśnie z tą wartością odniesienia?
+- Jak opiszesz wynik porównania z wartością odniesienia w jednostkach badanej cechy?
+- [test t] Jak oceniasz rozkład pomiarów pod kątem zastosowania testu t?
+- [Wilcoxon] Jak oceniasz symetrię odchyleń od wartości odniesienia w teście Wilcoxona?
+- [test znaków] Ile wyników równych wartości odniesienia pominięto w teście znaków?
 
 ### Próby sparowane `jTestyT::ttestpaired`
 
-- Co łączy wyniki w każdej parze i co zapewnia niezależność różnych par?
-- Jak pojedyncza para z bardzo dużą zmianą może wpłynąć na wynik wybranego testu?
+- Co uzasadnia połączenie tych pomiarów w pary?
+- Jak zinterpretujesz kierunek zmiany przy tej kolejności pomiarów?
+- [test t] Jak oceniasz normalność rozkładu różnic w parach?
+- [Wilcoxon] Jak oceniasz symetrię rozkładu różnic w parach przed zastosowaniem testu Wilcoxona?
+- [test znaków] Ile par pozostało w teście znaków po pominięciu par bez zmiany?
 
 ### Dwie grupy `jTestyT::ttesttwo`
 
-- Co stanowi jedną niezależną obserwację? Czy pomiary można połączyć w pary lub serie?
-- [oba testy t] Pokazano dwa testy t. Który wynik uznasz za główny i kiedy podjęto tę decyzję?
-- [jednorodność włączona] Włączono ocenę jednorodności wariancji. Co poza wartością p mówi o rozrzucie w grupach?
-- [jednorodność wyłączona] Na jakiej podstawie oceniasz, czy rozrzut w grupach jest podobny?
-- [tylko Welch] Jak test Welcha uwzględnia nierówne wariancje? Czy uwzględnia też zależność między pomiarami?
-- [Mann–Whitney] Co oznacza wynik testu Manna–Whitneya, jeśli rozkłady różnią się kształtem?
-- [jednostronny] Kiedy ustalono kierunek hipotezy? Co oznaczałby efekt o przeciwnym znaku?
-- Jak kolejność grup wpływa na znak efektu? Co wynik oznacza w praktyce?
+- Na jakiej podstawie uznajesz porównywane grupy za niezależne?
+- [normalność] Jak sprawdzisz, na ile rozkład wyników w każdej grupie przypomina rozkład normalny?
+- [Shapiro–Wilk] Jak liczebności grup wpływają na Twoją ocenę wyników testu Shapiro–Wilka?
+- [Q–Q] Jak duże odstępstwa od prostej widać na wykresie Q–Q reszt w grupach?
+- [oba testy t] Który z dwóch testów t lepiej pasuje do Twoich danych? Dlaczego?
+- [jednorodność włączona] Jak wynik testu Levene’a wpływa na wybór między testem Studenta a testem Welcha?
+- [jednorodność wyłączona] Jak oceniasz, czy rozrzut wyników w obu grupach jest podobny?
+- [tylko Welch] Co w liczebnościach grup i rozrzucie wyników przemawia za wyborem testu Welcha?
+- [Mann–Whitney] Jak kształt rozkładów w obu grupach wpływa na interpretację wyniku testu Manna–Whitneya?
+- [jednostronny] W której grupie spodziewasz się wyższych wyników? Jak to się zgadza z wybraną hipotezą jednostronną?
+- [test t] Jak duża jest różnica średnich w jednostkach pomiaru i jakie ma znaczenie w praktyce?
+- [wykres grup] W jakim zakresie wyniki obu grup nakładają się na wykresie?
 
 ## ANOVA
 
 ### ANOVA `jANOVA::anova`
 
-- Co stanowi jedną niezależną obserwację? Czy pomiary można połączyć w pary lub serie?
-- [rangowy] Co porównuje wybrany test rangowy? Jak na interpretację wpływają różne kształty rozkładów?
-- [Dunn] Które różnice między grupami można uzasadnić porównaniami Dunna po poprawce Holma?
-- [rangowy] Co o sile związku mówi ε² i jak oceniasz jego znaczenie w tym badaniu?
-- [ART] Co w tej analizie oznacza efekt czynnika po wyrównaniu danych i zastąpieniu ich rangami?
-- [porównania ART] Jakie wnioski o parach grup uzasadniają porównania na rangach i czego nie mówią o różnicach w jednostkach pomiaru?
-- [Welch] Dlaczego wybrano wariant Welcha? Którego problemu w projekcie badania on nie rozwiąże?
-- [jednorodność włączona] Włączono ocenę jednorodności wariancji. Co poza wartością p mówi o rozrzucie w grupach?
-- [jednorodność wyłączona] Na jakiej podstawie oceniasz, czy rozrzut w grupach jest podobny?
-- [interakcje] Jak zmieni się interpretacja efektów głównych, jeśli występuje interakcja?
-- [bez porównań] Czy sam test F pozwala wskazać konkretne pary różniących się grup?
-- [porównania] Które różnice można uzasadnić porównaniami po teście F? Jak uwzględniono liczbę porównań?
-- [miara efektu] Co oznacza wybrana miara wielkości efektu? Jak oceniasz praktyczne znaczenie tej wartości?
-- [bez miary efektu] Jak duża jest różnica w jednostkach pomiaru? Jaka różnica miałaby znaczenie w tym badaniu?
+- Co w tym doświadczeniu uznajesz za jedno niezależne powtórzenie?
+- [rangowy] Jak zinterpretujesz wynik testu Kruskala–Wallisa na tle rozkładów w grupach?
+- [Dunn] Jak rozpoznasz w tabeli Dunna, które różnice są istotne po poprawce Holma?
+- [rangowy] Co obliczone ε² mówi o sile związku między grupą a wynikiem?
+- [ART] Jak zinterpretujesz wynik testu ART dla badanego czynnika?
+- [porównania ART] Co porównania na rangach mówią o różnicach między poszczególnymi grupami?
+- [Welch] Dlaczego do porównania średnich w tych grupach wybierasz test Welcha?
+- [jednorodność włączona] Jak wynik testu jednorodności wariancji wpływa na wybór sposobu porównania grup?
+- [jednorodność wyłączona] Jak porównasz rozrzut wyników w poszczególnych grupach?
+- [interakcje] Jak zmienia się różnica między grupami na kolejnych poziomach drugiego czynnika?
+- [bez porównań] Które grupy chcesz porównać bezpośrednio? Jakich porównań brakuje w wynikach?
+- [porównania] Jak zinterpretujesz wyniki porównań dla pary grup, która Cię interesuje?
+- [miara efektu] Jak oceniasz znaczenie badanego czynnika na podstawie obliczonej wielkości efektu?
+- [bez miary efektu] Jak duże są różnice między grupami w porównaniu z rozrzutem wyników w grupach?
 
 ### ANOVA powtórzonych pomiarów `jANOVA::anovarm`
 
-- Które pomiary pochodzą od tej samej jednostki i jak rozpoznajesz ją w danych?
-- Jakie różne przebiegi indywidualne mogłyby dać ten sam układ średnich w kolejnych pomiarach?
+- Co w Twoim badaniu uzasadnia zastosowanie analizy z powtarzanymi pomiarami?
+- Jak oceniasz wielkość zmian między kolejnymi pomiarami?
 
 ### MANCOVA `jmv::mancova`
 
-- Dlaczego warto rozpatrywać te zmienne zależne łącznie?
-- Jakiego wniosku o pojedynczej zmiennej nie da się uzasadnić samym wynikiem testu wielowymiarowego?
+- Jak zinterpretujesz wynik wspólnego testu dla badanych zmiennych?
+- Jak sprawdzisz, dla których zmiennych różnice między grupami są największe?
 
 ## Regresja
 
 ### Korelacja `jRegr::korelacja`
 
-- [Pearson] Co przemawia za opisem zależności liniowej współczynnikiem Pearsona?
-- [Kendall] Jak interpretujesz zgodność i niezgodność par w τ-b Kendalla?
-- [Spearman] Dlaczego porównujesz rangi metodą Spearmana? Czy związek jest monotoniczny?
-- [wykres] Spójrz na wykres. Czy skupiska punktów lub pojedyncze obserwacje mogą zmieniać interpretację?
-- [bez wykresu] Wykres rozrzutu jest wyłączony. Jakie układy punktów mogą dać podobną wartość współczynnika?
-- [macierz] Ile par porównujesz? Co to zmienia przy interpretacji małych wartości p?
-- [para z przedziałem] Jakie siły związku są zgodne z przedziałem ufności?
-- [para bez przedziału] Jak oceniasz niepewność oszacowania siły związku?
-- Jaka trzecia zmienna mogłaby wyjaśnić związek? Na co pozwala wnioskować schemat badania?
+- [Pearson] Jak opiszesz kierunek i siłę związku liniowego na podstawie r Pearsona?
+- [Kendall] Co wartość τ-b Kendalla mówi o tym, na ile obie zmienne porządkują obserwacje tak samo?
+- [Spearman] Co wartość współczynnika Spearmana mówi o tym, jak zmienia się jedna cecha, gdy rośnie druga?
+- [wykres] Jak układają się punkty na wykresie rozrzutu? Na ile ten układ przypomina linię prostą?
+- [bez wykresu] Jak sprawdzisz, czy pojedyncze obserwacje nie wpływają nadmiernie na wartość korelacji?
+- [macierz] Jak uwzględnisz liczbę sprawdzonych par przy interpretacji małych wartości p w macierzy?
+- [para z przedziałem] Jak oceniasz dokładność oszacowania korelacji na podstawie szerokości przedziału ufności?
+- [para bez przedziału] Na jakiej podstawie oceniasz dokładność oszacowania korelacji?
+- Według jakiej cechy warto podzielić dane, żeby sprawdzić, czy kierunek związku jest taki sam w każdej grupie?
+- [wykres] Które punkty warto sprawdzić pod kątem ich wpływu na wartość korelacji?
 
 ### Regresja liniowa `jRegr::liniowa`
 
-- [ilościowe] Jaką zmianę średniego wyniku przewiduje model przy wzroście wybranego predyktora ilościowego o jednostkę i co pozostaje stałe?
-- [jakościowe] Które kategorie porównuje wybrany współczynnik i co oznacza jego znak?
-- [tylko jakościowe] Jak zmiana kategorii odniesienia wpłynie na współczynniki i przewidywane wartości dla poszczególnych grup?
-- [tylko ilościowe] Dla jakich wartości predyktora przewidywanie wymaga już ekstrapolacji?
+- [ilościowe] O ile według modelu zmienia się średni wynik, gdy tylko jedna wybrana zmienna rośnie o jednostkę?
+- [jakościowe] Co znak współczynnika mówi o różnicy między wybraną grupą a grupą odniesienia?
+- [kilka predyktorów] Jak sprawdzisz, czy po uwzględnieniu pozostałych zmiennych zmienia się znak wybranego współczynnika?
+- [tylko jakościowe] Jak odczytasz z modelu przewidywany wynik dla grupy odniesienia?
+- [tylko ilościowe] Dla jakich wartości X przewidywanie wyniku wymaga już wyjścia poza zakres pomiarów?
+- Jaką część zmienności wyników wyjaśnia model według R²?
+- Jak zinterpretujesz jakość modelu na podstawie RMSE? Co błąd tej wielkości oznacza w praktyce?
+- Jak sprawdzisz na nowych danych, czy model nie jest przeuczony?
+- [wykres reszt] Jak zmienia się rozrzut reszt wraz ze wzrostem wartości przewidywanych?
+- [VIF] Co wyniki w tabeli VIF mówią o współliniowości predyktorów?
+- [AIC i BIC] Jak sprawdzisz, czy oba modele dopasowano do tej samej zmiennej zależnej i tych samych obserwacji?
+- [AIC i BIC] Jak zinterpretujesz różnice w AIC i BIC przy wyborze modelu?
 
 ### Regresja logistyczna — dwie kategorie `jRegr::logistyczna`
 
-- Które zdarzenie modelujesz i jak odwrócenie kodowania zmieni znak współczynnika?
-- Dlaczego ten sam iloraz szans może oznaczać różne zmiany prawdopodobieństwa u dwóch osób?
+- Dla której kategorii model oblicza prawdopodobieństwo? Po czym to poznajesz?
+- Jak zinterpretujesz iloraz szans dla wybranej zmiennej przy jej obecnym kodowaniu?
+- Jakie błędy model popełnia częściej przy wybranym progu klasyfikacji — fałszywe alarmy czy przeoczenia?
+- [AIC i BIC] Jak sprawdzisz, czy oba modele dopasowano do tej samej zmiennej zależnej i tych samych obserwacji?
+- [AIC i BIC] Jak zinterpretujesz różnice w AIC i BIC przy wyborze modelu?
 
 ### Korelacja cząstkowa `jmv::corrPart`
 
-- Co uzasadnia kontrolowanie właśnie tej zmiennej w badanym związku?
-- Jak wyjaśnisz różnicę między korelacją prostą a cząstkową bez przypisywania zmiennym roli przyczynowej?
+- Które zmienne uwzględniasz przy obliczaniu korelacji cząstkowej i dlaczego właśnie te?
+- Jak zmieniły się siła i kierunek związku po uwzględnieniu dodatkowych zmiennych?
 
 ### Wielomianowa `jmv::logRegMulti`
 
-- Która kategoria jest punktem odniesienia i jakie dwie kategorie porównujesz w wybranym współczynniku?
-- Co po zmianie kategorii odniesienia stanie się z przewidywanymi prawdopodobieństwami?
+- Jakie dwie kategorie wyniku porównuje wybrany współczynnik modelu?
+- Jak zinterpretujesz znak tego współczynnika przy wybranej kategorii odniesienia?
+- [tylko AIC] Z jakim modelem możesz porównać obliczone AIC i jak zinterpretujesz różnicę?
+- [tylko BIC] Z jakim modelem możesz porównać obliczone BIC i jak zinterpretujesz różnicę?
+- [AIC i BIC] Z jakim modelem możesz porównać te wartości i jak ocenisz różnice w AIC i BIC?
 
 ### Porządkowa `jmv::logRegOrd`
 
-- Co uzasadnia przyjętą kolejność kategorii odpowiedzi?
-- Jak w tym badaniu rozumiesz założenie proporcjonalnych szans dla kolejnych progów odpowiedzi?
+- W jakiej kolejności model uwzględnia kategorie i jak wpływa to na interpretację wyniku?
+- Co znak wybranego współczynnika mówi o szansach uzyskania wyższej kategorii odpowiedzi?
+- [tylko AIC] Z jakim modelem możesz porównać obliczone AIC i jak zinterpretujesz różnicę?
+- [tylko BIC] Z jakim modelem możesz porównać obliczone BIC i jak zinterpretujesz różnicę?
+- [AIC i BIC] Z jakim modelem możesz porównać te wartości i jak ocenisz różnice w AIC i BIC?
 
 ## Częstości
 
 ### Tabela kontyngencji `jCzest::tabela`
 
-- Na jakie dwa różne pytania odpowiadają procenty liczone wierszami i kolumnami?
-- W której komórce obserwowana liczebność najbardziej odbiega od oczekiwanej przy niezależności i w którą stronę?
+- [procenty] Co stanowi 100% przy wybranym sposobie obliczania procentów w tabeli?
+- Ile przypadków obejmuje tabela i które obserwacje pominięto?
+- [oczekiwane] W której komórce liczebność obserwowana najbardziej odbiega od oczekiwanej?
+- [chi-kwadrat] Jak oceniasz, czy liczebności oczekiwane są wystarczające do zastosowania testu χ²?
+- [Fisher] Co w liczebnościach tej tabeli uzasadnia wybór dokładnego testu Fishera?
+- [V Craméra] Jak oceniasz siłę związku między zmiennymi na podstawie V Craméra?
 
 ### Próby zależne `jCzest::zalezne`
 
-- Co oznaczają dwie przeciwne zmiany kategorii u tych samych osób?
-- Jak to możliwe, że wiele osób zmieniło kategorię, a odsetki w obu pomiarach są identyczne?
+- Co łączy pomiary, które porównujesz w tej analizie?
+- Które zmiany kategorii między pomiarami występują najczęściej?
 
 ### Jedna zmienna `jCzest::zgodnosc`
 
-- Skąd pochodzą oczekiwane proporcje i dlaczego pasują do badanego zjawiska?
-- Która kategoria najbardziej przyczynia się do rozbieżności z oczekiwanym rozkładem i jak to oceniasz?
+- Na jakiej podstawie ustalasz oczekiwany udział każdej kategorii?
+- Dla której kategorii różnica między obserwowanym a oczekiwanym odsetkiem jest największa?
 
 ### Analiza log-liniowa `jmv::logLinear`
 
-- Jaką zależność między kategoriami dopuszcza wybrany składnik modelu?
-- Jak zmieni się interpretacja związku dwóch zmiennych, jeśli zależy on od poziomu trzeciej?
+- Jakie zależności między zmiennymi uwzględnia wybrany model?
+- Dla których kombinacji kategorii warto porównać liczebności obserwowane z przewidywanymi przez model?
 
 ## Czynnik
 
 ### Konfirmacyjna analiza czynnikowa `jmv::cfa`
 
-- Jakie założenie teoretyczne uzasadnia przypisanie pozycji do konkretnych czynników?
-- Który element modelu najtrudniej obronić na podstawie danych i jak sprawdzisz proponowaną zmianę na nowej próbie?
+- Jak ocenisz dopasowanie modelu do danych na podstawie obliczonych wskaźników?
+- Które zmienne są najsłabiej związane ze swoim czynnikiem? Po czym to poznajesz w tabeli ładunków?
 
 ### Eksploracyjna analiza czynnikowa `jmv::efa`
 
-- Co przemawia za zachowaniem właśnie tylu czynników?
-- Którą pozycję najtrudniej przypisać do jednego czynnika i co w jej treści może to tłumaczyć?
+- Na podstawie jakich wyników oceniasz, ile czynników warto zachować?
+- Które zmienne trudno przypisać do jednego czynnika na podstawie ich ładunków?
 
 ### Analiza głównych składowych `jmv::pca`
 
-- Co stanie się z pierwszą składową, jeśli wszystkie wartości jednej zmiennej pomnożysz przez 100, jak przy zamianie metrów na centymetry? Jak to uzasadnisz na podstawie macierzy użytej w analizie?
-- Które cechy obserwacji najtrudniej będzie odtworzyć po ograniczeniu liczby składowych?
+- Jaką część zmienności danych wyjaśniają łącznie zachowane składowe?
+- Jak nazwiesz pierwszą składową na podstawie zmiennych, które najsilniej się z nią wiążą?
 
 ### Analiza rzetelności `jmv::reliability`
 
-- Które pozycje wymagają odwrócenia punktacji i z czego to wynika?
-- Jak usunięcie pozycji może poprawić współczynnik rzetelności, a jednocześnie zawęzić treść skali?
+- W których pytaniach wyższa liczba punktów oznacza mniejsze nasilenie badanej cechy? Jak uwzględniono to w obliczeniach?
+- Na jakiej podstawie oceniasz wpływ poszczególnych pytań na rzetelność skali?
 
 ## Testy permutacyjne
 
 ### Jedna próba `jperm::permtestone`
 
-- Wokół jakiej wartości odwracasz znaki odchyleń?
-- Co uzasadnia przyjęcie, że pod hipotezą zerową oba znaki odchylenia o danej wielkości są równie prawdopodobne?
+- Jaką różnicę między średnią a wartością odniesienia porównujesz z wynikami losowań?
+- Jak oceniasz symetrię odchyleń od wartości odniesienia przed losową zmianą ich znaków?
 
 ### Próby sparowane `jperm::permtestpaired`
 
-- Co wolno zamienić miejscami w obrębie pary przy hipotezie zerowej i dlaczego?
-- Jaką informację stracisz, mieszając wyniki między parami?
+- Dlaczego w tym teście zamieniasz wyniki w obrębie pary?
+- Co oznacza znak obliczonej średniej różnicy przy tej kolejności pomiarów?
 
 ### Dwie grupy `jperm::permtesttwo`
 
-- Co uzasadnia wymienność etykiet grup przy hipotezie zerowej?
-- Jak rozpoznajesz wynik co najmniej tak skrajny jak obserwowany przy wybranej hipotezie alternatywnej?
+- Na jakiej podstawie zakładasz, że przy hipotezie zerowej można zamieniać etykiety grup?
+- Które wyniki permutacji uwzględniasz w wartości p przy wybranym kierunku testu?
 
 ## Wykresy — Rozkład ilościowe
 
 ### Wykres gęstości `scatr::dens`
 
-- Które szczegóły kształtu krzywej mogą wynikać z siły wygładzania?
-- Jak odczytasz udział obserwacji w przedziale z pola pod krzywą?
+- W jakich zakresach wartości wyniki skupiają się najbardziej?
+- Jak sprawdzisz, które szczegóły krzywej zależą od ustawionego wygładzania?
 
 ### Wykres słupkowy (zmienna dyskretna) `scatr::discbar`
 
-- Które wartości między minimum a maksimum są możliwe, choć nie wystąpiły w próbie?
-- Jak zmieni się porównanie nierównych grup po przejściu od liczebności do udziałów?
+- Które wartości występują najczęściej i jak odczytujesz ich częstość z osi?
+- Jak na osi rozpoznasz możliwe wartości, które nie wystąpiły w danych?
 
 ### Histogram `scatr::jmvhist`
 
-- Która cecha rozkładu może zniknąć po podwojeniu szerokości przedziałów?
-- Jak przesunięcie granic klas mogłoby zmienić liczbę widocznych szczytów?
+- Co położenie szczytów i długość ogonów histogramu mówią o kształcie rozkładu?
+- Jak sprawdzisz, czy widoczny kształt rozkładu zależy od szerokości przedziałów?
 
 ### Wykres Q-Q `scatr::qq`
 
-- Jakie dwie wartości porównuje pojedynczy punkt na tym wykresie?
-- Gdzie odchylenia od prostej są największe i co sugerują o tej części rozkładu?
+- Jak oceniasz zgodność rozkładu wyników z rozkładem odniesienia na podstawie wykresu Q–Q?
+- W której części wykresu punkty najbardziej odbiegają od prostej i jakich wartości to dotyczy?
 
 ### Wykres chmurowy (raincloud) `scatr::raincloud`
 
-- Które szczegóły widoczne w pojedynczych punktach giną w wygładzonej części wykresu?
-- Jak odróżnisz skupisko wielu wyników od kilku powtarzających się wartości?
+- W jakim zakresie skupia się większość wyników na wykresie?
+- Jak sprawdzisz, ile pojedynczych obserwacji kryje się za widocznymi na wykresie skupieniami?
 
 ## Wykresy — Rozkład jakościowe
 
 ### Wykres mozaikowy `scatr::mosaic`
 
-- Co oznacza powierzchnia wybranego prostokąta w odniesieniu do całej próby?
-- Jak wyglądałyby granice segmentów przy niezależności zmiennych?
+- Która kombinacja kategorii występuje najczęściej i jaki ma udział w całości?
+- Jak po układzie prostokątów oceniasz, czy udziały kategorii różnią się między grupami?
 
 ### Wykres słupkowy (zmienna jakościowa) `scatr::stackbar`
 
-- [liczebności] Co dokładnie zlicza każdy słupek i jak wielkość próby wpływa na porównanie kategorii?
-- [procenty] Co stanowi całość, do której odnosisz udział wybranej kategorii?
-- [obok siebie] Jak zmieniłby się wniosek z porównania słupków, gdyby zamiast liczebności pokazać odsetki lub odwrotnie?
-- [segmenty] Jak odczytasz udział wybranego segmentu, jeśli jego początek nie leży na zerze osi?
+- [liczebności] Jaką liczbę obserwacji przedstawia wybrany słupek?
+- [procenty] Które obserwacje stanowią 100% przy obliczaniu pokazanych udziałów?
+- [obok siebie] Co lepiej pozwala porównać te grupy — liczebności czy odsetki? Dlaczego?
+- [segmenty] Jak obliczysz udział kategorii z wartości na początku i na końcu jej segmentu?
 
 ### Mapa drzewa `scatr::treemap`
 
-- Jaki udział w całości przedstawia wybrane pole?
-- Które dwie kategorie trudno uporządkować według powierzchni i jak dokładnej odpowiedzi wymaga Twoje pytanie?
+- Które kategorie zajmują największą część wykresu i jaki mają udział w całości?
+- Jak sprawdzisz różnicę między kategoriami, których pola mają podobną powierzchnię?
 
 ### Wykres waflowy `scatr::waffle`
 
-- Jakiej części zbiorowości odpowiada jedna kratka?
-- Co po zaokrągleniu do pełnych kratek może się stać z najmniejszą kategorią?
+- Jaki odsetek odpowiada liczbie kratek zajętych przez wybraną kategorię?
+- Jak sprawdzisz, czy zaokrąglenie do pełnych kratek nie ukryło małych kategorii?
 
 ## Wykresy — Porównania
 
 ### Wykres pudełkowy `scatr::jmvbox`
 
-- Co o zróżnicowaniu środkowej połowy wyników mówi długość pudełka?
-- Jak odróżnisz błąd pomiaru od wiarygodnej obserwacji leżącej poza wąsami?
+- Między jakimi wartościami mieści się środkowa połowa wyników na wykresie pudełkowym?
+- Którym pomiarom warto przyjrzeć się bliżej ze względu na ich położenie na wykresie pudełkowym?
 
 ### Wykres punktowy grup `scatr::stripmean`
 
-- Jak mocno nakładają się wyniki poszczególnych grup mimo różnic między średnimi?
-- Które przesunięcia punktów odzwierciedlają pomiar, a które służą czytelności?
+- Jak dobrze średnia oddaje położenie większości punktów na wykresie?
+- Jak sprawdzisz, czy nakładające się punkty nie ukrywają wielu podobnych wyników?
 
 ### Wykres skrzypcowy `scatr::violin`
 
-- Co oznacza większa szerokość skrzypiec na wybranym poziomie osi?
-- Na ile przekonuje Cię dodatkowy szczyt, jeśli grupa liczy tylko kilka obserwacji?
+- W jakich zakresach wartości skrzypce są najszersze i co to mówi o rozkładzie?
+- Które szczegóły kształtu skrzypiec warto zweryfikować na podstawie pojedynczych pomiarów?
 
 ## Wykresy — Ranking
 
 ### Kolisty wykres słupkowy `scatr::circbar`
 
-- Jakie znaczenie ma sąsiedztwo pierwszej i ostatniej kategorii na okręgu?
-- Jak krzywizna wykresu wpływa na porównanie słupków po przeciwnych stronach?
+- Według jakiej wielkości uporządkowano słupki na okręgu?
+- Jak duża jest różnica między najwyższymi słupkami według skali wykresu?
 
 ### Wykres słupkowy (ranking) `scatr::jmvbar`
 
-- Jaką wielkość porządkujesz i dlaczego nadaje się do porównania tych kategorii?
-- Jak początek osi wpływa na wrażenie różnicy między dwoma najwyższymi słupkami?
+- Jaką wartość przedstawia każdy słupek i w jakich jednostkach ją odczytujesz?
+- Jak początek skali wpływa na ocenę różnic między słupkami na tym wykresie?
 
 ### Wykres lizakowy `scatr::lollipop`
 
-- Co oznacza odległość między końcami dwóch sąsiednich pozycji w rankingu?
-- Które miejsca mogłyby się zamienić po niewielkiej zmianie danych?
+- O ile różnią się wartości dwóch sąsiednich pozycji w rankingu?
+- Które pozycje mają tak zbliżone wyniki, że sama kolejność może wprowadzać w błąd?
 
 ### Chmura słów `scatr::wordcloud`
 
-- Co mierzy wielkość napisu i jak ma się to do znaczenia danego słowa w badaniu?
-- Jak połączenie różnych form tego samego słowa mogłoby zmienić obraz częstości?
+- Jakie liczebności odpowiadają największym napisom w chmurze słów?
+- Które formy tego samego słowa zostały policzone osobno i jak wpływa to na wynik?
 
 ## Wykresy — Profile
 
 ### Wykres hantlowy `scatr::dumbbell`
 
-- Co łączy dwa końce jednego odcinka?
-- Czy największa zmiana bezwzględna jest też największą zmianą względem wartości początkowej?
+- Jaką zmianę między pierwszym a drugim pomiarem pokazuje wybrany odcinek?
+- Dla której pozycji różnica między pomiarami jest największa w jednostkach badanej cechy?
 
 ### Profil średnich `scatr::meanprofile`
 
-- Co uzasadnia połączenie tych średnich w tej kolejności?
-- Jakie różnice między jednostkami mogą pozostać niewidoczne w profilu średnich?
+- Między którymi punktami profilu średnie różnią się najbardziej?
+- Jak uwzględniono różne skale pomiaru przy porównywaniu średnich na profilu?
 
 ### Wykres radarowy `scatr::radar`
 
-- Jak zakresy poszczególnych osi wpływają na kształt profilu?
-- Jak zmieniłoby się pole wielokąta po przestawieniu osi bez zmiany wyników?
+- Jaką wartość oznacza ten sam odstęp od środka na różnych osiach wykresu?
+- Które cechy najbardziej wyróżniają się w tym profilu po uwzględnieniu skali każdej osi?
 
 ### Wykres nachylenia `scatr::slope`
 
-- Co oznacza linia opadająca w kontekście mierzonej cechy?
-- Jak odróżnisz zmianę miejsca w rankingu od zmiany samej wartości?
+- Dla których obserwacji zmiana między pomiarami jest największa?
+- Jak zmieniła się kolejność obserwacji między pierwszym a drugim pomiarem?
 
 ## Wykresy — Zależności
 
 ### Wykres bąbelkowy `scatr::bubble`
 
-- Jakie trzy wielkości odczytujesz z położenia i rozmiaru bąbelka?
-- Które obserwacje mogą być zasłonięte przez największe bąbelki i jak wpływa to na wniosek?
+- Jakie wartości trzech zmiennych odczytujesz z położenia i rozmiaru największego bąbelka?
+- Jak sprawdzisz, czy duże bąbelki nie zasłaniają innych obserwacji?
 
 ### Korelogram `scatr::corrgram`
 
-- Jak legenda pozwala odróżnić kierunek związku od jego siły?
-- Która para zmiennych wymaga obejrzenia pojedynczych obserwacji przed interpretacją korelacji i dlaczego?
+- Dla której pary różnych zmiennych korelacja jest najsilniejsza bez względu na znak?
+- Jak sprawdzisz, czy najsilniejsza korelacja na wykresie nie wynika z pojedynczej obserwacji?
 
 ### Mapa ciepła `scatr::heatmap`
 
-- Jakie wartości reprezentują oba krańce skali barw i co oznaczają w tych danych?
-- Które widoczne skupienia kolorów zależą od kolejności wierszy lub kolumn?
+- Jaką wartość przedstawia kolor wybranej komórki według legendy?
+- Które obserwacje uwzględniono przy obliczaniu wartości dla tej komórki?
 
 ### Wykres sześciokątny (hexbin) `scatr::hexbin`
 
-- Co wiadomo o obserwacjach wewnątrz jednego sześciokąta, a czego nie da się już odczytać?
-- Jak zwiększenie rozmiaru komórek może wpłynąć na widoczność lokalnych skupień?
+- Jak odczytasz z legendy liczbę obserwacji w najbardziej zagęszczonym miejscu wykresu?
+- Jak sprawdzisz, czy wybrana wielkość sześciokątów nie łączy osobnych skupień?
 
 ### Wykres rozrzutu `scatr::scat`
 
-- Jaki kształt zależności najlepiej opisuje chmurę punktów?
-- Która obserwacja najbardziej wpływa na Twoją ocenę kierunku związku i dlaczego?
+- Jak zmienia się wartość na osi pionowej wraz ze wzrostem wartości na osi poziomej?
+- Jak sprawdzisz, czy widoczny kierunek związku utrzymuje się w różnych grupach obserwacji?
 
 ## Wykresy — Trendy
 
 ### Wykres warstwowy `scatr::area`
 
-- [jedna seria] Jaką wielkość przedstawia wysokość wypełnienia w wybranym punkcie osi poziomej?
-- [jedna seria] Jakie założenie o zmianach między pomiarami sugeruje ciągłe wypełnienie wykresu?
-- [nakładany] W których miejscach jedna seria może zasłaniać drugą i jak to wpływa na odczyt?
-- [nakładany] Co oznacza przecięcie górnych granic dwóch obszarów?
-- [skumulowany] Jaką wielkość odczytujesz z grubości wybranej warstwy?
-- [skumulowany] Jak odróżnisz wzrost tej warstwy od przesunięcia jej przez warstwy poniżej?
+- [jedna seria] Jaką wartość odczytujesz z górnej krawędzi wypełnienia w wybranym miejscu wykresu?
+- [jedna seria] Jak sprawdzisz, czy wypełnienie nie ukrywa przerw w pomiarach?
+- [nakładany] Gdzie nałożone na siebie obszary utrudniają porównanie wartości obu serii?
+- [nakładany] W którym miejscu różnica między seriami jest największa i ile wynosi?
+- [skumulowany] Jaką wartość ma wybrana warstwa po odjęciu jej dolnej granicy od górnej?
+- [skumulowany] Która seria najbardziej przyczyniła się do zmiany łącznej wartości? Po czym to poznajesz?
 
 ### Wykres liniowy `scatr::jmvline`
 
-- Co uzasadnia łączenie kolejnych punktów odcinkami?
-- Co mogło wydarzyć się między dwoma pomiarami mimo pozornie płynnej zmiany?
+- Co decyduje o kolejności połączenia punktów na tym wykresie?
+- Jak sprawdzisz, czy linia nie łączy punktów rozdzielonych luką w danych?
 
 ## Wykresy — Inne
 
 ### Wykres Pareto `scatr::pareto`
 
-- Ile kategorii odpowiada za połowę łącznej wartości i jak to odczytujesz?
-- Jak zmieniłyby się priorytety, gdyby każde zdarzenie miało inny koszt?
+- Ile pierwszych kategorii odpowiada za co najmniej połowę łącznej wartości?
+- Która kategoria ma największy udział w sumie i ile wynosi ten udział?
 
 ## Moduł opcjonalny — jRISK
 
 ### Schemat Bernoulliego (seria binarna) `jRISK::bernoulli`
 
-- Co w tej serii oznacza sukces i co przemawia za stałym prawdopodobieństwem sukcesu?
-- Jak dwie serie z tym samym odsetkiem sukcesów mogą różnić się pod względem kolejności zdarzeń?
+- Który wynik oznacza sukces i ile takich wyników uwzględniono w obliczeniach?
+- Jak dokładnie udało się oszacować częstość sukcesów według przedziału ufności?
 
 ### Zdarzenia i warunkowanie `jRISK::eventtables`
 
-- Która grupa pozostaje w mianowniku po uwzględnieniu warunku?
-- Jak zmieni się sens pytania, gdy zamienisz miejscami zdarzenie i warunek?
+- Jakie liczebności z tabeli 2 × 2 wykorzystujesz do obliczenia prawdopodobieństwa B pod warunkiem A?
+- O ile punktów procentowych różni się częstość B między grupą, w której zaszło A, a pozostałymi przypadkami?
 
 ### Drzewo błędów (FTA) `jRISK::fta`
 
-- Które awarie muszą wystąpić łącznie, aby doszło do zdarzenia szczytowego?
-- Jaka wspólna przyczyna mogłaby podważyć założenie niezależności zdarzeń podstawowych?
+- Które kombinacje awarii w Twoim drzewie wystarczają do wystąpienia zdarzenia szczytowego?
+- Jak sprawdzisz, czy powtarzające się oznaczenia w gałęziach dotyczą tej samej awarii?
 
 ### Modele czasu życia `jRISK::lifetime`
 
-- Od jakiego momentu liczysz czas życia i co uznajesz za awarię?
-- [parametry] Jakie założenie o zmianie ryzyka awarii w czasie wynika z wybranego rozkładu i jego parametrów?
-- [dane] Co wiesz o czasie życia obiektu, który nadal działał w chwili zakończenia obserwacji?
+- Jaką jednostkę czasu przyjęto w obliczeniach i jak przeliczono na nią dane wejściowe?
+- [parametry] Jak zinterpretujesz obliczoną niezawodność dla wybranego czasu t?
+- [dane] Jak uwzględniono w obliczeniach urządzenia, które nadal działały pod koniec obserwacji?
 
 ### Niezawodność systemów `jRISK::relsystem`
 
-- Awaria którego pojedynczego elementu wystarczyłaby do zatrzymania systemu, jeśli taki element istnieje?
-- Jak wspólne źródło zasilania wpływa na korzyść z zastosowania elementu zapasowego?
+- Jak zinterpretujesz obliczone prawdopodobieństwo awarii całego układu?
+- Jak sprawdzisz, czy połączenia elementów w modelu odpowiadają rzeczywistemu układowi?
 
 ## Moduł opcjonalny — jSpace
 
 ### Mapa punktowa i statystyki regionalne `jSpace::geomap`
 
-- Gdzie rozmieszczenie punktów może odzwierciedlać dostępność pomiarów zamiast natężenia zjawiska?
-- Jak zmiana granic regionów mogłaby wpłynąć na porównanie wyników?
+- Jak oceniasz zgodność położenia punktów na mapie ze znanymi miejscami pomiarów?
+- Jak rozpoznasz obszary, dla których masz za mało punktów, by porównać je z resztą mapy?
 
 ### Statystyki rastra (NDVI) `jSpace::rasterstats`
 
-- Które piksele wchodzą do obliczeń i jak potraktowano brak danych?
-- Jak dwa obszary o podobnej średniej NDVI mogą różnić się przestrzennym rozmieszczeniem roślinności?
+- Ile komórek rastra uwzględniono w obliczeniach po pominięciu braków danych?
+- Jak oceniasz rozrzut wartości w rastrze na podstawie obliczonych statystyk?
 
 ### Klasyfikacja pokrycia terenu (k-NN / drzewo) `jSpace::satclassify`
 
-- Które klasy pokrycia terenu najłatwiej pomylić na podstawie użytych cech?
-- Jak bliskość przestrzenna pikseli treningowych i testowych może wpłynąć na ocenę trafności?
+- Które klasy model najczęściej ze sobą myli według macierzy pomyłek?
+- Jak blisko siebie leżą piksele użyte do uczenia i testowania modelu? Jak to wpływa na ocenę trafności?
 
 ### Porównanie grup satelitów `jSpace::satgroups`
 
-- Co decyduje o przynależności satelity do grupy i jak wiąże się to z porównywaną cechą?
-- Na ile różnicę między grupami mogą tłumaczyć satelity z jednej licznej konstelacji?
+- Jak różnią się liczebności i rozrzut wyników w porównywanych grupach satelitów?
+- Jak sprawdzisz, czy na porównanie grup nie wpływa głównie jedna liczna konstelacja?
 
 ### Orbita satelity (TLE / SGP4) `jSpace::tleorbit`
 
-- Ile czasu dzieli epokę danych TLE od chwili prognozy i dlaczego to ważne?
-- Jakie zdarzenie po wyznaczeniu TLE mogłoby sprawić, że obliczona pozycja satelity będzie błędna?
+- Ile czasu dzieli datę danych TLE od chwili, dla której obliczasz położenie satelity?
+- Jak sprawdzisz, czy zakres wysokości obliczonej orbity jest zgodny z danymi TLE?
 
 ## Moduł wewnętrzny — jRol
 
 ### Układ całkowicie losowy `jRol::crd`
 
-- Jakiej jednostce losowo przypisano wariant doświadczenia?
-- Dlaczego kilka pomiarów na tej samej jednostce nie daje tylu niezależnych powtórzeń?
+- Ile niezależnych powtórzeń uwzględniono dla każdego wariantu doświadczenia?
+- Jak duże są różnice między wariantami w porównaniu ze zmiennością wewnątrz wariantów?
 
 ### Kwadrat łaciński `jRol::latin`
 
-- Jakie dwa źródła zmienności reprezentują wiersze i kolumny kwadratu?
-- Jak sprawdzisz rozmieszczenie każdego wariantu względem obu tych źródeł?
+- Ile razy każdy wariant występuje w poszczególnych wierszach i kolumnach?
+- Jak oceniasz wpływ wierszy i kolumn na wyniki na podstawie tabeli ANOVA?
 
 ### Plan doświadczenia (randomizacja) `jRol::plan`
 
-- Na którym poziomie doświadczenia losujesz przydział wariantów?
-- Jakie ograniczenia terenowe trzeba uwzględnić przed losowaniem, żeby plan dało się wykonać?
+- Ile poletek przydzielono każdemu wariantowi i jak to odpowiada planowanej liczbie powtórzeń?
+- Które przydziały na planie warto sprawdzić pod kątem ograniczeń terenowych?
 
 ### Układ losowanych bloków `jRol::rcbd`
 
-- Co sprawia, że jednostki w jednym bloku są do siebie podobne?
-- Dlaczego porównanie wariantów w obrębie bloku może być dokładniejsze niż porównanie bez blokowania?
+- Co uzasadnia połączenie tych poletek w jeden blok?
+- Co w tabeli ANOVA pokazuje, jak duże są różnice między blokami?
 
 ### Split-plot (zależny) `jRol::splitplot`
 
-- Który czynnik losowano na całych poletkach, a który na podpoletkach?
-- Co stanowi niezależne powtórzenie dla czynnika A (duże poletka), a co dla czynnika B (podpoletka)?
+- Które poletka traktujesz jako niezależne powtórzenia dla czynnika A, a które dla czynnika B?
+- Jak różnice między wariantami czynnika B zależą od poziomu czynnika A?
 
 ## Moduł wewnętrzny — jPomiar
 
 ### Budżet niepewności `jPomiar::budzet`
 
-- Jak sprowadzasz składowe podane w różnych postaciach do niepewności standardowych?
-- Ograniczenie której składowej najbardziej zmniejszyłoby niepewność wyniku i dlaczego?
+- Jak przeliczono składniki budżetu na niepewności standardowe przed ich połączeniem?
+- Który składnik ma największy udział w niepewności wyniku i jak duży jest ten udział?
 
 ### Kowariancja i elipsa 2D `jPomiar::elipsa`
 
-- Jak orientacja elipsy wiąże się ze znakiem kowariancji?
-- Jakie kombinacje zmian obu wielkości odpowiadają dłuższej osi elipsy?
+- Ile par pomiarów pozostało po pominięciu niepełnych wierszy?
+- Jak zinterpretujesz nachylenie elipsy w świetle obliczonej kowariancji?
 
 ### Powtarzane pomiary `jPomiar::powtorzenia`
 
-- Jakie warunki pozostawały stałe między powtórzeniami pomiaru?
-- Którego źródła błędu nie ograniczysz przez uśrednienie kolejnych powtórzeń?
+- Ile powtórzeń uwzględniono przy obliczaniu średniej po pominięciu braków?
+- Jak odróżnisz w wynikach rozrzut pojedynczych pomiarów od niepewności średniej?
 
 ### Propagacja niepewności `jPomiar::propagacja`
 
-- Na zmianę której wielkości wejściowej wynik jest najbardziej wrażliwy w punkcie pomiaru?
-- Jak zależność między wielkościami wejściowymi może zwiększyć lub zmniejszyć niepewność wyniku?
+- Która z mierzonych wielkości wnosi największy wkład do wariancji wyniku?
+- Jak sprawdzisz, czy w obliczeniach uwzględniono zależności między wielkościami wejściowymi?
 
 ## Moduł wewnętrzny — jWody
 
 ### Kontrola szeregu `jWody::hydrocheck`
 
-- Jak odróżnisz brak pomiaru od rzeczywistego zerowego przepływu?
-- Którą nietypową wartość warto porównać z zapisami z sąsiednich dni lub stacji i dlaczego?
+- Jak odróżnisz brakujące daty od dat zapisanych bez wyniku pomiaru?
+- Jak najdłuższa luka wpływa na wybór okresu do dalszej analizy?
 
 ### Przepływy charakterystyczne `jWody::hydroflow`
 
-- Jaki okres reprezentuje wybrany przepływ charakterystyczny i jak został wyznaczony?
-- Jak brak danych z okresu wezbrań wpłynąłby na różne przepływy charakterystyczne?
+- Które lata uwzględniono w obliczeniach po sprawdzeniu kompletności danych?
+- Jak zinterpretujesz różnicę między najniższym przepływem NNQ a średnią z rocznych minimów SNQ?
 
 ### Niżówki `jWody::hydrolow`
 
-- Co uzasadnia wybrany próg niżówki dla tej rzeki?
-- Jak krótki wzrost przepływu ponad próg może zmienić liczbę i długość rozpoznanych epizodów?
+- Na jakiej podstawie wyznaczono próg niżówki dla tej stacji i okresu?
+- Które niżówki mogły zostać skrócone przez lukę w danych lub granicę okresu obserwacji?
 
 ### Reżim i sezonowość `jWody::hydroregime`
 
-- W której części roku przepływy są zwykle najwyższe i jaki proces mógłby to wyjaśnić?
-- Jak rozpoznasz, czy sezonowy szczyt powtarza się co roku, czy wynika z kilku wyjątkowych wezbrań?
+- W których okresach roku przepływy są najwyższe według Twojego zestawienia?
+- Jak różni się kompletność danych w porównywanych częściach roku?
 
 ### Trendy i zmiany `jWody::hydrotrend`
 
-- Jak wybór roku początkowego i końcowego może wpłynąć na ocenę trendu?
-- Jak odróżnisz stopniową zmianę przepływów od jednorazowego przesunięcia po zmianie warunków pomiaru?
+- Jak zinterpretujesz nachylenie Sena w jednostkach badanej cechy na rok?
+- Jak oceniasz kierunek i dokładność oszacowania trendu na podstawie granic przedziału ufności?
 
 ## Ukryte na wstążce — jmv
 
 ### ANCOVA `jmv::ancova`
 
-- Dla jakiej wartości współzmiennej porównujesz grupy i czy każda grupa ma w jej pobliżu obserwacje?
-- Jak zmieni się sens tego porównania, jeśli proste w grupach mają różne nachylenia?
+- W jakim zakresie wartości współzmiennej masz pomiary we wszystkich porównywanych grupach?
+- Jak zinterpretujesz różnicę między grupami po uwzględnieniu współzmiennej?
 
 ### ANOVA `jmv::anova`
 
-- Jakie średnie porównujesz w wybranym teście F?
-- Którego wniosku o różnicy między konkretnymi grupami nie uzasadnia sam wynik testu ogólnego?
+- Jak zinterpretujesz wynik testu F dla wybranego czynnika?
+- Które porównania grup są potrzebne, żeby odpowiedzieć na Twoje pytanie?
 
 ### Jednoczynnikowa ANOVA (Kruskal–Wallis) `jmv::anovaNP`
 
-- Co oznacza wysoka średnia ranga w jednej z grup?
-- Kiedy różne kształty rozkładów utrudniają interpretację wyniku jako różnicy median?
+- Jak opiszesz różnice w położeniu wyników w grupach na podstawie ich rang?
+- Jak sprawdzisz, czy kształty rozkładów pozwalają opisać wynik testu jako różnicę median?
 
 ### Jednoczynnikowa ANOVA `jmv::anovaOneW`
 
-- Co jest niezależnym powtórzeniem w każdej grupie?
-- Jak połączenie nierównych liczebności i różnych wariancji wpływa na wybór wersji testu?
+- Ile niezależnych obserwacji uwzględniono w każdej grupie?
+- Jak różnice liczebności i rozrzutu w grupach wpłynęły na wybór wersji testu?
 
 ### ANOVA dla powtarzanych pomiarów `jmv::anovaRM`
 
-- Jak rozpoznajesz kolejne pomiary tej samej jednostki?
-- Które porównanie warunków najlepiej odpowiada na pytanie badawcze i dlaczego?
+- Dlaczego dla tych danych wybierasz analizę wariancji z powtarzanymi pomiarami?
+- Jak zinterpretujesz różnicę między wynikami w porównywanych warunkach?
 
 ### ANOVA dla powtarzanych pomiarów (Friedman) `jmv::anovaRMNP`
 
-- W obrębie jakiej jednostki nadajesz rangi w teście Friedmana?
-- Jaką informację o wielkości zmian tracisz, zastępując wyniki rangami?
+- Ile pełnych zestawów pomiarów weszło do testu Friedmana?
+- Jak duże są różnice między warunkami w pierwotnych jednostkach pomiaru?
 
 ### Próby niezależne `jmv::contTables`
 
-- Co gwarantuje, że jedna jednostka nie trafia do tabeli wielokrotnie?
-- Jak małe liczebności oczekiwane wpływają na wiarygodność przybliżenia rozkładem chi-kwadrat?
+- Na jakiej podstawie uznajesz obserwacje w tej tabeli za niezależne?
+- Jak oceniasz liczebności oczekiwane w komórkach pod kątem zastosowania testu χ²?
 
 ### Próby zależne `jmv::contTablesPaired`
 
-- Które komórki opisują zmianę kategorii między pomiarami?
-- Co oznacza przewaga zmian w jednym kierunku nad zmianami w przeciwnym kierunku?
+- W ilu parach kategoria zmieniła się między pomiarami? Jak odczytujesz to z tabeli?
+- O ile częściej obserwujesz zmianę w jednym kierunku niż w przeciwnym?
 
 ### Macierz korelacji `jmv::corrMatrix`
 
-- Które pary zmiennych zamierzasz interpretować na podstawie pytania badawczego?
-- Jak liczba przejrzanych korelacji wpływa na ryzyko znalezienia przypadkowo silnego związku?
+- Które dwie różne zmienne mają najsilniejszy związek według wybranego współczynnika?
+- Jak sprawdzisz, czy wszystkie korelacje obliczono na podstawie tych samych obserwacji?
 
 ### Zmienne ilościowe `jmv::descriptives`
 
-- Która miara najlepiej opisuje typową obserwację przy tym kształcie rozkładu?
-- Jak zmieni się opis rozproszenia po pominięciu najbardziej skrajnej wartości?
+- Która z obliczonych miar najlepiej opisuje typowy wynik? Dlaczego?
+- Jak oceniasz rozrzut wyników na podstawie obliczonych statystyk?
 
 ### Regresja liniowa `jmv::linReg`
 
-- Jakie znaczenie w tym badaniu ma przewidywana wartość przy wszystkich predyktorach równych zero?
-- Jaki układ reszt podważyłby przyjętą postać zależności?
+- Jak zinterpretujesz współczynnik wybranej zmiennej przy pozostałych zmiennych bez zmian?
+- [R²] Jaką część zmienności wyników wyjaśnia model według R²?
+- [RMSE] Jak oceniasz dokładność przewidywań na podstawie RMSE w jednostkach badanej cechy?
+- Jak sprawdzisz, w jakim zakresie model systematycznie zawyża lub zaniża wyniki?
+- [tylko AIC] Z jakim modelem możesz porównać obliczone AIC i jak zinterpretujesz różnicę?
+- [tylko BIC] Z jakim modelem możesz porównać obliczone BIC i jak zinterpretujesz różnicę?
+- [AIC i BIC] Z jakim modelem możesz porównać te wartości i jak ocenisz różnice w AIC i BIC?
 
 ### Dwie wartości `jmv::logRegBin`
 
-- Dla której kategorii odpowiedzi model wyznacza prawdopodobieństwo?
-- Jakie konsekwencje ma fałszywy alarm w porównaniu z przeoczeniem zdarzenia przy wyborze progu klasyfikacji?
+- Dla której kategorii odczytujesz przewidywane prawdopodobieństwo?
+- Jak oceniasz przydatność modelu do rozpoznawania badanego zdarzenia?
+- [tylko AIC] Z jakim modelem możesz porównać obliczone AIC i jak zinterpretujesz różnicę?
+- [tylko BIC] Z jakim modelem możesz porównać obliczone BIC i jak zinterpretujesz różnicę?
+- [AIC i BIC] Z jakim modelem możesz porównać te wartości i jak ocenisz różnice w AIC i BIC?
 
 ### Dwie wartości `jmv::propTest2`
 
-- Którą z dwóch kategorii traktujesz jako sukces i dlaczego?
-- Jak zmienisz proporcję odniesienia i kierunek hipotezy po zamianie kategorii?
+- Której kategorii dotyczy odsetek porównywany z wartością odniesienia?
+- O ile punktów procentowych zaobserwowany odsetek różni się od wartości odniesienia?
 
 ### N wartości `jmv::propTestN`
 
-- Jakie liczebności wynikają z zakładanych proporcji przy tej wielkości próby?
-- Co uzasadnia przyjęcie właśnie takiego rozkładu odniesienia dla tych kategorii?
+- Jak wyznaczysz oczekiwane liczebności z podanych proporcji i liczby obserwacji?
+- W których kategoriach obserwowane liczebności najbardziej odbiegają od oczekiwanych?
 
 ### Zmienne jakościowe `jmv::qualitative`
 
-- Czy jedna obserwacja może należeć do kilku kategorii i co to oznacza dla sumy odsetków?
-- Jakie różnice ukryłoby połączenie rzadkich kategorii w jedną grupę?
+- Które odpowiedzi uwzględniono przy obliczaniu odsetków dla poszczególnych kategorii?
+- Jak sprawdzisz, czy różne zapisy tej samej odpowiedzi nie tworzą osobnych kategorii?
 
 ### Prosta korelacja `jmv::simpleCorr`
 
-- Jaki rodzaj zależności mierzy wybrany współczynnik?
-- Jaki kształt związku mógłby dać współczynnik bliski zeru mimo wyraźnej zależności?
+- Jak zinterpretujesz znak i wartość obliczonego współczynnika korelacji?
+- Jak sprawdzisz, czy kształt związku odpowiada wybranemu współczynnikowi?
 
 ### Test t dla prób niezależnych `jmv::ttestIS`
 
-- Co w schemacie badania uzasadnia traktowanie grup jako niezależnych?
-- Jaką różnicę średnich otrzymujesz w jednostkach pomiaru i jakie ma ona znaczenie praktyczne?
+- Na jakiej podstawie uznajesz porównywane grupy za niezależne?
+- Jak duża jest różnica między grupami w jednostkach pomiaru i co oznacza w praktyce?
 
 ### Test t dla jednej próby `jmv::ttestOneS`
 
-- Jak uzasadnisz wybór średniej hipotetycznej bez odwoływania się do wyników tej próby?
-- Jak zmieni się statystyka t, jeśli podwoisz liczebność próby, zachowując średnią, odchylenie standardowe i wartość odniesienia?
+- Skąd pochodzi wartość hipotezy wpisana w ustawieniach testu?
+- O ile wynik odbiega od wartości hipotezy w jednostkach pomiaru?
 
 ### Test t dla prób zależnych `jmv::ttestPS`
 
-- Dlaczego kolejność odejmowania pomiarów ma znaczenie dla znaku statystyki t?
-- Dlaczego przy ocenie założenia normalności interesuje Cię rozkład różnic w parach?
+- Co uzasadnia połączenie tych pomiarów w pary?
+- Jakie cechy rozkładu różnic w parach wpłynęły na wybór testu?
 
 ## Ukryte na wstążce — scatr
 
 ### Wykres współrzędnych równoległych `scatr::parcoord`
 
-- Co reprezentuje jedna linia przechodząca przez wszystkie osie?
-- Które zależności staną się trudniejsze do zauważenia po zmianie kolejności osi?
+- Jakie wartości ma ta sama obserwacja na kolejnych osiach wykresu?
+- Między którymi sąsiednimi osiami najczęściej zmienia się kolejność obserwacji?
 
 ### Ridgeline Plot `scatr::ridge`
 
-- Które rozkłady różnią się głównie położeniem, a które kształtem?
-- Jak kolejność grup może sugerować trend, którego nie uzasadnia charakter zmiennej grupującej?
+- Które grupy mają najbardziej zbliżone rozkłady pod względem położenia i rozrzutu?
+- Jak sprawdzisz, czy różnice w kształcie krzywych nie wynikają ze sposobu wygładzania?
 
 ## Techniczne elementy jamovi
 
@@ -714,8 +779,8 @@ moduły wewnętrzne i analizy ukryte. Umieszczenie modułu w spisie nie instaluj
 
 ### Wagi `jmv::weights`
 
-- Co oznacza waga równa 3 dla pojedynczego wiersza w Twoich danych?
-- Jak wyjaśnisz różnicę między sumą wag a liczbą niezależnie zbadanych jednostek?
+- Które wiersze mają największą wagę i jak wpływają na wynik obliczeń?
+- Jak suma użytych wag ma się do liczby wierszy uwzględnionych w obliczeniach?
 
 ## Sprawdzenie i zastosowanie zmian
 

@@ -129,6 +129,42 @@ describe('Dobór pytań do wykonanej analizy', () => {
     it.each(['hist', 'box', 'qq', 'ecdf', 'lorenz'])('recognizes the plot %s', plot => {
         expect(labels('jEksplor::ilosciowe', { vars: ['X'], [plot]: true }, ['bez wykresów'])).toEqual([]);
     });
+    it.each(['jRegr::liniowa', 'jRegr::logistyczna'])('matches the information criteria switch in %s', key => {
+        const model = { dep: 'Y', covs: ['X'] };
+        expect(labels(key, model, ['AIC i BIC'])).toEqual([]);
+        expect(labels(key, { ...model, ic: true }, ['AIC i BIC'])).toEqual(['AIC i BIC']);
+    });
+    it.each(['jmv::linReg', 'jmv::logRegBin', 'jmv::logRegMulti', 'jmv::logRegOrd'])('separates criteria in %s', key => {
+        const selected = (aic: boolean, bic: boolean) => labels(key,
+            { dep: 'Y', blocks: [['X']], aic, bic }, ['tylko AIC', 'tylko BIC', 'AIC i BIC']);
+        expect(selected(false, false)).toEqual([]);
+        expect(selected(true, false)).toEqual(['tylko AIC']);
+        expect(selected(false, true)).toEqual(['tylko BIC']);
+        expect(selected(true, true)).toEqual(['AIC i BIC']);
+    });
+    it('matches probability, quantile and empirical data options independently', () => {
+        const names = ['prawdopodobieństwo', 'kwantyle', 'dane empiryczne'];
+        const key = 'distrACTION::Normaldistribution';
+        expect(labels(key, {}, names)).toEqual([]);
+        expect(labels(key, { DistributionFunction: true }, names)).toEqual([names[0]]);
+        expect(labels(key, { QuantileFunction: true, empVar: 'X' }, names)).toEqual(names.slice(1));
+    });
+    it('matches diagnostics to the selected test and available plots', () => {
+        const base = { vars: ['X'], group: 'G' };
+        const check = (options: object) => labels('jTestyT::ttesttwo', { ...base, ...options },
+            ['test t', 'normalność', 'Shapiro–Wilk', 'Q–Q', 'wykres grup']);
+        expect(check({ nonpar: true })).toEqual([]);
+        expect(check({ welch: true })).toEqual(['test t', 'normalność']);
+        expect(check({ student: true, norm: true })).toEqual(['test t', 'Shapiro–Wilk']);
+        expect(check({ student: true, norm: true, qq: true, plot: true })).toEqual(['test t', 'Q–Q', 'wykres grup']);
+        expect(labels('jTestyT::ttestpaired', { pairs: [{ i1: 'X', i2: 'Y' }], sign: true },
+            ['test t', 'Wilcoxon', 'test znaków'])).toEqual(['test znaków']);
+    });
+    it('shows only requested contingency table statistics', () => {
+        const options = { rows: 'X', cols: 'Y', pc: 'none', fisher: true, exp: true };
+        expect(labels('jCzest::tabela', options, ['procenty', 'chi-kwadrat', 'oczekiwane', 'Fisher', 'V Craméra']))
+            .toEqual(['oczekiwane', 'Fisher']);
+    });
     it('matches measures, model inputs and plot types', () => {
         for (const [stat, name] of [['mean', 'średnia'], ['median', 'mediana'], ['trimmed', 'średnia ucięta']])
             expect(labels('jCI::cionemean', { dep: 'X', stat }, ['średnia', 'mediana', 'średnia ucięta'])).toEqual([name]);
