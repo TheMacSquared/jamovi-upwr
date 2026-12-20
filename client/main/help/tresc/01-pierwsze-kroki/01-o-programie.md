@@ -32,6 +32,16 @@ Polecenia **Przenieś wyżej** i **Przenieś niżej** przesuwają cały wynik
 razem z komentarzami. Przy dłuższej liście możesz też przenieść wynik
 na początek lub koniec. Zapisz dokument **.omv**, aby zachować kolejność.
 
+## Notatnik
+
+Wybierz **Notatnik** obok Pomocy. Kliknij tytuł w spisie treści, aby
+przejść do wyniku. Analizy możesz przeciągać lub przesuwać strzałkami.
+Znak ✓ oznacza, że analiza ma komentarz.
+
+Aby zachować wniosek, kliknij **Dopisz do raportu** i zapisz dokument.
+Szkic pozostaje w otwartej karcie. Wybierz **Standardowy**, aby wrócić
+do pracy z danymi.
+
 ## Autorecenzja
 
 W nagłówku **Wyniki** wybierz **Autorecenzja**. W skórce **Kamień** ten

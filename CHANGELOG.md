@@ -14,6 +14,9 @@ zgodności modułów opcjonalnych: [`packaging/MODULES.md`](packaging/MODULES.md
   pojedynczej analizy. Pytania zależą od metody i jej ustawień. Student
   może dopisać własne odpowiedzi do raportu i zapisać je w dokumencie .omv.
   Panel jest dostępny przy Wynikach, a w skórce Kamień obok Pomocy.
+- Przełącznik **Standardowy / Notatnik** obok Pomocy pozwala przejść
+  do spisu treści raportu. W Notatniku można zmieniać tytuły, przeciągać
+  analizy i dopisywać wnioski do wyników.
 - Kolejność analiz w raporcie można zmieniać strzałkami przy tytułach
   oraz w menu kontekstowym **Analiza**. Wyniki przenoszą się razem
   z komentarzami, a dokument `.omv` zachowuje nową kolejność.

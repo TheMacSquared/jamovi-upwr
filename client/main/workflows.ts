@@ -1,4 +1,4 @@
-// Docker pilot. Results, options, annotations and saving belong to the document.
+// Results, options, annotations and saving belong to the document.
 import { h } from '../common/htmlelementcreator';
 import type Instance from './instance';
 import type { Analysis } from './analyses';

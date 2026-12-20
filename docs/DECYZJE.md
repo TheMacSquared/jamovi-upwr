@@ -1344,12 +1344,10 @@ Stan wdrożenia (2026-11-29, 1.5.0):
 - Nazwy Classic, Light (A) i Light dimmed zmieniono na Kamień, Papier
   i Grafit w ustawieniach i pomocy. Klucze pozostają bez zmian.
 
-### Zadanie 36 — Notatnik (test w Dockerze)
-- Osobny projekt Compose `los-tryby` i plik `docker/tryby.compose.yaml`.
-  Argument `VITE_LOS_TRYBY=1` w etapie klienta włącza import
-  `client/main/workflows.ts` z `client/main/main.ts`.
-  Standardowe kompilacje pozostają bez przełącznika. Tryb pracy i skórka
-  to niezależne ustawienia. Wybór trybu dotyczy bieżącego widoku.
+### Zadanie 36 — Notatnik (1.6.0)
+- `client/main/main.ts` włącza `client/main/workflows.ts` we wszystkich
+  kompilacjach. Tryb pracy i skórka to niezależne ustawienia.
+  Wybór trybu dotyczy bieżącego widoku.
 - Notatnik pokazuje spis analiz, umożliwia przejście do wyniku, zmianę tytułu,
   przenoszenie wierszy i dopisywanie wniosków. Znak ✓ oznacza obecność komentarza.
   Wniosek trafia do adnotacji po analizie, a gdy starszy dokument jej nie ma,
@@ -1362,7 +1360,7 @@ Stan wdrożenia (2026-11-29, 1.5.0):
 
 ### Zadanie 37 — Autorecenzja (od 1.6.0)
 - Panel w `client/main/review/panel.ts` działa w trybie standardowym, niezależnie
-  od skórki i dostępności testowego Notatnika. Reaguje na wybór, dodanie,
+  od skórki. Reaguje na wybór, dodanie,
   usunięcie i zmianę ustawień analizy. Przełącznik obok Pomocy pokazuje
   bieżący tryb. Autorecenzja bez licznika jest w nagłówku Wyników, a w skórce Kamień
   obok Pomocy. Otwarcie panelu wyróżnia przycisk.

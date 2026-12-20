@@ -328,7 +328,7 @@ wskazane dla niego w spisie. Nowe zadania i zmiany statusu wpisuj w
 | 33 | Paleta symboli w karcie „Edytuj” | klient | zrobione |
 | 34 | Wbudowana pomoc (przycisk „Pomoc”, F1, treść w Markdown) | klient | OTWARTE: etap 1 zrobiony; samouczki dalej |
 | 35 | Skórki Steinhaus i Akademia | klient | zrobione |
-| 36 | Notatnik i wnioski do analiz | klient, Docker | prototyp do testów w osobnym kontenerze |
+| 36 | Notatnik i wnioski do analiz | klient | zrobione w 1.6.0 |
 | 37 | Autorecenzja analiz w widoku standardowym | klient | zrobione w 1.6.0 |
 | 38 | [Edycja pytań Autorecenzji](client/main/review/PYTANIA.md) | klient | zrobione w 1.6.0 |
 | 39 | Dodatkowe poziomy autorecenzji | klient | TODO, poza 1.6.0 |

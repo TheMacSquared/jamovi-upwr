@@ -3,9 +3,6 @@ services:
   jamovi:
     container_name: ${COMPOSE_PROJECT_NAME}
     image: jupwr/${COMPOSE_PROJECT_NAME}:local
-    build:
-      args:
-        VITE_LOS_TRYBY: "1"
     ports: !override
       - "127.0.0.1:${LOS_PORT_PREFIX:-414}37:${LOS_PORT_PREFIX:-414}37"
       - "127.0.0.1:${LOS_PORT_PREFIX:-414}38:${LOS_PORT_PREFIX:-414}38"
