@@ -861,8 +861,4 @@ pre {
     [data-ui-tone="academia"] :is(h1, h2) {
         font-family: var(--los-serif);
     }
-
-    [data-ui-tone="laboratorium"] :is(h1, h2) {
-        color: var(--jupwr-bordo);
-    }
 }

@@ -12,7 +12,7 @@ export function setupReview(instance: Instance, results: ResultsView, launcher: 
     const select = h('select', { 'aria-label': 'Recenzowana analiza' });
     const content = h('div');
     const status = h('p', { role: 'status' });
-    panel.append(close, h('small', {}, 'LOS-stat　 /　 Test w Dockerze'), h('h2', {}, 'Autorecenzja'), select, content, status);
+    panel.append(close, h('h2', {}, 'Autorecenzja'), select, content, status);
     document.getElementById('main')!.append(panel);
     launcher.setAttribute('aria-controls', panel.id);
     let current: Analysis | undefined;
@@ -22,14 +22,13 @@ export function setupReview(instance: Instance, results: ResultsView, launcher: 
 
     function render() {
         const items = list();
-        launcher.textContent = items.length ? 'Autorecenzja · ' + items.length : 'Autorecenzja';
         if (panel.hidden)
             return;
         if (!current || !items.includes(current))
             current = items.at(-1);
         const a = current;
         const titles = items.map(item => item.options?.getHeading() || item.results?.title || item.name);
-        let review: Review = { subject: 'Utwórz analizę na wstążce lub otwórz przykład w menu „Tryby pracy”.', questions: [] as string[] };
+        let review: Review = { subject: 'Utwórz analizę na wstążce lub otwórz dokument z wynikami.', questions: [] as string[] };
         if (a) {
             if (!a.isReady || a.missingModule || (a.arbitraryCode && !a.enabled))
                 review.subject = 'Analiza jest wyłączona lub jeszcze niedostępna.';

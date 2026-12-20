@@ -711,5 +711,5 @@ LOS_PORT_PREFIX=415 docker compose -p los-review -f docker-compose.yaml -f docke
 LOS_PORT_PREFIX=415 docker compose -p los-review -f docker-compose.yaml -f docker/tryby.compose.yaml --profile main up -d jamovi
 ```
 
-Otwórz [wersję testową](http://localhost:41537/) i wybierz **Tryby pracy**.
+Otwórz [wersję testową](http://localhost:41537/) i wybierz **Autorecenzja** w nagłówku wyników lub obok Pomocy w skórce Kamień.
 Zmiany nie aktualizują odpowiedzi już dopisanych do raportów.

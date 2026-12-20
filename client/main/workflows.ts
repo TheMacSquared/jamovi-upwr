@@ -5,13 +5,10 @@ import type { Analysis } from './analyses';
 import type { RibbonView } from './ribbon';
 import type { SplitPanel } from './splitpanel';
 import type { ResultsView } from './results';
+import Menu from '../common/menu';
 import { setupReview } from './review/panel';
 import './workflows.css';
 
-const examples = [
-    ['Pszenica', 'Notatnik', '72 poletka · plon i wysokość'],
-    ['Woda', 'Przewodnik', '60 pomiarów · dwa stanowiska'],
-];
 const steps = ['Pytanie', 'Zmienne', 'Wynik', 'Wniosek'];
 const noteKey = 'results/desc/bottomText';
 
@@ -35,31 +32,47 @@ export function setupWorkflows(instance: Instance, ribbon: RibbonView, split: Sp
     const analyses = instance.analyses();
     const panel = h('aside', { id: 'los-workflow', 'aria-label': 'Tryb pracy' });
     split.before(panel);
-    const launcher = button('Tryby pracy', () => picker.showModal(), 'los-launch');
+    const launcher = h('button', { type: 'button', class: 'los-launch', title: 'Zmień tryb pracy' }, 'Standardowy');
+    const menu = new Menu(launcher, 1, { className: 'los-mode-menu' });
+    menu.setAttribute('aria-label', 'Tryb pracy');
+    menu.connect();
+    const modes = ['', 'Notatnik', 'Przewodnik'];
+    const items = modes.map(value => {
+        const item = button(value || 'Standardowy', () => {
+            menu.hide();
+            switchMode(value);
+            launcher.focus();
+        }, 'jmv-ribbon-menu-item');
+        item.setAttribute('role', 'menuitemradio');
+        item.setAttribute('aria-checked', String(!value));
+        menu.append(item);
+        return item;
+    });
+    launcher.onmousedown = event => event.preventDefault();
+    launcher.onclick = event => {
+        if (menu.isVisible()) {
+            menu.hide();
+            return;
+        }
+        const rect = launcher.getBoundingClientRect();
+        menu.show(getComputedStyle(launcher).direction === 'rtl' ? rect.right : rect.left,
+            rect.bottom + 4, { withMouse: event.detail > 0 });
+        if (!event.detail)
+            items[modes.indexOf(mode)].focus();
+    };
     ribbon.$header.querySelector('.jmv-ribbon-help')!.before(launcher);
-    const reviewButton = h('button', { type: 'button', class: 'los-launch' }, 'Autorecenzja');
-    launcher.after(reviewButton);
+    const reviewButton = h('button', { type: 'button', class: 'jupwr-card-button los-review-toggle' }, 'Autorecenzja');
+    const write = document.querySelector('#results .jupwr-write-button')!;
     const showReview = setupReview(instance, results, reviewButton);
-    const picker = h('dialog', { id: 'los-picker', 'aria-label': 'Tryby pracy' },
-        button('Zamknij', () => picker.close(), 'close'),
-        h('small', {}, 'LOS-stat　 /　 Test w Dockerze'),
-        h('h2', {}, 'Tryby pracy'),
-        h('p', {}, 'Bieżący dokument'),
-        button('Standardowy', () => switchMode('')),
-        button('Notatnik', () => switchMode('Notatnik')),
-        button('Przewodnik', () => switchMode('Przewodnik')),
-        h('p', {}, 'Gotowe przykłady · dane symulowane · nowa karta'));
-    for (const [file, mode, description] of examples) {
-        picker.append(h('a', { href: '/#open?path=/usr/lib/jamovi/test-data/los-demo-' + file + '.omv&temp=true&title=los-demo-' + file,
-            target: '_blank', rel: 'noopener' }, h('strong', {}, mode + ' · ' + file + '　↗'), description));
-    }
-    for (const [file, description] of [['Pszenica', 'ANOVA i korelacja Spearmana'], ['Woda', 'Dwie grupy i korelacja Pearsona']]) {
-        const name = 'los-review-' + file;
-        picker.append(h('a', { href: '/#open?path=/usr/lib/jamovi/test-data/' + name + '.omv&temp=true&title=' + name,
-            target: '_blank', rel: 'noopener' }, h('strong', {}, 'Autorecenzja · ' + file + '　↗'), description));
-    }
-    document.body.append(picker);
-
+    // Classic has no results header, so keep the action next to Help.
+    const placeReview = () => {
+        if (document.documentElement.dataset.uiStyle === 'classic')
+            launcher.after(reviewButton);
+        else
+            write.before(reviewButton);
+    };
+    placeReview();
+    new MutationObserver(placeReview).observe(document.documentElement, { attributeFilter: ['data-ui-style'] });
     let mode = '';
     let previous = split.mode;
     let current: Analysis | undefined;
@@ -98,7 +111,6 @@ export function setupWorkflows(instance: Instance, ribbon: RibbonView, split: Sp
     }
 
     function switchMode(next: string) {
-        picker.close();
         if (next === mode)
             return;
         if (!mode)
@@ -107,7 +119,8 @@ export function setupWorkflows(instance: Instance, ribbon: RibbonView, split: Sp
             showReview(false);
         reviewButton.hidden = !!next;
         mode = next;
-        launcher.textContent = mode || 'Tryby pracy';
+        launcher.textContent = mode || 'Standardowy';
+        items.forEach((item, index) => item.setAttribute('aria-checked', String(modes[index] === mode)));
         document.body.classList.toggle('los-working', !!mode);
         if (!mode) {
             follow?.disconnect();
@@ -213,7 +226,7 @@ export function setupWorkflows(instance: Instance, ribbon: RibbonView, split: Sp
     function render() {
         if (!mode)
             return;
-        panel.replaceChildren(h('small', {}, 'LOS-stat　 /　 Test w Dockerze'), h('h2', {}, mode));
+        panel.replaceChildren(h('h2', {}, mode));
         panel.dataset.mode = mode;
         const list = blocks();
         if (current && !list.includes(current))
@@ -268,7 +281,7 @@ export function setupWorkflows(instance: Instance, ribbon: RibbonView, split: Sp
             if (step)
                 panel.append(button('← Wstecz', () => { step--; render(); }));
         }
-        panel.append(h('hr'), button('Arkusz i pełne opcje', () => switchMode('')), button('Zmień tryb lub przykład', () => picker.showModal()));
+        panel.append(h('hr'), button('Arkusz i pełne opcje', () => switchMode('')));
     }
 
     analyses.on('analysisDeleted', render);
@@ -281,10 +294,4 @@ export function setupWorkflows(instance: Instance, ribbon: RibbonView, split: Sp
         if (mode && instance.get('selectedAnalysis'))
             switchMode('');
     });
-
-    const demo = examples.find(([name]) => instance.get('title') === 'los-demo-' + name);
-    if (['los-review-Pszenica', 'los-review-Woda'].includes(instance.get('title') || ''))
-        Promise.all(blocks().map(a => a.ready)).then(() => showReview(true));
-    if (demo)
-        Promise.all(blocks().map(a => a.ready)).then(() => switchMode(demo[1]));
 }

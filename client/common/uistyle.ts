@@ -12,7 +12,6 @@ const tones: Record<string, string> = {
     'a-dim': 'dim',
     steinhaus: 'steinhaus',
     academia: 'academia',
-    laboratorium: 'laboratorium',
 };
 export const UI_STYLES = [ UI_STYLE_CLASSIC, 'a', ...Object.keys(tones) ];
 

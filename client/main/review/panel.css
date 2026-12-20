@@ -7,19 +7,15 @@ body.los-reviewing #main-view { grid-area: 3 / 1; min-width: 0; }
 #los-review {
     grid-area: 3 / 2;
     padding: 22px;
-    background: #faf8f4;
-    border-inline-start: 1px solid #dcd5cf;
-    color: #233344;
+    border-inline-start: 1px solid var(--jupwr-line);
     overflow: auto;
-    font: 15px/1.45 system-ui, sans-serif;
     overflow-wrap: anywhere;
 }
 #los-review h2 { font-size: 24px; margin: 4px 0 16px; }
-#los-review small { color: #832034; font-weight: 650; }
 #los-review label { display: block; margin-top: 20px; font-weight: 500; }
 #los-review b {
     display: inline-block;
-    background: #832034;
+    background: var(--jupwr-bordo);
     color: white;
     margin-right: 8px;
     font-size: 13px;
@@ -28,23 +24,13 @@ body.los-reviewing #main-view { grid-area: 3 / 1; min-width: 0; }
     width: 21px;
     line-height: 21px;
 }
-#los-review select, #los-review textarea, #los-review button {
-    background: white;
-    color: inherit;
-    border: 1px solid #cfc8c0;
-    border-radius: 7px;
-    padding: 9px;
-    font: 400 14px/1.4 system-ui, sans-serif;
-    box-sizing: border-box;
-    cursor: pointer;
-}
 #los-review select, #los-review textarea, #los-review button.save { width: 100%; }
 #los-review textarea { display: block; margin-top: 8px; resize: vertical; cursor: text; }
 #los-review button:first-child { float: right; padding: 0 8px; font-size: 20px; }
-#los-review button.save { background: #11635d; color: white; margin-top: 20px; }
-#los-review p { font-size: 13px; color: #535b65; }
-#los-review p.subject { font-size: 15px; color: #11635d; font-weight: 600; }
-#los-review [role=status] { color: #832034; }
+#los-review button.save { background: var(--jupwr-bordo); color: white; margin-top: 20px; }
+#los-review p { font-size: 13px; color: var(--jupwr-text-muted); }
+#los-review p.subject { font-size: 15px; color: var(--jupwr-bordo); font-weight: 600; }
+#los-review [role=status] { color: var(--jupwr-bordo); }
 @media (max-width: 1180px) {
     html[data-ui-style] body .jmv-ribbon-header:has(.los-launch)::before { display: none; }
     html[data-ui-style] body .jmv-ribbon-header:has(.los-launch) .jmv-ribbon-tab { padding-inline: 8px; }

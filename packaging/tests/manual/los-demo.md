@@ -8,11 +8,10 @@ docker compose -p los-tryby -f docker-compose.yaml -f docker/tryby.compose.yaml 
 docker exec los-tryby sh -c 'mkdir -p /root/Documents/jupwr-test-audyt && cp --update=none /usr/lib/jamovi/test-data/los-demo-*.omv /root/Documents/jupwr-test-audyt/'
 ```
 
-W [instancji testowej](http://localhost:41437/) przycisk **Tryby pracy** obok
-**Pomocy** otwiera okno wyboru. Dolne przyciski otwierają przykłady w nowych
-kartach jako kopie tymczasowe. Pliki można też otworzyć bezpośrednio przez
-**Otwórz → Ten komputer → Dokumenty → jupwr-test-audyt**. W tym przypadku
-pracuje się na kopii z Dokumentów. Oryginały w obrazie zachowują dane symulowane.
+W [instancji testowej](http://localhost:41437/) otwórz plik przez
+**Otwórz → Ten komputer → Dokumenty → jupwr-test-audyt**.
+Z listy obok Pomocy wybierz tryb wskazany przy nazwie pliku.
+Zapisuj zmiany w kopii.
 
 ## Notatnik — los-demo-Pszenica.omv
 
@@ -34,7 +33,7 @@ pracuje się na kopii z Dokumentów. Oryginały w obrazie zachowują dane symulo
    tabeli średnie wynoszą około 18,4 i 17,0. Wcześniejszy wynik pozostaje.
 3. Dopisz wniosek, zapisz jako nowy plik OMV i otwórz go ponownie.
    Sprawdź obecność obu analiz oraz tekstu pod tabelą temperatury.
-4. Wybierz **Tryby pracy → Przewodnik** i **Całą próbę**. Dodana analiza
+4. Wybierz **Standardowy ▾ → Przewodnik** i **Całą próbę**. Dodana analiza
    powinna obejmować wszystkie 60 pomiarów bez podziału.
 
 Panel boczny służy do prostych analiz ilościowych. Kliknięcie wyniku

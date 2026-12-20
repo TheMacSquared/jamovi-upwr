@@ -124,7 +124,7 @@
     border-bottom-color: var(--jupwr-line);
 }
 
-:is([data-ui-tone="steinhaus"], [data-ui-tone="academia"], [data-ui-tone="laboratorium"]) :is(.silky-options-title, .silky-options-collapse-button) {
+:is([data-ui-tone="steinhaus"], [data-ui-tone="academia"]) :is(.silky-options-title, .silky-options-collapse-button) {
     color: var(--jupwr-bordo);
 }
 
@@ -136,17 +136,4 @@
     background: transparent;
     border-radius: 0;
     box-shadow: inset 0 1px var(--jupwr-line);
-}
-
-[data-ui-tone="laboratorium"] .silky-options-header {
-    background: var(--los-slate);
-}
-
-[data-ui-tone="laboratorium"] .silky-options-header .silky-options-title {
-    color: white;
-}
-
-[data-ui-tone="laboratorium"] .silky-sp-back-button:not(:hover) {
-    background: white;
-    color: var(--los-slate);
 }

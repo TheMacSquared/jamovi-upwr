@@ -1328,20 +1328,21 @@ Stan wdrożenia (2026-11-29, 1.5.0):
   Reference, Misc, Simulation), terminologia „wyliczona/wyliczana”. Test
   `helpcontent.test.ts` wykrywa zerwane łącza między stronami.
 
-### Zadanie 35: trzy warianty interfejsu LOS-stat — ZROBIONE
+### Zadanie 35: warianty interfejsu LOS-stat — ZROBIONE
 - Wybór w `client/main/ribbon/appmenu.ts` zapisuje istniejące ustawienie
-  `uiStyle`. Klucze `steinhaus`, `academia`, `laboratorium` w
+  `uiStyle`. Klucze `steinhaus` i `academia` w
   `client/common/uistyle.ts` korzystają z układu kart A. Domyślny pozostaje
   `a`. Klucze `classic` i `a-dim` zachowują swoje znaczenie.
 - `client/main/los-themes.css` korzysta z ikon `assets/jupwr-line` i logo
   z `docs/redesign/los-stat/final` bez prostokąta tła. Kolory definiuje
   `common/jupwr-colors.css`. Style opcji i wyników są w
   `analysisui/jupwr-ui-a.css` i `resultsview/main.css`.
-- Steinhaus łączy bordo ze złotym podkreśleniem zakładki. Academia ma
-  kremowe tło i szeryfowe nagłówki. W Laboratorium od 1200 px szerokości
-  kategorie analiz i wykresów zajmują boczny pasek. Menu otwierają się
-  obok niego (`ribbon/ribbonmenu.ts`). Pozostałe zakładki i wąskie okna
-  zachowują wstążkę poziomą. Paleta wykresów pozostaje osobnym ustawieniem.
+- Steinhaus łączy bordo ze złotym podkreśleniem zakładki. Akademia ma
+  kremowe tło i szeryfowe nagłówki.
+- Laboratorium wycofano z powodu kontrastu z białymi elementami analiz.
+  Zapisany klucz `laboratorium` wybiera domyślny Papier.
+- Nazwy Classic, Light (A) i Light dimmed zmieniono na Kamień, Papier
+  i Grafit w ustawieniach i pomocy. Klucze pozostają bez zmian.
 
 ### Zadanie 36 — Notatnik i Przewodnik (test w Dockerze)
 - Osobny projekt Compose `los-tryby` i plik `docker/tryby.compose.yaml`.
@@ -1356,17 +1357,19 @@ Stan wdrożenia (2026-11-29, 1.5.0):
   `jEksplor::ilosciowe` z jednym pomiarem i co najwyżej jednym podziałem.
   Obliczenia wykonuje R. Wnioski są adnotacjami `results/desc/bottomText`.
 - Dane symulowane i instrukcja testu w `packaging/tests/manual/los-demo*`.
-  Pliki otwierane z menu są kopiami tymczasowymi. W zwykłym programie
-  te same pliki OMV działają jako standardowe dokumenty.
+  Przykłady otwiera się z Dokumentów. Menu wstążki obok Pomocy zawiera wyłącznie
+  trzy tryby pracy. Panele korzystają z kolorów i typografii aktywnej skórki.
 
 ### Zadanie 37 — Autorecenzja (test w Dockerze)
 - Panel w `client/main/review/panel.ts` działa w zwykłym widoku instancji
   testowej z zadania 36, niezależnie od skórki. Reaguje na wybór, dodanie,
-  usunięcie i zmianę ustawień analizy. Licznik oznacza liczbę analiz.
+  usunięcie i zmianę ustawień analizy. Przełącznik obok Pomocy pokazuje
+  bieżący tryb. Autorecenzja bez licznika jest w nagłówku Wyników, a w skórce Kamień
+  obok Pomocy. Otwarcie panelu wyróżnia przycisk.
 - `review/questions.ts` dobiera pytania na podstawie klucza modułu, analizy
   i opcji. Reguły szczegółowe obejmują `jANOVA::anova`, `jTestyT::ttesttwo`,
-  `jRegr::korelacja` oraz `jEksplor::ilosciowe`. Pozostałe analizy mają
-  pytania ogólne. Panel nie ocenia odpowiedzi ani nie interpretuje wartości p.
+  `jRegr::korelacja` oraz `jEksplor::ilosciowe`. Pozostałe analizy z katalogu mają
+  własne pytania bezwarunkowe. Panel nie ocenia odpowiedzi ani nie interpretuje wartości p.
 - Szkice żyją w karcie. Świadome dopisanie odpowiedzi w obsługiwanej analizie
   rozszerza jej adnotację `results//topText`. Wpisy pozostają w raporcie
   po zmianie opcji. Przykłady i test w `packaging/tests/manual/los-review*`.

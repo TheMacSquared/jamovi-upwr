@@ -140,12 +140,11 @@ export class AppMenuButton extends EventDistributor {
         $content.append($uiStyle);
         $uiStyle.append(h('div', { id: uiStyleId }, _('Interface')));
         this.$uiStyleList = h('select', { 'aria-labelledby': uiStyleId, class: 'jmv-ui-style-list' },
-            selectOption('classic', _('Classic')),
-            selectOption('a', _('Light (A)')),
-            selectOption('a-dim', _('Light, dimmed')),
+            selectOption('classic', 'Kamień'),
+            selectOption('a', 'Papier'),
+            selectOption('a-dim', 'Grafit'),
             selectOption('steinhaus', 'Steinhaus'),
-            selectOption('academia', 'Academia'),
-            selectOption('laboratorium', 'Laboratorium'));
+            selectOption('academia', 'Akademia'));
         $uiStyle.append(this.$uiStyleList);
         this.$uiStyleList.addEventListener('click', event => event.stopPropagation());
         this.$uiStyleList.addEventListener('change', () => {

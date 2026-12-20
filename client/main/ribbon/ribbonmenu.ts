@@ -440,10 +440,9 @@ class RibbonMenu extends HTMLElement implements RibbonItem {
     positionMenu(fromMouse=false) {
         const rect = this.getBoundingClientRect();
         const style = getComputedStyle(this);
-        const side = style.getPropertyValue('--los-menu-side').trim() === 'inline';
         const rtl = style.direction === 'rtl';
-        const x = (side !== rtl ? rect.right : rect.left) + window.scrollX;
-        const y = (side ? rect.top : rect.bottom) + window.scrollY;
+        const x = (rtl ? rect.right : rect.left) + window.scrollX;
+        const y = rect.bottom + window.scrollY;
 
         this.menu.show(x, y, { withMouse: fromMouse });
     }

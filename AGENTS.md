@@ -244,10 +244,10 @@ Facetowanie histogramów obsługuje „Podziel według”, a przedziały ufnośc
   tokeny `--jupwr-*` w client/common/jupwr-colors.css (bordo, powierzchnie,
   ciepłe szarości karty opcji, linie, tekst), kolory wykresów osobno
   w jmvcore/R/themes.R
-- Sześć wariantów w ustawieniu „Wygląd interfejsu” (Interface) — Classic,
-  Light (A), Light dimmed, Steinhaus, Academia i Laboratorium (zadanie 35).
+- Pięć wariantów w ustawieniu „Wygląd interfejsu” (Interface) — Kamień (Classic),
+  Papier (Light), Grafit (Light dimmed), Steinhaus i Akademia (zadanie 35).
   Warianty kart korzystają z data-ui-style="a" i opcjonalnego data-ui-tone.
-  Od 1.5.0 domyślny jest Light (`UI_STYLE_DEFAULT` w uistyle.ts); wybór
+  Od 1.5.0 domyślny jest Papier (`UI_STYLE_DEFAULT` w uistyle.ts); wybór
   użytkownika, także Classic, jest zapisany w ustawieniach i ma pierwszeństwo.
   Mechanizm: client/common/uistyle.ts (atrybut html[data-ui-style] w oknie
   i w ramkach opcji/wyników), style A w client/{main,analysisui}/jupwr-ui-a.css,
@@ -327,7 +327,7 @@ wskazane dla niego w spisie. Nowe zadania i zmiany statusu wpisuj w
 | 32 | Wyniki rozkładów jako liczby (format liczb z ustawień) | distrACTION | zrobione |
 | 33 | Paleta symboli w karcie „Edytuj” | klient | zrobione |
 | 34 | Wbudowana pomoc (przycisk „Pomoc”, F1, treść w Markdown) | klient | OTWARTE: etap 1 zrobiony; samouczki dalej |
-| 35 | Skórki Steinhaus, Academia i Laboratorium | klient | zrobione |
+| 35 | Skórki Steinhaus i Akademia | klient | zrobione |
 | 36 | Notatnik i Przewodnik na danych jEksplor | klient, Docker | prototyp do testów w osobnym kontenerze |
 | 37 | Autorecenzja analiz w widoku standardowym | klient, Docker | prototyp do testów |
 | 38 | [Edycja pytań Autorecenzji](client/main/review/PYTANIA.md) | klient | zrobione w prototypie |
