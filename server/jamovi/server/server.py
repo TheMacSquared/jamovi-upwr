@@ -7,6 +7,7 @@ import re
 import json
 import logging
 import threading
+import socket
 import asyncio
 from asyncio import create_task
 from urllib.parse import urlparse, quote
@@ -93,6 +94,16 @@ def module_help_picture_path(help_dir: str, filename: str) -> str | None:
     if not path.lower().endswith(HELP_PICTURE_TYPES) or not os.path.isfile(path):
         return None
     return path
+
+
+async def _listen(runner: web.AppRunner, host: str, port: int) -> None:
+    if host == '' and port == 0:
+        # asyncio would pick one port for ipv4, and another for ipv6. we only
+        # announce one, so it has to be the same for both
+        with socket.socket() as sock:
+            sock.bind((host, port))
+            port = sock.getsockname()[1]
+    await web.TCPSite(runner, host, port).start()
 
 
 class _Handlers:
@@ -950,7 +961,7 @@ class Server:
                 r = web.AppRunner(app)
                 await r.setup()
                 runners.append(r)
-                await web.TCPSite(r, self._host, p).start()
+                await _listen(r, self._host, p)
             port_a = int(runners[0].addresses[0][1])
             port_b = int(runners[1].addresses[0][1])
             port_c = int(runners[2].addresses[0][1])
@@ -963,7 +974,7 @@ class Server:
             runner = web.AppRunner(root_app)
             await runner.setup()
             runners.append(runner)
-            await web.TCPSite(runner, self._host, port_a).start()
+            await _listen(runner, self._host, port_a)
             port_a = port_b = port_c = int(runner.addresses[0][1])
 
         else:  # separate_by == 'host'
@@ -977,7 +988,7 @@ class Server:
             runner = web.AppRunner(dispatch_app)
             await runner.setup()
             runners.append(runner)
-            await web.TCPSite(runner, self._host, port_a).start()
+            await _listen(runner, self._host, port_a)
             port_a = port_b = port_c = int(runner.addresses[0][1])
 
         roots = self._roots
