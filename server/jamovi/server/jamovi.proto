@@ -43,6 +43,7 @@ message AnalysisRequest {
         RENDER = 4;
         SAVE = 5;
         DELETE = 6;
+        MOVE = 8;
         DUPLICATE = 7;
     }
 
@@ -62,6 +63,7 @@ message AnalysisRequest {
     string i18n = 19;
     bool arbitraryCode = 20;
     bool enabled = 21;
+    repeated int32 analysisOrder = 23; // MOVE response, including annotations
     int32 maxDurationSeconds = 22;
 }
 

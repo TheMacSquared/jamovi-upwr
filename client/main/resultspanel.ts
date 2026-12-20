@@ -125,6 +125,18 @@ class ResultsPanel extends EventDistributor {
         });
 
         this.resources = { };
+        let lastWidth = 0;
+        new ResizeObserver(() => {
+            const width = this.clientWidth;
+            if (!width || width === lastWidth)
+                return;
+            lastWidth = width;
+            this.style.setProperty('--los-panel-width', width + 'px');
+            for (const resource of Object.values(this.resources)) {
+                if (resource.loaded && resource.$container.querySelector('.los-result-move'))
+                    resource.iframe.contentWindow?.postMessage({ type: 'moveControls', data: width }, this.iframeUrl);
+            }
+        }).observe(this);
 
         this.iframeUrl = iframeUrl;
 
@@ -132,6 +144,7 @@ class ResultsPanel extends EventDistributor {
 
         let analyses = this.model.analyses();
         analyses.on('analysisCreated', this._analysisCreated, this);
+        analyses.on('analysesReordered', this._reorderResults, this);
         analyses.on('analysisDeleted', this._analysisDeleted, this);
         analyses.on('analysisResultsChanged', this._resultsEvent, this);
         analyses.on('analysisAnnotationChanged', this._annotationEvent, this);
@@ -307,6 +320,8 @@ class ResultsPanel extends EventDistributor {
         };
 
         this.resources[analysis.id] = resources;
+        if (!isEmptyAnalysis)
+            this._updateMoveButtons();
 
         iframe.addEventListener('load', () => {
             this._sendI18nDef(resources);
@@ -358,6 +373,61 @@ class ResultsPanel extends EventDistributor {
         });
     }
 
+    private _updateMoveButtons() {
+        const list = this.model.analyses().movable();
+        list.forEach((analysis, index) => {
+            const resource = this.resources[analysis.id];
+            if (!resource)
+                return;
+            const container = resource.$container;
+            let controls = container.querySelector<HTMLElement>('.los-result-move');
+            const visible = list.length > 1;
+            if (visible !== !!controls && resource.loaded)
+                resource.iframe.contentWindow?.postMessage({ type: 'moveControls', data: visible ? this.clientWidth : 0 }, this.iframeUrl);
+            if (!visible) {
+                controls?.remove();
+                return;
+            }
+            if (!controls) {
+                controls = h('div', { class: 'los-result-move' });
+                for (const step of [-1, 1]) {
+                    const label = step < 0 ? 'Przenieś analizę wyżej' : 'Przenieś analizę niżej';
+                    const button = h('button', { type: 'button', title: label, 'aria-label': label }, step < 0 ? '↑' : '↓');
+                    button.onkeydown = event => event.stopPropagation();
+                    button.onclick = event => {
+                        event.stopPropagation();
+                        const position = this.model.analyses().movable().indexOf(analysis);
+                        if (position >= 0)
+                            this.model.moveAnalysis(analysis.id, position + step);
+                    };
+                    controls.append(button);
+                }
+                container.append(controls);
+            }
+            const [up, down] = controls.querySelectorAll('button');
+            up.disabled = index === 0;
+            down.disabled = index === list.length - 1;
+        });
+    }
+
+    _reorderResults(id: number) {
+        // Move only the affected frames. moveBefore keeps the iframe document alive.
+        const nodes = Array.from(this.model.analyses()).map(a => this.resources[a.id]?.$container).filter(Boolean);
+        let next: Element = this._refsTable;
+        for (const node of nodes.reverse()) {
+            if (node.nextElementSibling !== next) {
+                if (typeof this.moveBefore === 'function')
+                    this.moveBefore(node, next);
+                else
+                    this.insertBefore(node, next);
+            }
+            next = node;
+        }
+        this._updateRefs();
+        this._updateMoveButtons();
+        this.resources[id]?.$container.scrollIntoView({ block: 'nearest' });
+    }
+
     _analysisDeleted(analysis) {
         this._updateRefs();
         let resources = this.resources[analysis.id];
@@ -378,6 +448,7 @@ class ResultsPanel extends EventDistributor {
             }, 400);
         }
         delete this.resources[analysis.id];
+        this._updateMoveButtons();
     }
 
     deepEqual(a, b) {
@@ -525,6 +596,7 @@ class ResultsPanel extends EventDistributor {
                 refsMode: this.model.settings().getSetting('refsMode', 'bottom'),
                 isEmpty: resources.isEmpty,
                 hasTitle: resources.hasTitle,
+                moveControls: resources.$container.querySelector('.los-result-move') ? this.clientWidth : 0,
                 selected: newSelected === null ? null : newSelected === analysis,
                 annotationSelected: newSelected instanceof Analysis ? newSelected.name === 'empty' : false,
                 editState: this.model.get('editState')
@@ -800,6 +872,18 @@ class ResultsPanel extends EventDistributor {
         for (let entry of data.entries) {
             let address = entry.address.slice();
             let options = entry.options.slice();
+            if (address.length === 0) {
+                const list = this.model.analyses().movable();
+                const i = list.findIndex(a => a.id === Number(id));
+                if (i > 0)
+                    options.push({ name: 'moveUp', label: 'Przenieś wyżej', splitter: true });
+                if (i > 1)
+                    options.push({ name: 'moveFirst', label: 'Przenieś na początek' });
+                if (i >= 0 && i < list.length - 1)
+                    options.push({ name: 'moveDown', label: 'Przenieś niżej', splitter: i === 0 });
+                if (i >= 0 && i < list.length - 2)
+                    options.push({ name: 'moveLast', label: 'Przenieś na koniec' });
+            }
             if (address.length === 0)
                 options.push({ name: 'remove', label: _('Remove'), splitter: true });
             address.unshift(id);
@@ -1262,6 +1346,14 @@ class ResultsPanel extends EventDistributor {
                     await host.triggerDownload(url);
                 }
             }
+        }
+        else if (['moveUp', 'moveDown', 'moveFirst', 'moveLast'].includes(event.op)) {
+            if (this._menuId == null || !this.resources[this._menuId]) return;
+            const id = this.resources[this._menuId].id;
+            const list = this.model.analyses().movable();
+            const index = list.findIndex(a => a.id === id);
+            const targets: Record<string, number> = { moveUp: index - 1, moveDown: index + 1, moveFirst: 0, moveLast: list.length - 1 };
+            await this.model.moveAnalysis(id, targets[event.op]);
         }
         else if (event.op === 'duplicate') {
             let parentId = this.resources[this._menuId].id;

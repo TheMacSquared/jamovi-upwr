@@ -5,7 +5,24 @@ Do wersji 1.4.3 dystrybucja nazywała się jUPWR; od 1.5.0 nazywa się LOS-stat
 jamovi (plik `version`). Rejestr modułów i macierz
 zgodności modułów opcjonalnych: [`packaging/MODULES.md`](packaging/MODULES.md).
 
-## 1.5.2 — do wydania (linia latest, jamovi 28.17 z poprawkami z 28.18–28.19)
+## 1.6.0 — 2026-12-20 (linia latest, jamovi 28.17 z poprawkami z 28.18–28.19)
+
+- Wygląd interfejsu obejmuje Kamień, Papier (domyślny), Grafit, Steinhaus
+  i Akademię. Wcześniejsze wybory zachowują swoje ustawienia. Po wycofaniu
+  testowego Laboratorium program wybiera Papier.
+- Autorecenzja pomaga uzasadnić wybór metody i interpretację wyników
+  pojedynczej analizy. Pytania zależą od metody i jej ustawień. Student
+  może dopisać własne odpowiedzi do raportu i zapisać je w dokumencie .omv.
+  Panel jest dostępny przy Wynikach, a w skórce Kamień obok Pomocy.
+- Kolejność analiz w raporcie można zmieniać strzałkami przy tytułach
+  oraz w menu kontekstowym **Analiza**. Wyniki przenoszą się razem
+  z komentarzami, a dokument `.omv` zachowuje nową kolejność.
+- Poprawiono dobór pytań Autorecenzji do ustawień analizy, m.in. dla ANOVA
+  i statystyk opisowych. Pytania pojawiają się po skonfigurowaniu analizy.
+- Przycisk zamykania opcji analizy ma równy, okrągły obrys zaznaczenia.
+- Moduły wbudowane i opcjonalne zachowują wersje z 1.5.2.
+
+## 1.5.2 — wcześniejsze zmiany (linia latest, jamovi 28.17 z poprawkami z 28.18–28.19)
 
 Moduły: jCzest 0.3.0, scatr 2.9.18 (zmienione); pozostałe wbudowane jak w 1.5.1.
 jRISK 0.4.15 i jSpace 0.3.6 (opcjonalne `.jmo`, do zbudowania pod 1.5.2).

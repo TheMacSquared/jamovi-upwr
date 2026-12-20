@@ -1,6 +1,6 @@
 # Autorecenzja w LOS-stat
 
-Ten plik zawiera pytania dla studenta. Program pobiera je podczas budowania wersji testowej.
+Ten plik zawiera pytania dla studenta. Program pobiera je podczas budowania klienta.
 
 ## Jak edytować
 
@@ -16,8 +16,8 @@ ogranicza pytanie do wskazanego ustawienia. Skopiuj ją z innego wiersza **tej s
 Możesz użyć jej wielokrotnie. Nowy rodzaj warunku wymaga zmiany w [questions.ts](questions.ts).
 Własne uwagi zaczynaj od `>`. Student widzi wyłącznie tekst pytań, bez formatowania Markdown.
 
-Gotowe zestawy warunkowe znajdziesz w sekcjach **Zmienne ilościowe**, **Dwie grupy** w testach t,
-**ANOVA** i **Korelacja** w regresji. Dalsze sekcje obejmują wykresy, moduły opcjonalne,
+Warunki znajdziesz m.in. przy ANOVA, przedziałach dla średniej, regresji i wykresach.
+Analizy oparte na samych parametrach mogą pokazać pytania bez wyboru kolumn. Dalsze sekcje obejmują wykresy, moduły opcjonalne,
 moduły wewnętrzne i analizy ukryte. Umieszczenie modułu w spisie nie instaluje go w programie.
 
 ## Zestaw wspólny
@@ -125,8 +125,12 @@ moduły wewnętrzne i analizy ukryte. Umieszczenie modułu w spisie nie instaluj
 
 ### Średnia `jCI::cionemean`
 
-- Średnią jakiej populacji próbujesz oszacować na podstawie tej próby?
-- Dlaczego przedział dla średniej może być wąski mimo dużych różnic między pojedynczymi wynikami?
+- [średnia] Średnią jakiej populacji próbujesz oszacować na podstawie tej próby?
+- [mediana] Co oznacza mediana w badanej populacji i dlaczego chcesz oszacować właśnie ją?
+- [mediana] Jak przesunięcie kilku największych wyników jeszcze wyżej wpłynęłoby na medianę próby?
+- [średnia ucięta] Które obserwacje pomijasz przy wybranym stopniu obcięcia i jak uzasadniasz ten wybór?
+- [średnia ucięta] Jak zmienia się interpretacja oszacowania po odrzuceniu skrajnych wartości z obu końców próby?
+- [średnia] Dlaczego przedział dla średniej może być wąski mimo dużych różnic między pojedynczymi wynikami?
 
 ### Średnia różnic `jCI::cipairedmeans`
 
@@ -177,6 +181,10 @@ moduły wewnętrzne i analizy ukryte. Umieszczenie modułu w spisie nie instaluj
 
 - Co stanowi jedną niezależną obserwację? Czy pomiary można połączyć w pary lub serie?
 - [rangowy] Co porównuje wybrany test rangowy? Jak na interpretację wpływają różne kształty rozkładów?
+- [Dunn] Które różnice między grupami można uzasadnić porównaniami Dunna po poprawce Holma?
+- [rangowy] Co o sile związku mówi ε² i jak oceniasz jego znaczenie w tym badaniu?
+- [ART] Co w tej analizie oznacza efekt czynnika po wyrównaniu danych i zastąpieniu ich rangami?
+- [porównania ART] Jakie wnioski o parach grup uzasadniają porównania na rangach i czego nie mówią o różnicach w jednostkach pomiaru?
 - [Welch] Dlaczego wybrano wariant Welcha? Którego problemu w projekcie badania on nie rozwiąże?
 - [jednorodność włączona] Włączono ocenę jednorodności wariancji. Co poza wartością p mówi o rozrzucie w grupach?
 - [jednorodność wyłączona] Na jakiej podstawie oceniasz, czy rozrzut w grupach jest podobny?
@@ -212,8 +220,10 @@ moduły wewnętrzne i analizy ukryte. Umieszczenie modułu w spisie nie instaluj
 
 ### Regresja liniowa `jRegr::liniowa`
 
-- Jaką zmianę średniego wyniku przewiduje model przy wzroście wybranego predyktora o jednostkę i co pozostaje stałe?
-- Dla jakich wartości predyktora przewidywanie wymaga już ekstrapolacji?
+- [ilościowe] Jaką zmianę średniego wyniku przewiduje model przy wzroście wybranego predyktora ilościowego o jednostkę i co pozostaje stałe?
+- [jakościowe] Które kategorie porównuje wybrany współczynnik i co oznacza jego znak?
+- [tylko jakościowe] Jak zmiana kategorii odniesienia wpłynie na współczynniki i przewidywane wartości dla poszczególnych grup?
+- [tylko ilościowe] Dla jakich wartości predyktora przewidywanie wymaga już ekstrapolacji?
 
 ### Regresja logistyczna — dwie kategorie `jRegr::logistyczna`
 
@@ -271,7 +281,7 @@ moduły wewnętrzne i analizy ukryte. Umieszczenie modułu w spisie nie instaluj
 
 ### Analiza głównych składowych `jmv::pca`
 
-- Jak jednostki pomiaru zmiennych mogą wpłynąć na pierwszą składową?
+- Co stanie się z pierwszą składową, jeśli wszystkie wartości jednej zmiennej pomnożysz przez 100, jak przy zamianie metrów na centymetry? Jak to uzasadnisz na podstawie macierzy użytej w analizie?
 - Które cechy obserwacji najtrudniej będzie odtworzyć po ograniczeniu liczby składowych?
 
 ### Analiza rzetelności `jmv::reliability`
@@ -332,8 +342,10 @@ moduły wewnętrzne i analizy ukryte. Umieszczenie modułu w spisie nie instaluj
 
 ### Wykres słupkowy (zmienna jakościowa) `scatr::stackbar`
 
-- Co stanowi całość, do której odnosisz wielkość wybranej kategorii?
-- Które porównanie utrudnia brak wspólnej linii początkowej segmentów?
+- [liczebności] Co dokładnie zlicza każdy słupek i jak wielkość próby wpływa na porównanie kategorii?
+- [procenty] Co stanowi całość, do której odnosisz udział wybranej kategorii?
+- [obok siebie] Jak zmieniłby się wniosek z porównania słupków, gdyby zamiast liczebności pokazać odsetki lub odwrotnie?
+- [segmenty] Jak odczytasz udział wybranego segmentu, jeśli jego początek nie leży na zerze osi?
 
 ### Mapa drzewa `scatr::treemap`
 
@@ -420,7 +432,7 @@ moduły wewnętrzne i analizy ukryte. Umieszczenie modułu w spisie nie instaluj
 
 ### Mapa ciepła `scatr::heatmap`
 
-- Jakiej wartości odpowiada środek skali barw i co oznacza w tych danych?
+- Jakie wartości reprezentują oba krańce skali barw i co oznaczają w tych danych?
 - Które widoczne skupienia kolorów zależą od kolejności wierszy lub kolumn?
 
 ### Wykres sześciokątny (hexbin) `scatr::hexbin`
@@ -437,8 +449,12 @@ moduły wewnętrzne i analizy ukryte. Umieszczenie modułu w spisie nie instaluj
 
 ### Wykres warstwowy `scatr::area`
 
-- Jaką wielkość odczytujesz z grubości wybranej warstwy?
-- Jak odróżnisz wzrost tej warstwy od przesunięcia jej przez warstwy poniżej?
+- [jedna seria] Jaką wielkość przedstawia wysokość wypełnienia w wybranym punkcie osi poziomej?
+- [jedna seria] Jakie założenie o zmianach między pomiarami sugeruje ciągłe wypełnienie wykresu?
+- [nakładany] W których miejscach jedna seria może zasłaniać drugą i jak to wpływa na odczyt?
+- [nakładany] Co oznacza przecięcie górnych granic dwóch obszarów?
+- [skumulowany] Jaką wielkość odczytujesz z grubości wybranej warstwy?
+- [skumulowany] Jak odróżnisz wzrost tej warstwy od przesunięcia jej przez warstwy poniżej?
 
 ### Wykres liniowy `scatr::jmvline`
 
@@ -472,7 +488,8 @@ moduły wewnętrzne i analizy ukryte. Umieszczenie modułu w spisie nie instaluj
 ### Modele czasu życia `jRISK::lifetime`
 
 - Od jakiego momentu liczysz czas życia i co uznajesz za awarię?
-- Co wiesz o czasie życia obiektu, który nadal działał w chwili zakończenia obserwacji?
+- [parametry] Jakie założenie o zmianie ryzyka awarii w czasie wynika z wybranego rozkładu i jego parametrów?
+- [dane] Co wiesz o czasie życia obiektu, który nadal działał w chwili zakończenia obserwacji?
 
 ### Niezawodność systemów `jRISK::relsystem`
 
@@ -531,7 +548,7 @@ moduły wewnętrzne i analizy ukryte. Umieszczenie modułu w spisie nie instaluj
 ### Split-plot (zależny) `jRol::splitplot`
 
 - Który czynnik losowano na całych poletkach, a który na podpoletkach?
-- Dlaczego liczba podpoletek nie wyznacza liczby niezależnych powtórzeń czynnika głównego?
+- Co stanowi niezależne powtórzenie dla czynnika A (duże poletka), a co dla czynnika B (podpoletka)?
 
 ## Moduł wewnętrzny — jPomiar
 

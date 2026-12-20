@@ -437,6 +437,26 @@ class Analyses extends GroupBatchingEventEmittier {
         return null;
     }
 
+    movable() {
+        return this._analyses.filter(a => a.hasUserOptions() && !(a.ns === 'jmv' && a.name === 'weights'));
+    }
+
+    applyOrder(ids: number[], movedId: number) {
+        // Keep locally created analyses awaiting their server response in place.
+        const byId = new Map(this._analyses.map(a => [a.id, a]));
+        const order = ids.map(id => byId.get(id)).filter((a): a is Analysis => !!a);
+        const known = new Set(order);
+        let cursor = 0;
+        this._analyses = this._analyses.map((current, index) => {
+            const a = known.has(current) ? order[cursor++] : current;
+            a.index = index;
+            if (a.results)
+                a.results.index = index + 1;
+            return a;
+        });
+        this.trigger('analysesReordered', movedId);
+    }
+
     indexOf(id: number) : number {
         if (id > 0) {
             for (let i = 0; i < this._analyses.length; i++) {

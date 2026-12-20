@@ -1,4 +1,4 @@
-# Notatnik i Przewodnik w Dockerze
+# Notatnik w Dockerze
 
 Z katalogu głównego repozytorium (Compose z obsługą `!override`)
 
@@ -10,32 +10,18 @@ docker exec los-tryby sh -c 'mkdir -p /root/Documents/jupwr-test-audyt && cp --u
 
 W [instancji testowej](http://localhost:41437/) otwórz plik przez
 **Otwórz → Ten komputer → Dokumenty → jupwr-test-audyt**.
-Z listy obok Pomocy wybierz tryb wskazany przy nazwie pliku.
+Kliknij obok Pomocy **Notatnik**.
 Zapisuj zmiany w kopii.
 
-## Notatnik — los-demo-Pszenica.omv
+## Zmiana kolejności i wnioski
 
-1. W 72 obserwacjach są trzy odmiany po 24 poletka. Pierwszy blok zawiera
-   plon (t/ha), tabelę i wykres pudełkowy. Średnie wynoszą 4,58, 5,30 i 5,85.
-2. W spisie wybierz wysokość roślin (cm). Włącz wykres pudełkowy obok
-   histogramu. Pierwszy blok powinien zachować swoje ustawienia.
-3. Wpisz wniosek i kliknij **Dopisz pod tabelą**. Wybierz inny blok,
-   a następnie wróć. Tekst powinien pozostać przy drugiej tabeli.
-4. W sekcji **Nowy blok opisowy** wybierz pomiar bez podziału i dodaj
-   analizę. W nowej tabeli powinno być 72 obserwacji.
-
-## Przewodnik — los-demo-Woda.omv
-
-1. Gotowy wynik dotyczy tlenu rozpuszczonego (mg/l) na dwóch stanowiskach
-   po 30 obserwacji. Wybierz **Różnice między grupami**, pozostaw Tlen
-   i Stanowisko, kliknij **Pokaż wynik**. Tabela nie powinna się powielić.
-2. Cofnij się, wybierz Temperatura (°C) i **Dodaj analizę**. W nowej
-   tabeli średnie wynoszą około 18,4 i 17,0. Wcześniejszy wynik pozostaje.
-3. Dopisz wniosek, zapisz jako nowy plik OMV i otwórz go ponownie.
-   Sprawdź obecność obu analiz oraz tekstu pod tabelą temperatury.
-4. Wybierz **Standardowy ▾ → Przewodnik** i **Całą próbę**. Dodana analiza
-   powinna obejmować wszystkie 60 pomiarów bez podziału.
-
-Panel boczny służy do prostych analiz ilościowych. Kliknięcie wyniku
-otwiera standardowy edytor. Wniosek trafia do raportu dopiero po użyciu
-**Dopisz pod tabelą**. Przełącznik trybu nie jest zapisywany w pliku OMV.
+1. Otwórz **los-review-Pszenica.omv**. W Notatniku wybierz ANOVA, zmień
+   tytuł i dopisz wniosek do raportu. Przy korelacji zostaw szkic.
+2. Przeciągnij korelację nad ANOVA. Sprawdź spis i raport. Wybierz ponownie
+   korelację i sprawdź szkic. Przetestuj także strzałki oraz powrót do ustawień.
+3. W trybie standardowym kliknij tabelę prawym przyciskiem, wybierz
+   **Analiza → Przenieś niżej**. Sprawdź kolejność w Autorecenzji.
+4. Zapisz kopię .omv i otwórz ją ponownie. Zweryfikuj kolejność, tytuł,
+   wykresy i wniosek przy ANOVA. Szkic nie powinien się zapisać.
+5. Powtórz z **los-demo-Pszenica.omv**, gdzie obie analizy są tego samego
+   typu. W **los-demo-Woda.omv** przy jednym wyniku strzałki są nieaktywne.

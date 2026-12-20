@@ -1454,6 +1454,18 @@ class Instance:
             self._project.analyses.rerun()
             return
 
+        elif request.perform == jcoms.AnalysisRequest.Perform.Value('MOVE'):
+            try:
+                self._project.analyses.move(request.analysisId, request.index)
+            except ValueError as error:
+                self._coms.send_error('Nie udało się przenieść analizy', str(error), self._instance_id, request)
+                return
+            self._project.is_edited = True
+            response = jcoms.AnalysisRequest(perform=request.perform, analysisId=request.analysisId)
+            response.analysisOrder.extend(a.id for a in self._project.analyses)
+            self._coms.send(response, self._instance_id, request)
+            return
+
         elif request.perform == jcoms.AnalysisRequest.Perform.Value('DELETE') and request.analysisId == 0:  # request to delete all analyses
             # delete all analyses
             self._project.analyses.remove_all()

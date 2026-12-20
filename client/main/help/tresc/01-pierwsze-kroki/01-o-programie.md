@@ -23,6 +23,27 @@ zmianie.
 - **Wyniki** (prawa część okna): tabele i wykresy kolejnych analiz.
   Kliknięcie wyniku otwiera panel jego opcji.
 
+## Kolejność wyników
+
+Gdy raport zawiera co najmniej dwie analizy, użyj strzałek **↑** i **↓**
+obok tytułu. Możesz też kliknąć prawym przyciskiem tabelę lub wykres
+i wybrać **Analiza**.
+Polecenia **Przenieś wyżej** i **Przenieś niżej** przesuwają cały wynik
+razem z komentarzami. Przy dłuższej liście możesz też przenieść wynik
+na początek lub koniec. Zapisz dokument **.omv**, aby zachować kolejność.
+
+## Autorecenzja
+
+W nagłówku **Wyniki** wybierz **Autorecenzja**. W skórce **Kamień** ten
+przycisk jest obok **Pomocy**. Wybierz analizę z listy lub kliknij jej
+wynik. Pytania dotyczą wybranej analizy i mogą się zmienić po zmianie opcji.
+Program nie ocenia odpowiedzi.
+
+Odpowiedzi są szkicami w bieżącym oknie. Aby je zachować, wybierz
+**Dopisz odpowiedzi do raportu** i zapisz dokument w formacie **.omv**.
+Tekst pojawi się pod tytułem analizy. Jeśli później zmienisz metodę,
+sprawdź, czy zapisane odpowiedzi nadal pasują do wyników.
+
 ## Wygląd interfejsu
 
 W **Ustawieniach** (ikona suwaków w prawym górnym rogu) lista **Wygląd

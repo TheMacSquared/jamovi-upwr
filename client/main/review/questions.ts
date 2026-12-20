@@ -1,3 +1,4 @@
+import { inputRule } from './readiness';
 import source from './PYTANIA.md?raw';
 
 interface Question {
@@ -22,19 +23,55 @@ function conditions(key: string, o: Options): Record<string, boolean> {
     });
     switch (key) {
         case 'jANOVA::anova': {
-            const interaction = o.factors?.length > 1 && o.interactions;
-            const effect = !o.nonpar && (o.eta || o.partEta || o.omega);
+            const plain = !o.blocks?.length && !o.covs?.length;
+            const multiple = o.factors?.length > 1;
+            const kw = plain && !!o.nonpar && !multiple;
+            const art = plain && !!o.nonpar && multiple;
+            const welch = plain && !!o.welch;
+            const comparisons = !kw && !(welch && multiple);
+            const effect = !!(o.eta || o.partEta || o.omega);
             return {
-                'rangowy': !!o.nonpar,
-                'Welch': !o.nonpar && !!o.welch,
-                ...spread(!o.nonpar && !o.welch),
-                'interakcje': !o.nonpar && !!interaction,
-                'bez porównań': !o.nonpar && !interaction && o.postHoc === 'none',
-                'porównania': !o.nonpar && !interaction && o.postHoc !== 'none',
-                'miara efektu': !!effect,
-                'bez miary efektu': !effect,
+                'rangowy': kw,
+                'Dunn': kw,
+                'ART': art,
+                'porównania ART': art && o.postHoc !== 'none',
+                'Welch': welch,
+                ...spread(!kw && !welch),
+                'interakcje': multiple && o.interactions !== false,
+                'bez porównań': comparisons && o.postHoc === 'none',
+                'porównania': comparisons && o.postHoc !== 'none',
+                'miara efektu': !kw && effect,
+                'bez miary efektu': !kw && !effect,
             };
         }
+        case 'jCI::cionemean':
+            return {
+                'średnia': !o.stat || o.stat === 'mean',
+                'mediana': o.stat === 'median',
+                'średnia ucięta': o.stat === 'trimmed',
+            };
+        case 'jRISK::lifetime':
+            return { 'parametry': o.mode !== 'data', 'dane': o.mode === 'data' };
+        case 'jRegr::liniowa':
+            return {
+                'ilościowe': !!o.covs?.length,
+                'jakościowe': !!o.factors?.length,
+                'tylko ilościowe': !o.factors?.length && !!o.covs?.length,
+                'tylko jakościowe': !o.covs?.length && !!o.factors?.length,
+            };
+        case 'scatr::area':
+            return {
+                'jedna seria': !o.group,
+                'skumulowany': !!o.group && o.stacked !== false,
+                'nakładany': !!o.group && o.stacked === false,
+            };
+        case 'scatr::stackbar':
+            return {
+                'liczebności': o.barType === 'count',
+                'procenty': o.barType !== 'count',
+                'segmenty': !o.barType || o.barType === 'percent',
+                'obok siebie': o.barType === 'percentDodge' || o.barType === 'count',
+            };
         case 'jTestyT::ttesttwo':
             return {
                 'oba testy t': !!o.student && !!o.welch,
@@ -62,7 +99,7 @@ function conditions(key: string, o: Options): Record<string, boolean> {
                 'cała próba': !o.splitBy?.length,
                 'histogram': !!o.hist,
                 'pudełkowy bez histogramu': !o.hist && !!o.box,
-                'bez wykresów': !o.hist && !o.box,
+                'bez wykresów': !o.hist && !o.box && !o.qq && !o.ecdf && !o.lorenz,
             };
         default:
             return {};
@@ -117,6 +154,9 @@ export function reviewFor(key: string, o: Options, bank = catalog.bank): Review 
     const vars: string[] = o.vars || [];
     const factors: string[] = o.factors || [];
     const incomplete = (subject: string) => ({ subject, questions: [] });
+    const ready = inputRule(key);
+    if (ready && !ready(o))
+        return incomplete('Wybierz wymagane zmienne w opcjach analizy.');
     let subject = 'Pytania do analizy';
     switch (key) {
         case 'jANOVA::anova':
@@ -141,8 +181,9 @@ export function reviewFor(key: string, o: Options, bank = catalog.bank): Review 
             break;
     }
     const active = conditions(key, o);
-    const questions = (bank.get(key) || []).filter(q => !q.when || active[q.when]).map(q => q.text);
-    if (questions.length)
+    const own = bank.get(key);
+    const questions = (own || []).filter(q => !q.when || active[q.when]).map(q => q.text);
+    if (own?.length)
         return { subject, questions, specific: true };
     return { subject: 'Pytania ogólne', questions: (bank.get('ogólne') || []).map(q => q.text) };
 }

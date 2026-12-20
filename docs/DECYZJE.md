@@ -1344,38 +1344,43 @@ Stan wdrożenia (2026-11-29, 1.5.0):
 - Nazwy Classic, Light (A) i Light dimmed zmieniono na Kamień, Papier
   i Grafit w ustawieniach i pomocy. Klucze pozostają bez zmian.
 
-### Zadanie 36 — Notatnik i Przewodnik (test w Dockerze)
+### Zadanie 36 — Notatnik (test w Dockerze)
 - Osobny projekt Compose `los-tryby` i plik `docker/tryby.compose.yaml`.
   Argument `VITE_LOS_TRYBY=1` w etapie klienta włącza import
-  `client/main/workflows.ts` i `workflows.css` z `client/main/main.ts`.
+  `client/main/workflows.ts` z `client/main/main.ts`.
   Standardowe kompilacje pozostają bez przełącznika. Tryb pracy i skórka
   to niezależne ustawienia. Wybór trybu dotyczy bieżącego widoku.
-- Notatnik zapewnia spis analiz, przełączanie wykresów w prostych analizach
-  ilościowych i dopisywanie wniosków. Przewodnik prowadzi przez opis próby
-  lub porównanie grup. Zmiana pomiaru lub grupowania dodaje nowy blok,
-  aby nie zmienić znaczenia wcześniejszych komentarzy. Pilot obsługuje
-  `jEksplor::ilosciowe` z jednym pomiarem i co najwyżej jednym podziałem.
-  Obliczenia wykonuje R. Wnioski są adnotacjami `results/desc/bottomText`.
+- Notatnik pokazuje spis analiz, umożliwia przejście do wyniku, zmianę tytułu,
+  przenoszenie wierszy i dopisywanie wniosków. Znak ✓ oznacza obecność komentarza.
+  Wniosek trafia do adnotacji po analizie, a gdy starszy dokument jej nie ma,
+  pod nagłówek wyniku. Szkice pozostają przy analizie do zamknięcia karty.
+  Tworzenie analiz i zmiana ich ustawień pozostają w widoku standardowym.
+  Przewodnik wycofano.
 - Dane symulowane i instrukcja testu w `packaging/tests/manual/los-demo*`.
-  Przykłady otwiera się z Dokumentów. Menu wstążki obok Pomocy zawiera wyłącznie
-  trzy tryby pracy. Panele korzystają z kolorów i typografii aktywnej skórki.
+  Przykłady otwiera się z Dokumentów. Przełącznik obok Pomocy pozwala jednym kliknięciem
+  wybrać tryb Standardowy lub Notatnik. Panele korzystają z kolorów i typografii aktywnej skórki.
 
-### Zadanie 37 — Autorecenzja (test w Dockerze)
-- Panel w `client/main/review/panel.ts` działa w zwykłym widoku instancji
-  testowej z zadania 36, niezależnie od skórki. Reaguje na wybór, dodanie,
+### Zadanie 37 — Autorecenzja (od 1.6.0)
+- Panel w `client/main/review/panel.ts` działa w trybie standardowym, niezależnie
+  od skórki i dostępności testowego Notatnika. Reaguje na wybór, dodanie,
   usunięcie i zmianę ustawień analizy. Przełącznik obok Pomocy pokazuje
   bieżący tryb. Autorecenzja bez licznika jest w nagłówku Wyników, a w skórce Kamień
   obok Pomocy. Otwarcie panelu wyróżnia przycisk.
 - `review/questions.ts` dobiera pytania na podstawie klucza modułu, analizy
-  i opcji. Reguły szczegółowe obejmują `jANOVA::anova`, `jTestyT::ttesttwo`,
-  `jRegr::korelacja` oraz `jEksplor::ilosciowe`. Pozostałe analizy z katalogu mają
-  własne pytania bezwarunkowe. Panel nie ocenia odpowiedzi ani nie interpretuje wartości p.
+  i opcji. Wraz z `review/readiness.ts` sprawdza wymagane zmienne. Tryby
+  parametryczne działają bez kolumn. Pytania dotyczą jednej analizy.
+  Zestaw ogólny obowiązuje wyłącznie przy braku własnego zestawu.
+  ANOVA rozróżnia Dunna, ART, Welcha, bloki i kowarianty. Interakcje nie
+  wyłączają pytań o wykonywane porównania. Warunki dotyczą też miary
+  w jCI, predyktorów w regresji, modeli czasu życia, układu i rodzaju wykresu.
+  Panele używają odstępów, obramowania i promienia narożników kart skórki.
+  Panel nie ocenia odpowiedzi ani nie interpretuje wartości p.
 - Szkice żyją w karcie. Świadome dopisanie odpowiedzi w obsługiwanej analizie
   rozszerza jej adnotację `results//topText`. Wpisy pozostają w raporcie
   po zmianie opcji. Przykłady i test w `packaging/tests/manual/los-review*`.
 
 ### Zadanie 38 — Edycja pytań Autorecenzji w Markdown
-- Źródłem pytań w prototypie jest [PYTANIA.md](../client/main/review/PYTANIA.md).
+- Źródłem pytań jest [PYTANIA.md](../client/main/review/PYTANIA.md).
   Przy dodaniu analizy dopisz jej nagłówek z kluczem `ns::name`. Sekcje bez
   własnych pytań korzystają z zestawu ogólnego. Wyjątkiem jest `jmv::empty`,
   czyli pole adnotacji pomijane przez panel.
@@ -1387,6 +1392,24 @@ Stan wdrożenia (2026-11-29, 1.5.0):
 - `questions.test.ts` sprawdza poprawność etykiet i spis na podstawie
   plików `.a.yaml` w repozytorium. Testy reguł używają osobnych pytań
   testowych, aby nie ograniczać redakcji właściwej treści.
+
+### Zadanie 39 — Dodatkowe poziomy autorecenzji (TODO, poza 1.6.0)
+- Obecny zakres to pojedyncza analiza. W przyszłości rozważyć osobny poziom
+  dla grupy powiązanych analiz oraz dla całego raportu. Przed wdrożeniem
+  sprawdzić ze studentami, czy rozróżnienie poziomów jest czytelne.
+- Przykładowe tematy to spójność analiz z pytaniem badawczym, zbędne
+  analizy i granice wnioskowania. Nie powtarzać tych pytań przy każdej metodzie.
+- Miejsce ewentualnych zmian to `client/main/review/` (panel i bank pytań).
+
+### Zadanie 40 — Kolejność analiz w raporcie (1.6.0)
+- Strzałki obok tytułów (od dwóch analiz), menu kontekstowe wyników
+  w `client/main/resultspanel.ts` i spis w
+  `workflows.ts` używają tej samej operacji `Instance.moveAnalysis`.
+- `AnalysisRequest.MOVE` przenosi wynik na pozycję liczoną od 1 wśród analiz.
+  Serwer w `analyses/analyses.py` zachowuje nagłówek i wagi, przenosi
+  adnotacje z analizą i zwraca kolejność identyfikatorów. Bez ponownego
+  uruchamiania obliczeń. Zapis i odczyt OMV sprawdza `test_instance.py`.
+- Po zmianie protokołu trzeba przebudować klienta i serwer razem.
 
 ## Zadania techniczne
 

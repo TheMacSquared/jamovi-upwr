@@ -226,6 +226,31 @@ class Analyses:
 
         return annotation
 
+    def move(self, analysis_id, position):
+        """Move a result block to a one-based position among movable analyses."""
+        # Keep the document heading and weights in place. Older files may
+        # lack the empty annotation following a result.
+        blocks = []
+        movable = []
+        source = None
+        for analysis in self._analyses:
+            if analysis.name == 'empty' and blocks:
+                blocks[-1].append(analysis)
+                continue
+            if analysis.name != 'empty' and (analysis.ns, analysis.name) != ('jmv', 'weights'):
+                if analysis.id == analysis_id:
+                    source = len(movable)
+                movable.append(len(blocks))
+            blocks.append([analysis])
+        if source is None or not 1 <= position <= len(movable):
+            raise ValueError('Nieprawidłowa analiza lub pozycja.')
+        ordered = [blocks[i] for i in movable]
+        ordered.insert(position - 1, ordered.pop(source))
+        for index, block in zip(movable, ordered):
+            blocks[index] = block
+        self._analyses[:] = [item for block in blocks for item in block]
+        self.update_indices()
+
     def update_indices(self):
         for i in range(0, len(self._analyses)):
             if self._analyses[i].results is not None:

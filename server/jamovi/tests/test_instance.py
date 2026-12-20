@@ -178,3 +178,48 @@ async def test_open_failure_leaves_no_dataset(instance: Instance, temp_dir: str)
         await _open(instance, path.join(temp_dir, 'does-not-exist.csv'))
     assert not instance.project.has_datasets
 
+
+
+@pytest.mark.asyncio
+async def test_move_analysis_round_trip(instance, session, coms, temp_dir):
+    """The order is persisted by the project, including trailing annotations."""
+    await _open(instance)
+    instance.set_coms(coms)
+    analyses = instance.project.analyses
+    for i, name in [(2, 'first'), (4, 'second'), (6, 'third')]:
+        pb = jcoms.AnalysisResponse(analysisId=i, name=name, ns='example', title=name)
+        pb.results.group.SetInParent()
+        pb.results.title = name
+        analysis = analyses.create_from_serial(pb.SerializeToString())
+        annotation = analyses.create_annotation(analyses.count())
+        analysis.add_dependent(annotation)
+        annotation.results.title = 'note-' + name
+    original = list(analyses)
+    request = jcoms.AnalysisRequest(perform=jcoms.AnalysisRequest.MOVE, analysisId=6, index=1)
+    await instance.on_request(request)
+    assert not coms.errors
+    expected = original[:1] + original[5:] + original[1:5]
+    assert list(analyses) == expected
+    assert list(coms.sent[-1].analysisOrder) == [a.id for a in expected]
+    assert [a.results.index for a in analyses] == list(range(1, 8))
+    assert instance.project.is_edited
+    for bad_id, position in [(1, 2), (999, 2), (2, 0), (2, 4)]:
+        request.analysisId, request.index = bad_id, position
+        await instance.on_request(request)
+    assert len(coms.errors) == 4
+    assert list(analyses) == expected
+    target = path.join(temp_dir, 'moved.omv')
+    await _save(instance, target)
+    reopened = await session.create()
+    try:
+        await _open(reopened, target)
+        saved = list(reopened.project.analyses)
+        assert [a.id for a in saved] == [a.id for a in expected]
+        for i in (1, 3, 5):
+            assert saved[i+1].depends_on == saved[i].id
+            assert saved[i+1].results.title == 'note-' + saved[i].name
+        reopened.project.analyses.move(6, 3)
+        assert [a.id for a in saved] != [a.id for a in original]
+        assert [a.id for a in reopened.project.analyses] == [a.id for a in original]
+    finally:
+        reopened.close()

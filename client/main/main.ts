@@ -1173,9 +1173,11 @@ ready(async() => {
     if ( ! welcomeShown)
         resultsView.hidePlaceHolder();
 
+    const { installReview } = await import('./review/panel');
+    const { reviewButton, showReview } = installReview(instance, ribbon, resultsView);
     if (import.meta.env.VITE_LOS_TRYBY === '1') {
         const { setupWorkflows } = await import('./workflows');
-        setupWorkflows(instance, ribbon, splitPanel, resultsView);
+        setupWorkflows(instance, ribbon, splitPanel, resultsView, reviewButton, showReview);
     }
 
 });

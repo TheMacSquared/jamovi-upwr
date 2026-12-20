@@ -862,3 +862,12 @@ pre {
         font-family: var(--los-serif);
     }
 }
+
+@media screen {
+    .los-has-move #results .jmv-editable-header > h1 {
+        box-sizing: border-box;
+        max-width: max(60px, min(510px, calc(var(--los-panel-width) - 112px)));
+        white-space: normal;
+        overflow-wrap: anywhere;
+    }
+}

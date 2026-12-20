@@ -5,12 +5,8 @@ import type { Analysis } from './analyses';
 import type { RibbonView } from './ribbon';
 import type { SplitPanel } from './splitpanel';
 import type { ResultsView } from './results';
-import Menu from '../common/menu';
-import { setupReview } from './review/panel';
-import './workflows.css';
 
-const steps = ['Pytanie', 'Zmienne', 'Wynik', 'Wniosek'];
-const noteKey = 'results/desc/bottomText';
+const noteKey = 'results//topText';
 
 function button(text: string, action: () => void, style = '') {
     const el = h('button', { type: 'button', class: style }, text);
@@ -18,96 +14,35 @@ function button(text: string, action: () => void, style = '') {
     return el;
 }
 
-function choice(label: string, items: string[], selected: string, change: (value: string) => void) {
-    const select = h('select', { 'aria-label': label });
-    for (const name of items)
-        select.add(new Option(name || 'Bez podziału', name));
-    select.value = selected;
-    select.onchange = () => change(select.value);
-    return h('label', {}, label, select);
-}
-
-export function setupWorkflows(instance: Instance, ribbon: RibbonView, split: SplitPanel, results: ResultsView) {
-    const data = instance.dataSetModel();
+export function setupWorkflows(instance: Instance, ribbon: RibbonView, split: SplitPanel, results: ResultsView,
+        reviewButton: HTMLButtonElement, showReview: (open: boolean) => void) {
     const analyses = instance.analyses();
     const panel = h('aside', { id: 'los-workflow', 'aria-label': 'Tryb pracy' });
     split.before(panel);
-    const launcher = h('button', { type: 'button', class: 'los-launch', title: 'Zmień tryb pracy' }, 'Standardowy');
-    const menu = new Menu(launcher, 1, { className: 'los-mode-menu' });
-    menu.setAttribute('aria-label', 'Tryb pracy');
-    menu.connect();
-    const modes = ['', 'Notatnik', 'Przewodnik'];
+    const launcher = h('div', { class: 'los-launch', role: 'group', 'aria-label': 'Tryb pracy' });
+    const modes = ['', 'Notatnik'];
     const items = modes.map(value => {
-        const item = button(value || 'Standardowy', () => {
-            menu.hide();
-            switchMode(value);
-            launcher.focus();
-        }, 'jmv-ribbon-menu-item');
-        item.setAttribute('role', 'menuitemradio');
-        item.setAttribute('aria-checked', String(!value));
-        menu.append(item);
+        const item = button(value || 'Standardowy', () => switchMode(value));
+        item.setAttribute('aria-pressed', String(!value));
+        launcher.append(item);
         return item;
     });
-    launcher.onmousedown = event => event.preventDefault();
-    launcher.onclick = event => {
-        if (menu.isVisible()) {
-            menu.hide();
-            return;
-        }
-        const rect = launcher.getBoundingClientRect();
-        menu.show(getComputedStyle(launcher).direction === 'rtl' ? rect.right : rect.left,
-            rect.bottom + 4, { withMouse: event.detail > 0 });
-        if (!event.detail)
-            items[modes.indexOf(mode)].focus();
-    };
     ribbon.$header.querySelector('.jmv-ribbon-help')!.before(launcher);
-    const reviewButton = h('button', { type: 'button', class: 'jupwr-card-button los-review-toggle' }, 'Autorecenzja');
-    const write = document.querySelector('#results .jupwr-write-button')!;
-    const showReview = setupReview(instance, results, reviewButton);
-    // Classic has no results header, so keep the action next to Help.
-    const placeReview = () => {
-        if (document.documentElement.dataset.uiStyle === 'classic')
-            launcher.after(reviewButton);
-        else
-            write.before(reviewButton);
-    };
-    placeReview();
-    new MutationObserver(placeReview).observe(document.documentElement, { attributeFilter: ['data-ui-style'] });
     let mode = '';
     let previous = split.mode;
     let current: Analysis | undefined;
-    let step = 0;
-    let compare = true;
-    let variable = '';
-    let group = '';
-    let busy = false;
-    let follow: ResizeObserver | undefined;
     const drafts = new WeakMap<Analysis, string>();
-    const blocks = () => Array.from(analyses).filter(a => a.hasUserOptions());
-    const simple = (a?: Analysis): a is Analysis => {
-        if (a?.ns !== 'jEksplor' || a.name !== 'ilosciowe' || !a.isReady || a.missingModule)
-            return false;
-        const values = a.options.getValues();
-        return (values.vars?.length || 0) <= 1 && (values.splitBy?.length || 0) <= 1;
-    };
-    const columns = () => (data.attributes.columns || []).filter(c => !c.hidden && c.columnType !== 'none'
-        && c.columnType !== 'filter' && c.measureType !== 'id');
-    const measures = () => columns().filter(c => c.dataType === 'decimal' || c.dataType === 'integer').map(c => c.name);
-    const factors = () => columns().filter(c => ['nominal', 'ordinal'].includes(c.measureType)).map(c => c.name);
+    const blocks = () => analyses.movable();
+    const title = (a: Analysis) => a.options?.getHeading() || a.results?.title || a.name;
+    const note = (a: Analysis) => a.dependents.find(child => child.name === 'empty');
+    const hasNote = (a: Analysis) => [a, note(a)].some(item =>
+        Object.entries(item?.options?.getValues() || {}).some(([key, value]) =>
+            /^results\/.*\/(topText|bottomText)$/.test(key) &&
+            (value as any)?.ops?.some((op: { insert: unknown }) => typeof op.insert === 'string' && op.insert.trim())));
 
     function locate(a?: Analysis) {
-        follow?.disconnect();
         if (a)
             results.richView.resources[a.id]?.$container.scrollIntoView({ block: 'start' });
-    }
-
-    function choose(a?: Analysis) {
-        current = a;
-        const opts = simple(a) ? a.options.getValues() : {};
-        variable = opts.vars?.[0] || measures()[0] || '';
-        group = opts.splitBy?.[0] || factors().find(c => c !== variable) || '';
-        compare = opts.vars?.length ? !!opts.splitBy?.length : !!group;
-        step = 0;
     }
 
     function switchMode(next: string) {
@@ -119,173 +54,180 @@ export function setupWorkflows(instance: Instance, ribbon: RibbonView, split: Sp
             showReview(false);
         reviewButton.hidden = !!next;
         mode = next;
-        launcher.textContent = mode || 'Standardowy';
-        items.forEach((item, index) => item.setAttribute('aria-checked', String(modes[index] === mode)));
+        items.forEach((item, index) => item.setAttribute('aria-pressed', String(modes[index] === mode)));
         document.body.classList.toggle('los-working', !!mode);
         if (!mode) {
-            follow?.disconnect();
             panel.replaceChildren();
             split.setMode(previous);
             return;
         }
+        const selected = instance.get('selectedAnalysis');
         instance.set('selectedAnalysis', null);
         ribbon.model.set('selectedTab', 'analyses');
         split.setMode('results');
         const list = blocks();
-        choose(list.find(simple) || (mode === 'Notatnik' ? list[0] : undefined));
+        current = list.find(a => a === selected) || list.find(a => a === current) || list[0];
         render();
         if (current)
             locate(current);
     }
 
-    async function addBlock() {
-        if (busy || !measures().includes(variable) || (compare && (!factors().includes(group) || variable === group)))
-            return;
-        const options = { vars: [variable], splitBy: compare ? [group] : [], box: compare, hist: !compare };
-        busy = true;
-        render();
-        try {
-            const a = await analyses.create({ name: 'ilosciowe', ns: 'jEksplor', title: 'Zmienne ilościowe',
-                enabled: true, options: {} });
-            await a.ready;
-            // setOptions sends the first request with the whole specification.
-            a.setOptions(options);
-            current = a;
-            if (mode === 'Przewodnik')
-                step = 2;
-            if (mode) {
-                locate(a);
-                // The placeholder is much shorter than the R plot.
-                const container = results.richView.resources[a.id]?.$container;
-                if (container) {
-                    const observer = new ResizeObserver(() => {
-                        if (current === a && mode)
-                            container.scrollIntoView({ block: 'start' });
-                        if (a.results?.status === 3)
-                            observer.disconnect();
-                    });
-                    observer.observe(container);
-                    follow = observer;
-                }
+    function entry(a: Analysis, index: number, count: number) {
+        const row = h('div', { class: 'los-toc-row' });
+        let moved = false;
+        const select = button((index + 1) + '. ' + title(a), () => {
+            if (moved) {
+                moved = false;
+                return;
             }
-        }
-        finally {
-            busy = false;
+            current = a;
             render();
+            locate(a);
+        }, 'los-toc-title');
+        if (current === a)
+            select.setAttribute('aria-current', 'true');
+        if (hasNote(a)) {
+            const mark = h('span', { title: 'Analiza ma komentarz', 'aria-label': 'Analiza ma komentarz' }, ' ✓');
+            select.append(mark);
         }
-    }
-
-    function fields() {
-        const vars = measures();
-        if (!vars.includes(variable))
-            variable = vars[0] || '';
-        const groups = factors().filter(c => c !== variable);
-        if (!groups.includes(group))
-            group = groups[0] || '';
-        panel.append(choice('Pomiar', vars, variable, value => {
-            variable = value;
-            render();
-        }));
-        if (compare || mode === 'Notatnik')
-            panel.append(choice('Podziel według', mode === 'Notatnik' ? ['', ...groups] : groups,
-                compare ? group : '', value => { group = value; compare = !!value; render(); }));
-        if (!variable || (compare && !group)) {
-            panel.append(h('p', {}, 'Potrzebna jest zmienna liczbowa, a do porównania także osobna zmienna grupująca.'));
-            return;
+        const move = (offset: number, icon: string, label: string) => {
+            const control = button(icon, () => {
+                current = a;
+                instance.moveAnalysis(a.id, index + offset);
+            });
+            control.title = label;
+            control.setAttribute('aria-label', label + ' — ' + title(a));
+            control.disabled = index + offset < 0 || index + offset >= count;
+            return control;
+        };
+        if (count > 1) {
+            select.title = 'Wybierz analizę lub przeciągnij, aby zmienić kolejność';
+            let startY = 0;
+            let target: HTMLElement | null = null;
+            select.onpointerdown = event => {
+                if (event.button !== 0 || !event.isPrimary)
+                    return;
+                moved = false;
+                startY = event.clientY;
+                select.setPointerCapture(event.pointerId);
+            };
+            select.onpointermove = event => {
+                if (!select.hasPointerCapture(event.pointerId) || Math.abs(event.clientY - startY) < 4 && !moved)
+                    return;
+                moved = true;
+                const bounds = panel.getBoundingClientRect();
+                if (event.clientY < bounds.top + 32)
+                    panel.scrollTop -= 14;
+                if (event.clientY > bounds.bottom - 32)
+                    panel.scrollTop += 14;
+                target?.classList.remove('drop-target');
+                target = document.elementFromPoint(event.clientX, event.clientY)?.closest<HTMLElement>('.los-toc-row') || null;
+                if (target !== row)
+                    target?.classList.add('drop-target');
+            };
+            select.onpointerup = event => {
+                if (!select.hasPointerCapture(event.pointerId) || !moved)
+                    return;
+                const hit = document.elementFromPoint(event.clientX, event.clientY)?.closest('.los-toc-row');
+                if (!hit) return;
+                const destination = Array.from(panel.querySelectorAll('.los-toc-row')).indexOf(hit);
+                if (destination >= 0 && destination !== index)
+                    instance.moveAnalysis(a.id, destination);
+            };
+            select.onlostpointercapture = () => {
+                target?.classList.remove('drop-target');
+                target = null;
+            };
         }
-        const original = simple(current) ? current.options.getValues() : {};
-        const same = original.vars?.[0] === variable && (original.splitBy?.[0] || '') === (compare ? group : '');
-        if (mode === 'Przewodnik' && same)
-            panel.append(button('Pokaż wynik →', () => { step = 2; render(); locate(current); }, 'primary'));
-        else {
-            panel.append(button(busy ? 'Dodawanie…' : 'Dodaj analizę →', addBlock, 'primary'));
-            if (!same && current)
-                panel.append(h('p', {}, 'Nowa analiza pojawi się pod dotychczasowymi wynikami.'));
-        }
+        row.append(select, move(-1, '↑', 'Przenieś wyżej'), move(1, '↓', 'Przenieś niżej'));
+        panel.append(row);
     }
 
     function conclusion(a: Analysis) {
-        const input = h('textarea', { rows: '4', 'aria-label': 'Wniosek', placeholder: 'Co pokazują dane?' });
+        // The trailing annotation travels with the result. Legacy files
+        // without one can still use the analysis-level annotation.
+        const target = note(a) || a;
+        if (!target.isReady || target.missingModule || (target.arbitraryCode && !target.enabled))
+            return;
+        const input = h('textarea', { rows: '5', 'aria-label': 'Wniosek', placeholder: 'Wpisz własną interpretację…' });
         input.value = drafts.get(a) || '';
-        input.oninput = () => drafts.set(a, input.value);
-        const save = button('Dopisz pod tabelą', () => {
+        const save = button('Dopisz do raportu', () => {
             const text = input.value.trim();
-            if (!text || analyses.get(a.id) !== a)
+            if (!text || analyses.get(target.id) !== target)
                 return;
-            const old = a.options.getValues()[noteKey]?.ops || [];
-            a.setOptions({ [noteKey]: { ops: [...old, { insert: text + '\n' }] } });
-            a.annotationChanged(panel, noteKey);
+            const old = target.options.getValues()[noteKey]?.ops || [];
             drafts.delete(a);
-            input.value = '';
-            locate(a);
-            save.textContent = 'Dopisano ✓';
-        });
-        panel.append(h('label', {}, 'Wniosek', input), save, h('p', {}, 'Aby zachować raport z wnioskami, wybierz ☰ → Zapisz jako i format .omv.'));
+            target.setOptions({ [noteKey]: { ops: [...old, { insert: text + '\n' }] } });
+            target.annotationChanged(panel, noteKey);
+            render();
+            locate(target);
+            panel.querySelector('[role=status]')!.textContent = 'Dopisano. Zapisz dokument .omv, aby zachować wniosek.';
+        }, 'primary');
+        save.disabled = !input.value.trim();
+        input.oninput = () => {
+            drafts.set(a, input.value);
+            save.disabled = !input.value.trim();
+        };
+        panel.append(h('h3', {}, 'Wniosek do analizy'), h('label', {}, title(a), input), save,
+            h('p', { role: 'status' }, 'Szkic pozostaje w tej karcie do chwili dopisania do raportu.'));
     }
 
     function render() {
         if (!mode)
             return;
-        panel.replaceChildren(h('h2', {}, mode));
-        panel.dataset.mode = mode;
+        panel.replaceChildren(h('h2', {}, 'Notatnik'));
         const list = blocks();
-        if (current && !list.includes(current))
-            choose(list.find(simple));
-        if (mode === 'Notatnik') {
-            panel.append(h('p', {}, 'Spis analiz'));
-            list.forEach((a, i) => {
-                const values = a.options?.getValues();
-                const title = a.options?.getHeading() || (simple(a) && values.vars?.[0]) || a.results?.title || a.name;
-                panel.append(button(/^\d+ · /.test(title) ? title : (i + 1) + '.　' + title, () => {
-                    choose(a); render(); locate(a);
-                }, current === a ? 'active' : ''));
-            });
-            if (simple(current)) {
-                const a = current;
-                const opts = a.options.getValues();
-                panel.append(h('h3', {}, 'Wykresy w tym bloku'));
-                for (const [key, title] of [['box', 'Pudełkowy'], ['hist', 'Histogram']]) {
-                    const check = h('input', { type: 'checkbox' });
-                    check.checked = !!opts[key];
-                    check.onchange = () => { a.setOptions({ [key]: check.checked }); locate(a); };
-                    panel.append(h('label', {}, check, title));
-                }
-                conclusion(a);
-            }
-            panel.append(h('h3', {}, 'Nowy blok opisowy'));
-            fields();
-        }
+        if (!current || !list.includes(current))
+            current = list[0];
+        if (!current)
+            panel.append(h('p', {}, 'Wróć do analiz, aby utworzyć pierwszy wynik.'));
         else {
-            panel.append(h('small', {}, 'Krok ' + (step + 1) + ' z 4　·　' + steps[step]),
-                h('div', { class: 'los-steps' }, ...steps.map((title, i) =>
-                    h('span', { class: i <= step ? 'done' : '', title }, String(i + 1)))));
-            if (step === 0) {
-                panel.append(h('h3', {}, 'Co chcesz opisać?'));
-                for (const [i, title] of ['Całą próbę', 'Różnice między grupami'].entries())
-                    panel.append(button(title, () => { compare = !!i; step = 1; render(); }, compare === !!i ? 'active' : ''));
-                panel.append(h('p', {}, 'Ćwiczenie dotyczy opisu próby. Nie rozstrzyga o istotności różnic w populacji.'));
+            panel.append(h('h3', {}, 'Spis treści'));
+            list.forEach((a, i) => entry(a, i, list.length));
+            const selected = current;
+            if (selected.isReady && !selected.missingModule && (!selected.arbitraryCode || selected.enabled)) {
+                const rename = button('Zmień tytuł', () => {
+                    const field = h('input', { type: 'text', 'aria-label': 'Tytuł analizy' });
+                    field.value = title(selected);
+                    const save = button('Zapisz tytuł', () => {
+                        const name = field.value.trim();
+                        if (!name || name === title(selected)) {
+                            render();
+                            return;
+                        }
+                        selected.setOptions({ 'results//heading': name });
+                        selected.annotationChanged(panel, 'results//heading');
+                        selected.updateHeading();
+                    });
+                    field.onkeydown = event => {
+                        if (event.key === 'Enter')
+                            save.click();
+                        if (event.key === 'Escape')
+                            render();
+                    };
+                    rename.replaceWith(field, save, button('Anuluj', render));
+                    field.select();
+                });
+                panel.append(rename);
             }
-            else if (step === 1)
-                fields();
-            else if (simple(current)) {
-                panel.append(h('h3', {}, variable + (compare ? ' · grupy wg zmiennej „' + group + '”' : ' · cała próba')));
-                if (step === 2) {
-                    panel.append(h('p', {}, compare ? 'Porównaj położenie i rozrzut wyników w grupach. Czy zakresy obserwacji się pokrywają?' :
-                        'Porównaj średnią z medianą. Jak wygląda rozkład obserwacji?'),
-                        button('Przejdź do wyniku', () => locate(current)),
-                        button('Sformułuj wniosek →', () => { step = 3; render(); }, 'primary'));
-                }
-                else
-                    conclusion(current);
-            }
-            if (step)
-                panel.append(button('← Wstecz', () => { step--; render(); }));
+            conclusion(selected);
+            panel.append(button('Otwórz ustawienia analizy', () => {
+                switchMode('');
+                instance.set('selectedAnalysis', selected);
+            }));
         }
-        panel.append(h('hr'), button('Arkusz i pełne opcje', () => switchMode('')));
+        panel.append(h('hr'), button('Wróć do analiz', () => switchMode('')));
     }
 
-    analyses.on('analysisDeleted', render);
-    data.on('columnsChanged columnsInserted columnsDeleted', render);
+    analyses.on('analysisCreated analysisDeleted analysisHeadingChanged', render);
+    analyses.on('analysesReordered', (id: number) => {
+        if (!mode)
+            return;
+        current = analyses.get(id) || current;
+        render();
+        panel.querySelector<HTMLButtonElement>('[aria-current]')?.focus();
+        locate(current);
+    });
     ribbon.addEventListener('tabSelected', event => {
         if (mode && event instanceof CustomEvent && event.detail.tabName !== 'file')
             switchMode('');

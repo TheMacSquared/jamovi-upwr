@@ -1,6 +1,7 @@
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
+import { inputRule } from './readiness';
 import source from './PYTANIA.md?raw';
 import { parseQuestions, reviewFor } from './questions';
 
@@ -37,9 +38,9 @@ describe('Autorecenzja', () => {
 
     it('accepts a new set, preserves order and ignores editorial notes', () => {
         const { bank } = sample('jCI::cionemean', '- A\n> Komentarz\n- B\n');
-        expect(reviewFor('jCI::cionemean', {}, bank)).toMatchObject({ specific: true, questions: ['A', 'B'] });
+        expect(reviewFor('jCI::cionemean', { dep: 'X' }, bank)).toMatchObject({ specific: true, questions: ['A', 'B'] });
         expect(reviewFor('external::anova', {}, bank).questions).toEqual(['Pytanie wspólne']);
-        expect(reviewFor('jCI::cionemean', {}, sample('jCI::cionemean', '').bank).questions).toEqual(['Pytanie wspólne']);
+        expect(reviewFor('jCI::cionemean', { dep: 'X' }, sample('jCI::cionemean', '').bank).questions).toEqual(['Pytanie wspólne']);
     });
 
     it('reports the line of an invalid label or repeated key', () => {
@@ -60,7 +61,7 @@ describe('Autorecenzja', () => {
         }, bank).questions;
         expect(questions(false, 'pearson')).toEqual(['A', 'C']);
         expect(questions(true, 'spearman')).toEqual(['B', 'C']);
-        expect(questions(true, 'kendall')).toEqual(['Pytanie wspólne']);
+        expect(questions(true, 'kendall')).toEqual([]);
     });
 
     it('separates the omnibus question from effect size and diagnostics', () => {
@@ -77,5 +78,63 @@ describe('Autorecenzja', () => {
         const base = { vars: ['X'], group: 'G' };
         expect(reviewFor(key, { ...base, welch: true }, bank).questions).toEqual(['A']);
         expect(reviewFor(key, { ...base, nonpar: true }, bank).questions).toEqual(['B']);
+    });
+});
+
+describe('Dobór pytań do wykonanej analizy', () => {
+    function labels(key: string, options: Record<string, unknown>, names: string[]) {
+        const { bank, errors } = sample(key, names.map(n => '- [' + n + '] ' + n).join('\n'));
+        expect(errors).toEqual([]);
+        return reviewFor(key, options, bank).questions;
+    }
+
+    it('checks required inputs throughout the catalog, except parameter-only modes', () => {
+        const custom = ['jANOVA::anova', 'jTestyT::ttesttwo', 'jRegr::korelacja', 'jEksplor::ilosciowe'];
+        const standalone = ['jRISK::lifetime', 'jRISK::relsystem', 'jSpace::rasterstats', 'jSpace::tleorbit',
+            'jRol::plan', 'jPomiar::budzet', 'jPomiar::propagacja'];
+        for (const key of parseQuestions(source).bank.keys()) {
+            if (key === 'ogólne' || custom.includes(key))
+                continue;
+            expect(inputRule(key), key).toBeDefined();
+            expect(inputRule(key)!({}), key).toBe(standalone.includes(key) || key.startsWith('distrACTION::'));
+        }
+    });
+
+    it('waits for all inputs and follows changes of data layout', () => {
+        expect(reviewFor('jRegr::liniowa', { dep: 'Y' }).questions).toEqual([]);
+        expect(reviewFor('jRISK::lifetime', { mode: 'data' }).questions).toEqual([]);
+        expect(reviewFor('jmv::pca', { vars: ['X'] }).questions).toEqual([]);
+        expect(reviewFor('jTestyT::ttestpaired', { pairs: [{ i1: 'X' }] }).questions).toEqual([]);
+        expect(inputRule('scatr::dens')!({ var: 'X', mode: 'wide' })).toBe(false);
+        expect(inputRule('scatr::dens')!({ vars: ['X', 'Y'], mode: 'wide' })).toBe(true);
+    });
+
+    const anova = (o: Record<string, unknown>) => labels('jANOVA::anova',
+        { dep: 'Y', factors: ['A'], postHoc: 'tukey', ...o },
+        ['rangowy', 'Dunn', 'ART', 'porównania ART', 'Welch', 'interakcje', 'porównania', 'bez porównań', 'bez miary efektu']);
+
+    it('uses Dunn and epsilon squared even with ordinary comparisons disabled', () => {
+        expect(anova({ nonpar: true, postHoc: 'none' })).toEqual(['rangowy', 'Dunn']);
+    });
+    it.each(['blocks', 'covs'])('ignores unavailable tests with %s', field => {
+        expect(anova({ [field]: ['Z'], nonpar: true, welch: true })).toEqual(['porównania', 'bez miary efektu']);
+    });
+    it('distinguishes factorial Welch, ordinary comparisons and ART', () => {
+        const factors = ['A', 'B'];
+        expect(anova({ factors, welch: true, interactions: false })).toEqual(['Welch', 'bez miary efektu']);
+        expect(anova({ factors })).toEqual(['interakcje', 'porównania', 'bez miary efektu']);
+        expect(anova({ factors, nonpar: true })).toContain('porównania ART');
+        expect(anova({ factors, nonpar: true, postHoc: 'none' })).not.toContain('porównania ART');
+    });
+    it.each(['hist', 'box', 'qq', 'ecdf', 'lorenz'])('recognizes the plot %s', plot => {
+        expect(labels('jEksplor::ilosciowe', { vars: ['X'], [plot]: true }, ['bez wykresów'])).toEqual([]);
+    });
+    it('matches measures, model inputs and plot types', () => {
+        for (const [stat, name] of [['mean', 'średnia'], ['median', 'mediana'], ['trimmed', 'średnia ucięta']])
+            expect(labels('jCI::cionemean', { dep: 'X', stat }, ['średnia', 'mediana', 'średnia ucięta'])).toEqual([name]);
+        expect(labels('jRegr::liniowa', { dep: 'Y', factors: ['A'] }, ['ilościowe', 'jakościowe'])).toEqual(['jakościowe']);
+        expect(labels('jRISK::lifetime', {}, ['dane', 'parametry'])).toEqual(['parametry']);
+        expect(labels('scatr::area', { x: 'X', y: 'Y', stacked: true }, ['jedna seria', 'skumulowany'])).toEqual(['jedna seria']);
+        expect(labels('scatr::stackbar', { x: 'X', barType: 'percentDodge' }, ['segmenty', 'obok siebie'])).toEqual(['obok siebie']);
     });
 });

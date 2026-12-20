@@ -27,12 +27,25 @@
 }
 
 [data-ui-style="a"] .silky-sp-back-button {
+    display: inline-grid;
+    place-items: center;
     width: 32px;
     height: 32px;
     font-size: 18px;
     margin: 0;
     border: 1px solid var(--jupwr-line);
     color: var(--jupwr-text-faint);
+}
+
+[data-ui-style="a"] .silky-sp-back-button span {
+    line-height: 1;
+}
+
+/* Keep the focus ring on the circle, independent of the icon's line box. */
+[data-ui-style="a"] .silky-sp-back-button:focus-visible {
+    outline: 2px solid transparent;
+    border-color: var(--jupwr-bordo);
+    box-shadow: 0 0 0 1px var(--jupwr-bordo);
 }
 
 [data-ui-style="a"] .silky-sp-back-button:hover {

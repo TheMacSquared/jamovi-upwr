@@ -260,6 +260,11 @@ class Main {  // this is constructed at the bottom
         this.mainWindow.postMessage(event, '*');
     }
 
+    private _setMoveWidth(width: number) {
+        document.body.classList.toggle('los-has-move', width > 0);
+        document.body.style.setProperty('--los-panel-width', width + 'px');
+    }
+
     _messageEvent(event) {
 
         if (event.source === window)
@@ -268,7 +273,12 @@ class Main {  // this is constructed at the bottom
         let hostEvent = event.data;
         let eventData = hostEvent.data;
 
+        if (hostEvent.type === 'moveControls') {
+            this._setMoveWidth(eventData);
+            return;
+        }
         if (hostEvent.type === 'results') {
+            this._setMoveWidth(eventData.moveControls);
             document.body.dir = I18ns.get('app').isRTL(eventData.languageCode) ? 'rtl' : 'ltr';
             this.resultsDefn = eventData;
             this._applyFontSize(eventData.fontSize);

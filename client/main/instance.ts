@@ -1137,6 +1137,38 @@ export class Instance extends EventMap<IInstanceModel> implements IBackstageSupp
         this.set('selectedAnalysis', analysis);
     }
 
+    private movingAnalysis = false;
+
+    async moveAnalysis(id: number, target: number) {
+        const list = this._analyses.movable();
+        const from = list.findIndex(a => a.id === id);
+        if (this.movingAnalysis || from < 0 || target < 0 || target >= list.length || from === target)
+            return;
+        const coms = this.attributes.coms;
+        if (!coms) return;
+        const request = new coms.Messages.AnalysisRequest();
+        request.perform = 8; // MOVE
+        request.analysisId = id;
+        request.index = target + 1;
+        const message = new coms.Messages.ComsMessage();
+        message.payload = request.toArrayBuffer();
+        message.payloadType = 'AnalysisRequest';
+        message.instanceId = this._instanceId;
+        this.movingAnalysis = true;
+        try {
+            const reply = await coms.send(message);
+            const response = coms.Messages.AnalysisRequest.decode(reply.payload);
+            this._analyses.applyOrder(response.analysisOrder, id);
+            this._dataSetModel.set('edited', true);
+        }
+        catch (error) {
+            this._notify({ message: 'Nie udało się przenieść analizy', cause: error instanceof Error ? error.message : String(error), type: 'error' });
+        }
+        finally {
+            this.movingAnalysis = false;
+        }
+    }
+
     async duplicateAnalysis(dupliceeId) {
 
         let duplicee = this._analyses.get(dupliceeId);

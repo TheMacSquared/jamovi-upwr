@@ -122,3 +122,29 @@ jmv-references.activated {
     background-color: #e6bec4 ;
     border: 2px solid #d48d99;
 }
+
+.los-result-move {
+    position: absolute;
+    z-index: 2;
+    top: 10px;
+    inset-inline-end: max(14px, calc(100% - var(--los-panel-width, 100%) + 16px));
+    display: flex;
+    gap: 4px;
+}
+
+.los-result-move button {
+    width: 28px;
+    height: 28px;
+    padding: 0;
+    font: 18px/1 system-ui;
+    background: var(--jupwr-surface);
+    color: var(--jupwr-bordo);
+    border: 1px solid var(--jupwr-line);
+    border-radius: var(--jupwr-radius-small, 3px);
+    cursor: pointer;
+}
+
+.los-result-move button:disabled { opacity: .38; cursor: default; }
+.los-result-move button:enabled:hover { background: var(--jupwr-bordo-pale); border-color: currentColor; }
+.los-result-move button:focus-visible { outline: 2px solid currentColor; }
+@media print { .los-result-move { display: none; } }

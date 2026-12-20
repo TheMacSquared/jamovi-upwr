@@ -32,7 +32,6 @@ Wybierz **Autorecenzja** w nagłówku Wyników lub obok Pomocy w skórce Kamień
    W nagłówku **Wyniki** otwórz i zamknij **Autorecenzję**. Przycisk zmienia
    kolor, a po dodaniu dwóch analiz nadal ma tę samą etykietę bez licznika.
 2. Przy otwartym panelu wybierz **Standardowy ▾ → Notatnik**. Panel powinien
-   się zamknąć, a przycisk Autorecenzji zniknąć. Przejdź do Przewodnika,
-   następnie wróć do trybu standardowego. Sprawdź nazwę trybu po każdej zmianie.
+   się zamknąć, a przycisk Autorecenzji zniknąć. Wróć do trybu standardowego. Sprawdź nazwę trybu po każdej zmianie.
 3. W skórce Kamień otwórz **Autorecenzję** obok Pomocy. Wróć do skórki Papier
    i sprawdź, czy podświetlony przycisk wrócił do nagłówka Wyników.

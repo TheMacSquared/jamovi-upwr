@@ -3,9 +3,27 @@ import type { Analysis } from '../analyses';
 import type Instance from '../instance';
 import type { ResultsView } from '../results';
 import { reviewFor, type Review } from './questions';
+import type { RibbonView } from '../ribbon';
+import '../workflows.css';
 import './panel.css';
 
-export function setupReview(instance: Instance, results: ResultsView, launcher: HTMLButtonElement) {
+export function installReview(instance: Instance, ribbon: RibbonView, results: ResultsView) {
+    const reviewButton = h('button', { type: 'button', class: 'jupwr-card-button los-review-toggle' }, 'Autorecenzja');
+    const write = document.querySelector('#results .jupwr-write-button')!;
+    const showReview = setupReview(instance, results, reviewButton);
+    // Classic has no results header, so keep the action next to Help.
+    const placeReview = () => {
+        if (document.documentElement.dataset.uiStyle === 'classic')
+            ribbon.$header.querySelector('.jmv-ribbon-help')!.before(reviewButton);
+        else
+            write.before(reviewButton);
+    };
+    placeReview();
+    new MutationObserver(placeReview).observe(document.documentElement, { attributeFilter: ['data-ui-style'] });
+    return { reviewButton, showReview };
+}
+
+function setupReview(instance: Instance, results: ResultsView, launcher: HTMLButtonElement) {
     const analyses = instance.analyses();
     const panel = h('aside', { id: 'los-review', 'aria-label': 'Autorecenzja' });
     const close = h('button', { type: 'button', 'aria-label': 'Zamknij autorecenzję' }, '×');
@@ -119,7 +137,7 @@ export function setupReview(instance: Instance, results: ResultsView, launcher: 
             render();
         }
     });
-    analyses.on('analysisDeleted analysisOptionsChanged analysisResultsChanged analysisHeadingChanged', render);
+    analyses.on('analysesReordered analysisDeleted analysisOptionsChanged analysisResultsChanged analysisHeadingChanged', render);
     launcher.onclick = () => show(!!panel.hidden);
     close.onclick = () => { show(false); launcher.focus(); };
     current = list()[0];
