@@ -7,6 +7,11 @@ zgodności modułów opcjonalnych: [`packaging/MODULES.md`](packaging/MODULES.md
 
 ## 1.0.12 — 2026-12-21 (stable, jamovi 28.2)
 
+2026-12-21 z commita `263cec44` zbudowano obraz Dockera, aplikację macOS arm64,
+DMG oraz pakiety jRISK 0.4.1 i jSpace 0.3.2.1 dla macOS. Sprawdzono integralność
+DMG i obu plików `.jmo` oraz sumy SHA-256. Wersja Windows i jej moduły
+pozostają do zbudowania.
+
 - Na macOS zamknięcie aplikacji przez ⌘Q kończy pracę lokalnego serwera
   i jego silników R. Wcześniej mogły one pozostawać w pamięci po wyjściu.
 - Wersje modułów pozostają takie jak w 1.0.11.
