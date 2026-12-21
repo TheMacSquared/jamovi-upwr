@@ -5,8 +5,12 @@ Do wersji 1.4.3 dystrybucja nazywała się jUPWR; od 1.5.0 nazywa się LOS-stat
 jamovi (plik `version`). Rejestr modułów i macierz
 zgodności modułów opcjonalnych: [`packaging/MODULES.md`](packaging/MODULES.md).
 
-## 1.6.0 — 2026-12-20 (linia latest, jamovi 28.17 z poprawkami z 28.18–28.19)
+## 1.6.0 — 2026-12-21 (linia latest, jamovi 28.17 z poprawkami z 28.18–28.19)
 
+- Na macOS zamknięcie aplikacji przez ⌘Q kończy pracę lokalnego serwera
+  i jego silników R. Wcześniej mogły one pozostawać w pamięci po wyjściu.
+- Tekst panelu Autorecenzji skaluje się z interfejsem. Pytanie w ANOVA
+  dotyczy teraz uzasadnienia niezależności pomiarów.
 - Wygląd interfejsu obejmuje Kamień, Papier (domyślny), Grafit, Steinhaus
   i Akademię. Wcześniejsze wybory zachowują swoje ustawienia. Po wycofaniu
   testowego Laboratorium program wybiera Papier.
