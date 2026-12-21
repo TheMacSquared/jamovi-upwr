@@ -45,6 +45,11 @@ $JupwrVer   = ((Select-String -Path (Join-Path $RepoRoot "client\common\jupwr.ts
 if (-not $JupwrVer) { $JupwrVer = $JamoviVer }
 
 $RHome      = "C:\Program Files\R\R-4.6.0"                 # R 4.6 (pod ktory budujemy)
+# Windows R rejects C.UTF-8 and silently builds broken lazy-load databases
+# in the C locale. Use a Windows UTF-8 locale for R and all jmc children.
+$env:LC_ALL = $env:LC_CTYPE = $env:LANG = 'en_US.UTF-8'
+& "$RHome\bin\x64\Rscript.exe" --vanilla -e 'stopifnot(l10n_info()[["UTF-8"]])'
+if ($LASTEXITCODE -ne 0) { throw "R: wymagane srodowisko UTF-8" }
 $RHomeShort = (& "$RHome\bin\x64\R.exe" RHOME).Trim()      # krotka sciezka bez spacji (mingw)
 $UserLib    = "$env:LOCALAPPDATA\R\win-library\4.6"        # tu sa ciezkie pakiety (ggplot2, car...)
 $RtoolsMingw= "C:\rtools45\x86_64-w64-mingw32.static.posix"
@@ -371,9 +376,14 @@ $env:EXTRA_LIBS      = "-Wl,--start-group $absl -lutf8_range -lutf8_validity -Wl
 Push-Location (Join-Path $RepoRoot "engine")
 # make z RTools (usr\bin) + jawne CXX=g++: mingw32-make spoza RTools (np. Strawberry)
 # ma zapieczony domyslny CXX ze sciezka buildu, ktora nie istnieje na tej maszynie
-& "$RtoolsUsr\make.exe" CXX=g++ -j4 2>&1 | Out-Null
-if ($LASTEXITCODE -ne 0) { & "$RtoolsUsr\make.exe" CXX=g++ 2>&1 | Out-Null }
-Pop-Location
+# Always rebuild release objects, including ones from older Makefiles.
+# A stale executable must never mask a failed compile or link.
+try {
+    & "$RtoolsUsr\make.exe" -B -j4 CXX=g++ all
+    if ($LASTEXITCODE -ne 0) { throw "Blad kompilacji silnika (make: $LASTEXITCODE)" }
+} finally {
+    Pop-Location
+}
 if (-not (Test-Path (Join-Path $RepoRoot "engine\jamovi-engine.exe"))) { throw "silnik nieudany" }
 Info "OK silnik"
 
