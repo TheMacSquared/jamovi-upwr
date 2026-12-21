@@ -1489,3 +1489,17 @@ Stan wdrożenia (2026-11-29, 1.5.0):
   liczbę wierszy. Dopiero potem zastępuj dane i czyść historię cofania.
 - Odczyt kolejnego pliku nie zamyka poprzedniego bufora przed kopiowaniem;
   anulowanie czeka na wątek czytający, zanim zamknie bufory i usunie pliki.
+
+### Zadanie techniczne 17 — zamykanie serwera na macOS i Windows
+
+Po ⌘Q w LOS-stat 1.6.0 liczba silników pozostała o cztery wyższa niż przed
+startem. Electron zamyka stdin serwera. Python nasłuchuje końca strumienia
+tylko z flagą `--stdin-slave`. W latest oba skrypty zapisujące env.conf
+(`packaging/scripts/macos/50-assemble-app.sh` i `55-relocate.sh`) przekazują
+tę flagę. `packaging/scripts/release-check.sh` kontroluje oba polecenia
+oraz JAMOVI_SERVER_CMD w `packaging/scripts/windows/build.ps1` (LF i CRLF),
+również w trybie `--metadata-only`.
+Test natywny macOS po przebudowie latest przeszedł w 5/5 cykli.
+Po 20 s od zakończenia Electrona w każdym cyklu zniknęły PID serwera
+i wszystkich czterech silników. Liczba silników wracała z 5 do 1.
+Istniejąca sesja jUPWR pozostała bez zmian.

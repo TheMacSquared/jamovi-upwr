@@ -17,6 +17,7 @@ class ReleaseCheckTests(unittest.TestCase):
         paths = [
             "packaging/scripts/release-check.sh", "client/common/jupwr.ts",
             "docker-compose.yaml", "docker/jamovi-Dockerfile",
+            "packaging/scripts/macos/50-assemble-app.sh", "packaging/scripts/macos/55-relocate.sh",
             "packaging/scripts/macos/20-modules.sh", "packaging/scripts/windows/build.ps1",
             "packaging/scripts/windows/LOS-stat.nsi", "CHANGELOG.md", "packaging/MODULES.md", "version",
             "packaging/CHANNELS.md",
@@ -66,6 +67,24 @@ class ReleaseCheckTests(unittest.TestCase):
     def test_windows_version_is_mandatory(self):
         self.replace("packaging/scripts/windows/LOS-stat.nsi", '!define VERSION', '!define WRONG')
         self.assertNotEqual(self.run_check("--metadata-only").returncode, 0)
+
+    def test_desktop_server_requires_stdin_slave(self):
+        for name in ("macos/50-assemble-app.sh", "macos/55-relocate.sh", "windows/build.ps1"):
+            path = "packaging/scripts/" + name
+            for flag in ("--slave", "", "--stdin-slave --slave"):
+                with self.subTest(script=name, flag=flag):
+                    shutil.copyfile(ROOT / path, self.root / path)
+                    self.replace(path, "--stdin-slave", flag)
+                    result = self.run_check("--metadata-only")
+                    self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+                    self.assertIn(path + ": wymagany jeden JAMOVI_SERVER_CMD", result.stdout)
+            shutil.copyfile(ROOT / path, self.root / path)
+
+    def test_windows_server_command_accepts_crlf(self):
+        path = self.root / "packaging/scripts/windows/build.ps1"
+        path.write_bytes(path.read_text().replace("\n", "\r\n").encode())
+        result = self.run_check("--metadata-only")
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
 
     def test_module_lists_are_mandatory(self):
         self.replace("packaging/scripts/macos/20-modules.sh", "MODULES=(jmv ", "MODULES=(")

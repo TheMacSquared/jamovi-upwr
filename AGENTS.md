@@ -349,3 +349,4 @@ Wszystkie zrobione; opisy określają zachowanie, którego nie wolno zepsuć.
 | 14 | Interwał kopii odzyskiwania w preferencjach | klient, `session.py` |
 | 15 | Odpowiedzi JSON Lines dzielone przez sieć | `client/main/utils/jsonlines.ts` |
 | 16 | Ochrona danych przy nieudanym imporcie | `server/jamovi/server/{instance,datasetmodel}.py` |
+| 17 | Zamykanie serwera przez stdin na macOS i Windows | packaging, release-check | zrobione, macOS 5/5 cykli po ⌘Q |

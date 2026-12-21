@@ -25,6 +25,25 @@ echo "LOS-stat $JUPWR (jamovi $(cat version))"
 NSIS="$(awk '/^[[:space:]]*!define VERSION / {gsub(/"/, "", $3); print $3}' packaging/scripts/windows/LOS-stat.nsi)"
 [ -n "$JUPWR" ] && [ "$JUPWR" = "$NSIS" ] && ok "Windows NSIS = $NSIS" || bad "wersja NSIS ($NSIS) != jupwr.ts ($JUPWR)"
 
+# Electron closes stdin on quit. Check every desktop build step that writes env.conf.
+for script in packaging/scripts/macos/{50-assemble-app,55-relocate}.sh packaging/scripts/windows/build.ps1; do
+    if awk '
+        /^[[:space:]]*JAMOVI_SERVER_CMD=/ {
+            sub(/\r$/, "")  # Windows CRLF
+            commands++
+            for (i = 2; i <= NF && $i !~ /^#/; i++) {
+                if ($i == "--stdin-slave") enabled = 1
+                if ($i == "--slave") legacy = 1
+            }
+        }
+        END { exit !(commands == 1 && enabled && !legacy) }
+    ' "$script"; then
+        ok "$script: serwer z --stdin-slave"
+    else
+        bad "$script: wymagany jeden JAMOVI_SERVER_CMD z --stdin-slave bez --slave"
+    fi
+done
+
 # linia wydań (packaging/CHANNELS.md): gałąź, seria wersji, jamovi, submoduły, poprawki ze stable
 BRANCH="$(git rev-parse --abbrev-ref HEAD)"
 # pull request on CI: actions/checkout leaves a detached merge commit, so check
