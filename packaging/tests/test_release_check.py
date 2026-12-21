@@ -61,7 +61,7 @@ class ReleaseCheckTests(unittest.TestCase):
         self.assertNotEqual(self.run_check().returncode, 0)
 
     def test_docker_version_is_mandatory(self):
-        self.replace("docker-compose.yaml", "image: jupwr/jupwr:", "image: jupwr/wrong:")
+        self.replace("docker-compose.yaml", "image: los-stat/los-stat:", "image: jupwr/wrong:")
         self.assertNotEqual(self.run_check("--metadata-only").returncode, 0)
 
     def test_windows_version_is_mandatory(self):

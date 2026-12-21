@@ -18,7 +18,7 @@ ok()   { printf '  \033[32mOK\033[0m   %s\n' "$1"; }
 bad()  { printf '  \033[31mUWAGA\033[0m %s\n' "$1"; warn=$((warn+1)); }
 
 JUPWR="$(grep -oE "JUPWR_VERSION *= *'[0-9.]+'" client/common/jupwr.ts | grep -oE '[0-9]+(\.[0-9]+)+')"
-COMPOSE="$(grep -oE 'image: jupwr/jupwr:[0-9.]+' docker-compose.yaml | grep -oE '[0-9]+(\.[0-9]+)+')"
+COMPOSE="$(grep -oE 'image: los-stat/los-stat:[0-9.]+' docker-compose.yaml | grep -oE '[0-9]+(\.[0-9]+)+')"
 echo "LOS-stat $JUPWR (jamovi $(cat version))"
 [ -n "$JUPWR" ] && [ "$JUPWR" = "$COMPOSE" ] && ok "docker-compose tag = $COMPOSE" || bad "docker-compose tag ($COMPOSE) != jupwr.ts ($JUPWR)"
 

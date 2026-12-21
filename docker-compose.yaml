@@ -1,3 +1,5 @@
+name: los-stat
+
 services:
   # posit publish rstudio/r-base for linux/amd64 only, so we build their
   # (arch-agnostic) recipe ourselves to get a multi-arch base
@@ -18,14 +20,14 @@ services:
       - donotstart
 
   jamovi: &base
-    image: jupwr/jupwr:1.6.0
-    container_name: jamovi
+    image: los-stat/los-stat:1.6.0
+    container_name: los-stat
     profiles: [main]
     build:
       context: .
       dockerfile: docker/jamovi-Dockerfile
     # bind tylko do pętli zwrotnej: serwer startuje z --if=* i pustym
-    # JAMOVI_ACCESS_KEY, a kontener ma podmontowany katalog Dokumenty — bez
+    # JAMOVI_ACCESS_KEY, a kontener ma podmontowany katalog dokumentów testowych — bez
     # adresu hosta Docker wystawiłby to na 0.0.0.0, czyli całej sieci lokalnej
     # (uczelniane wifi, sala komputerowa). Dziedziczą to też jamovi-dev i test.
     ports:
@@ -70,12 +72,12 @@ services:
         JAMOVI_RECOVERY_PATH: /root/recovery
 
     volumes:
-      - ${USERPROFILE:-${HOME}}/Documents:/root/Documents
-      - jupwr-recovery:/root/recovery
+      - "${USERPROFILE:-${HOME}}/Developer/docker-data/los-stat/documents:/root/Documents"
+      - los-stat-recovery:/root/recovery
 
   jamovi-dev:
     <<: *base
-    container_name: jamovi-dev
+    container_name: los-stat-dev
     profiles: [dev]
     cap_drop:
       - ALL
@@ -87,7 +89,7 @@ services:
 
   test:
     <<: *base
-    container_name: jamovi-tests
+    container_name: los-stat-tests
     profiles: [tests]
     environment:
       <<: *base_env
@@ -96,7 +98,7 @@ services:
 
   vite:
       image: jonathonlove/vite:latest
-      container_name: vite
+      container_name: los-stat-vite
       profiles: [dev]
       user: '1000:1000'
       read_only: true
@@ -135,4 +137,4 @@ services:
 
 # Recovery copies survive container recreation without entering teaching modules.
 volumes:
-  jupwr-recovery:
+  los-stat-recovery:

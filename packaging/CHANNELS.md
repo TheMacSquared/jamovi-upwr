@@ -131,9 +131,9 @@ Poprawka do zamrożonej linii robi się w tymczasowym worktree
 (`git worktree add ../jamovi-upwr-1.0 release/1.0`), usuwanym po wydaniu
 (`git worktree remove`).
 
-Kontener Dockera ma stałą nazwę `jamovi` i stałe porty — nie uruchamiaj obu linii
+Kontener latest ma nazwę `los-stat` (usługa Compose `jamovi`). Linie mają wspólne porty — nie uruchamiaj obu linii
 naraz (`docker compose --profile main down` przed przejściem do drugiego katalogu).
-Obrazy różnią się tagiem (`jupwr/jupwr:<wersja>`), więc build nie nadpisuje drugiej linii.
+Obraz latest to `los-stat/los-stat:<wersja>`. Dokumenty testowe są w `~/Developer/docker-data/los-stat/documents`. Nowy projekt Compose używa osobnego wolumenu odzyskiwania. Stare wolumeny pozostają bez zmian.
 
 ## Przenoszenie poprawek
 
