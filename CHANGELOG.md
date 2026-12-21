@@ -5,6 +5,12 @@ zgodności modułów opcjonalnych: [`packaging/MODULES.md`](packaging/MODULES.md
 
 ## Niewydane
 
+## 1.0.12 — 2026-12-21 (stable, jamovi 28.2)
+
+- Na macOS zamknięcie aplikacji przez ⌘Q kończy pracę lokalnego serwera
+  i jego silników R. Wcześniej mogły one pozostawać w pamięci po wyjściu.
+- Wersje modułów pozostają takie jak w 1.0.11.
+
 ## 1.0.11 — 2026-11-10
 Stan buildów: aplikacja oraz pliki `.jmo` jRISK 0.4.1 i jSpace 0.3.2.1 zbudowane
 na Windows 2026-11-10 i na macOS 2026-11-11 (potwierdzenia użytkownika
