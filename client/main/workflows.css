@@ -55,7 +55,6 @@
 }
 
 :is(#los-review, #los-workflow) {
-    font-size: 15px;
     line-height: 1.45;
     box-sizing: border-box;
     background: var(--jupwr-warm-surface);
@@ -93,7 +92,7 @@
     outline-offset: 1px;
 }
 
-#los-workflow { display: none; }
+#los-workflow { display: none; font-size: 15px; }
 body.los-working #main {
     grid-template-columns: clamp(275px, 26vw, 370px) minmax(0, 1fr);
     grid-template-rows: auto min-content minmax(0, 1fr);

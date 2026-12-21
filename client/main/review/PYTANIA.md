@@ -214,7 +214,7 @@ moduły wewnętrzne i analizy ukryte. Umieszczenie modułu w spisie nie instaluj
 
 ### ANOVA `jANOVA::anova`
 
-- Co w tym doświadczeniu uznajesz za jedno niezależne powtórzenie?
+- Na jakiej podstawie uznajesz pomiary w tej analizie za niezależne?
 - [rangowy] Jak zinterpretujesz wynik testu Kruskala–Wallisa na tle rozkładów w grupach?
 - [Dunn] Jak rozpoznasz w tabeli Dunna, które różnice są istotne po poprawce Holma?
 - [rangowy] Co obliczone ε² mówi o sile związku między grupą a wynikiem?
