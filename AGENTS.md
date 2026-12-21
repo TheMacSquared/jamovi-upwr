@@ -154,3 +154,10 @@ Wszystkie zadania pierwotnej kolejki (1–7) są zrealizowane — stan na sierpi
 
 Nowe zadania dopisuj poniżej jako "### Zadanie N: ..." z plikiem docelowym
 i oczekiwanym zachowaniem.
+
+### Zadanie techniczne 17: zamykanie serwera na macOS
+W obu etapach pakowania macOS (50-assemble-app.sh i 55-relocate.sh)
+JAMOVI_SERVER_CMD wymaga --stdin-slave, aby po zamknięciu stdin przez
+Electron serwer zakończył pracę silników. release-check.sh sprawdza też
+Windows. Test natywny stable do wykonania przez
+`packaging/tests/test-zamykania.command` (pięć cykli ⌘Q).
