@@ -5,8 +5,14 @@ w instalator, które doinstalowuje się osobno, w jakiej są wersji i pod któr�
 zostały ostatnio zbudowane*. Lista wydań: [`../CHANGELOG.md`](../CHANGELOG.md).
 Automatyczna kontrola spójności: `packaging/scripts/release-check.sh`.
 
-**LOS-stat 1.6.0 / jamovi 28.17** — do zbudowania Docker, aplikacje macOS
-i Windows oraz pakiety jRISK 0.4.15 i jSpace 0.3.6 dla obu systemów.
+**LOS-stat 1.6.0 / jamovi 28.17**
+
+2026-12-21 z commita `eee2ca97` zbudowano obraz Dockera, aplikację macOS arm64,
+DMG oraz pakiety jRISK 0.4.15 i jSpace 0.3.6 dla macOS. Sprawdzono integralność
+DMG i obu plików `.jmo` oraz sumy SHA-256. Wersja Windows i jej moduły
+pozostają do zbudowania.
+
+Build macOS poprzedza włączenie zmian w skryptach budowania z `988c28f0`.
 Wcześniejszy zestaw z 2026-12-20 (`368218f7`) powstał przed poprawką
 zamykania serwera i zmianami Autorecenzji. Nie używać go do dystrybucji.
 
@@ -104,7 +110,7 @@ Od jUPWR 1.1.0 (jamovi 28.11) `jmc` odrzuca jamovi 28.0–28.3: `.jmo` zbudowany
 
 | jUPWR | jamovi | jRISK | `.jmo` macOS | `.jmo` Windows |
 |---|---|---|---|---|
-| 1.6.0 | 28.17 | 0.4.15 | ⬜ do zbudowania | ⬜ do zbudowania |
+| 1.6.0 | 28.17 | 0.4.15 | ✅ 2026-12-21 | ⬜ do zbudowania |
 | 1.5.2 | 28.17 | 0.4.15 | ⬜ do zbudowania | ⬜ do zbudowania |
 | 1.5.1 | 28.17 | 0.4.10 | ✅ 2026-12-02 | ✅ 2026-12-02 |
 | 1.5.0 | 28.17 | 0.4.8 | ✅ 2026-11-30 | ✅ 2026-11-30 |
@@ -159,7 +165,7 @@ Od jUPWR 1.1.0 (jamovi 28.11) `jmc` odrzuca jamovi 28.0–28.3: `.jmo` zbudowany
 
 | jUPWR | jamovi | jSpace | `.jmo` macOS | `.jmo` Windows |
 |---|---|---|---|---|
-| 1.6.0 | 28.17 | 0.3.6 | ⬜ do zbudowania | ⬜ do zbudowania |
+| 1.6.0 | 28.17 | 0.3.6 | ✅ 2026-12-21 | ⬜ do zbudowania |
 | 1.5.2 | 28.17 | 0.3.6 | ⬜ do zbudowania | ⬜ do zbudowania |
 | 1.5.1 | 28.17 | 0.3.6 | ✅ 2026-12-02 | ✅ 2026-12-02 |
 | 1.5.0 | 28.17 | 0.3.5 | ✅ 2026-11-30 | ✅ 2026-11-30 |
