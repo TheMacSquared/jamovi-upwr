@@ -409,8 +409,32 @@ class TabManager {
             y: Math.max(workArea.y, Math.round(point.y) - Math.round(BAR_HEIGHT / 2)),
         };
         const target = this._createGroup(bounds);
+        this._matchSize(target.win, group.win, bounds);
         this.move(id, target, 0);
         return target;
+    }
+
+    // At a scale such as 150%, windows rounds a new window up by a few units.
+    // The next one torn off from it would be larger again, and so on, so the
+    // difference is measured and taken off
+    _matchSize(win, source, { width, height }) {
+        const plain = ! source.isMaximized() && ! source.isFullScreen() && ! source.isMinimized();
+        const size = (win) => {
+            const { width, height } = win.getNormalBounds();
+            return plain ? win.getContentSize() : [ width, height ];
+        };
+        const wanted = size(source);
+        for (let i = 0; i < 3; i++) {
+            const actual = size(win);
+            const dx = wanted[0] - actual[0];
+            const dy = wanted[1] - actual[1];
+            // anything larger isn't rounding: the system limits the window
+            if ((dx === 0 && dy === 0) || Math.max(Math.abs(dx), Math.abs(dy)) > 10)
+                return;
+            width += dx;
+            height += dy;
+            win.setSize(width, height);
+        }
     }
 
     // Moves a tab to a slot of the same or another window. The view itself

@@ -1502,7 +1502,11 @@ do latest.
 - Wynik na macOS arm64, Electron 43.4.1, 2026-12-22, commit a4ae5517: 40 OK,
   0 błędów, w tym 40 przeniesień i 82/82 kontrole ciągłości dokumentu.
   Położenie wskaźnika było podstawione, więc przeciąganie prawdziwą myszą,
-  przyciski okna i drugi monitor zostają do prób ręcznych. Windows bez prób.
+  przyciski okna i drugi monitor zostają do prób ręcznych.
+- Windows x64, skala 150%, dwie próby 2026-12-22: przeniesienia 82/82, stan po
+  powrocie karty zgodny. Nowe okno rosło o 2–3 jednostki przez zaokrąglenie
+  systemu; `TabManager._matchSize()` mierzy różnicę i ją odejmuje. Poprawka
+  sprawdzona na atrapie Electrona, próba natywna do powtórzenia.
 - Próba wykryła, że edycja komórki przerwana utratą fokusu (np. zamykaniem
   karty) zapisywała się dwa razy i wymagała dwóch cofnięć.
   `TableView._endEditing()` zwraca teraz trwającą obietnicę. Dotyczy też

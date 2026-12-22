@@ -165,6 +165,17 @@ async function testTransfer(still, moving, home) {
     tabs.move(moving, home, 1);  // detaching emptied nothing; its window is gone again
     check( ! tabs.groups.includes(other), 'puste okno znika po powrocie karty');
 
+    // a window torn off from a torn-off window, and so on, keeps its size
+    const size = home.win.getContentSize();
+    const sizes = [];
+    for (let n = 0; n < 8; n++) {
+        sizes.push(tabs.detach(moving, { x: 300 + 37 * n, y: 200 + 23 * n }).win.getContentSize());
+        await delay(150);
+    }
+    tabs.move(moving, home, 1);
+    log(`      rozmiary: ${ JSON.stringify([ size, ...sizes ]) }`);
+    check(sizes.every((s) => s.every((v, i) => Math.abs(v - size[i]) <= ROUNDING)), 'osiem kolejnych wyciągnięć nie zmienia rozmiaru okna');
+
     const anchor = await newTab(undefined);
     const away = tabs._locate(anchor).group;
     away.win.setSize(1000, 760);

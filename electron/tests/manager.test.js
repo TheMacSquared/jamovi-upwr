@@ -59,6 +59,9 @@ function createElectron() {
         constructor(options) {
             super();
             this.bounds = { x: 100, y: 100, width: options.width, height: options.height };
+            // what windows adds at a fractional scale
+            this.bounds.width += world.grow || 0;
+            this.bounds.height += world.grow || 0;
             if (options.x !== undefined)
                 Object.assign(this.bounds, { x: options.x, y: options.y });
             this.contentView = {
@@ -80,6 +83,10 @@ function createElectron() {
         static getFocusedWindow() { return world.windows.find((win) => win === world.focusedWindow); }
         getContentSize() { return [ this.bounds.width, this.bounds.height ]; }
         getContentBounds() { return this.bounds; }
+        setSize(width, height) {
+            this.bounds.width = width + (world.grow || 0);
+            this.bounds.height = height + (world.grow || 0);
+        }
         getNormalBounds() { return this.bounds; }
         isDestroyed() { return this.destroyed === true; }
         isMinimized() { return this.minimized === true; }
@@ -155,6 +162,16 @@ test('a failed move leaves the tab where it was and drops the new window', async
     assert.ok(group.win.contentView.children.includes(tab(ids[0]).view));
     assert.equal(world.windows[1].destroyed, true);
     assert.equal(world.windows[0].destroyed, undefined);
+});
+
+test('windows torn off one from another do not grow by what the system adds', async () => {
+    const { world, tabs, group, ids } = await setup(1);
+    const { width, height } = group.win.bounds;
+    world.grow = 3;
+    for (let i = 0; i < 5; i++) {
+        const { win } = tabs.detach(ids[0], { x: 500, y: 500 });
+        assert.deepEqual([ win.bounds.width, win.bounds.height ], [ width, height ]);
+    }
 });
 
 test('dropping outside detaches, dropping on a bar joins and closes the empty window', async () => {
