@@ -48,6 +48,21 @@ Na macOS w latest wykonaj w sandboxie:
   Wykonaj pozostałe dostępne testy. W podsumowaniu podaj wynik budowy, skrót
   przetestowanego obrazu, zakres testów oraz ewentualne braki i przyczynę.
 
+### Podgląd na Macu
+
+- http://localhost:41337 to zwykła wersja. Nie przełączaj jej na obraz testowy.
+- Po udanym buildzie i teście zmian aplikacji w latest wykonaj na Macu
+  `~/.local/bin/los-docker preview`. Otwórz http://localhost:41437 i podaj
+  użytkownikowi wynik oraz skrót obrazu. Po błędzie nie zgłaszaj wdrożenia.
+  W starszej instalacji los-control bez preview zgłoś brak funkcji.
+- Podgląd to jedna wspólna instancja dla Codexa i Claude Code. Przed wymianą
+  obrazu uprzedź o zamknięciu sesji testowej. Jeśli trwa praca nad dokumentem,
+  poczekaj na zapis. Po zmianie odśwież adres główny, bez starego ID sesji.
+  Używaj danych fikcyjnych. Katalog Dokumenty i odzyskiwanie są oddzielne
+  od głównej wersji. Pliki w innych lokalizacjach kontenera mogą zniknąć.
+- To polecenie dotyczy tylko lokalnego Maca. Nie twórz dodatkowych instancji
+  dla poszczególnych funkcji i nie zmieniaj konfiguracji WSL.
+
 ## Kanały wydań
 - Ten katalog (`jamovi-upwr-latest`) obsługuje `main`, kanał latest.
   Bieżące wersje odczytuj z `client/common/jupwr.ts` i pliku `version`.
