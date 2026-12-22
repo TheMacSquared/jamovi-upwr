@@ -78,6 +78,57 @@ def test_save_flushes_through_a_writable_descriptor(tmp_path, monkeypatch):
     assert flushed
 
 
+def test_failed_save_over_read_only_document_leaves_no_staging_file(tmp_path, monkeypatch):
+    # the staging file takes on the mode of the document, and Windows does not
+    # remove a read-only file; emulate that check on every platform
+    import os
+    import stat
+    target = tmp_path / 'document.omv'
+    before = old_document(target)
+    target.chmod(0o444)
+    real_remove = os.remove
+
+    def windows_remove(path):
+        if not os.stat(path).st_mode & stat.S_IWRITE:
+            raise PermissionError(13, 'Access is denied', path)
+        real_remove(path)
+
+    def windows_replace(source, destination):
+        raise PermissionError(5, 'the save was refused', destination)
+
+    def write(project, path, *args, **kwargs):
+        Path(path).write_bytes(b'complete document')
+
+    monkeypatch.setattr(formatio.omv, 'write', write)
+    monkeypatch.setattr(formatio.os, 'remove', windows_remove)
+    monkeypatch.setattr(formatio.os, 'replace', windows_replace)
+    with pytest.raises(PermissionError) as refused:
+        formatio.write(None, str(target), lambda p: None)
+    # the reason reported is that of the save, not of the clean-up
+    assert refused.value.strerror != 'Access is denied'
+    assert target.read_bytes() == before
+    assert not target.stat().st_mode & stat.S_IWRITE
+    assert not list(tmp_path.glob('.*.tmp'))
+    target.chmod(0o644)
+
+
+def test_clean_up_failure_does_not_hide_why_the_save_failed(tmp_path, monkeypatch):
+    target = tmp_path / 'document.omv'
+    before = old_document(target)
+
+    def write(*args, **kwargs):
+        raise OSError('disk full')
+
+    def locked(path):
+        raise PermissionError(13, 'in use', path)
+
+    monkeypatch.setattr(formatio.omv, 'write', write)
+    monkeypatch.setattr(formatio.os, 'remove', locked)
+    with pytest.raises(OSError, match='disk full'):
+        formatio.write(None, str(target), lambda p: None)
+    assert target.read_bytes() == before
+
+
 def test_simultaneous_writers_publish_complete_independent_files(tmp_path, monkeypatch):
     target = tmp_path / 'document.omv'
     old_document(target)

@@ -1554,6 +1554,9 @@ do latest.
   `server/jamovi/tests/test_document_recovery.py`, `packaging/BACKEND.md`.
 - Unikalny plik tymczasowy, synchronizacja i atomowa podmiana dokumentu;
   anulowanie nie zwalnia danych, dopóki wątek zapisujący ich używa.
+- Nieudany zapis na plik „tylko do odczytu” usuwa plik tymczasowy także na
+  Windows, a błąd sprzątania trafia do logu i nie zastępuje przyczyny błędu
+  zapisu (2026-12-22, zgoda właściciela na zmianę w `server/`).
 - Kopie zmienionych i nowych dokumentów domyślnie co 5 minut oraz przy kończeniu
   sesji, oddzielne od zwykłego zapisu, dostępne przez `{{Recovery}}`.
 - Wolumen `jupwr-recovery` przechowuje kopie Dockera; nie umieszczaj w nim danych
