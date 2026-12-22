@@ -108,7 +108,7 @@ body.los-working #los-workflow {
     display: block;
     grid-area: 3 / 1;
     overflow: auto;
-    padding: 18px;
+    padding: 18px 12px;
     border-inline-end: 1px solid var(--jupwr-line);
 }
 #los-workflow h2 { margin: 6px 0 24px; font-size: 26px; }
@@ -116,12 +116,25 @@ body.los-working #los-workflow {
 #los-workflow p { color: var(--jupwr-text-muted); line-height: 1.6; }
 #los-workflow .los-toc-row {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) 30px 30px;
+    grid-template-columns: minmax(0, 1fr) 28px 28px;
     align-items: stretch;
     gap: 3px;
-    margin-block: 5px;
 }
-#los-workflow .los-toc-row button { margin: 0; padding: 8px; }
+#los-workflow .los-toc-item { margin-block: 5px; border-radius: var(--jupwr-radius-small, 2px); }
+#los-workflow .los-toc-title { position: relative; padding-inline-end: 18px; }
+#los-workflow .los-toc-title::after {
+    content: '▸';
+    position: absolute;
+    inset-inline-end: 5px;
+    color: var(--jupwr-text-muted);
+}
+#los-workflow .los-toc-title[aria-expanded="true"]::after { content: '▾'; }
+#los-workflow .los-toc-details {
+    margin: 4px 0 14px;
+    padding: 4px 0 4px 12px;
+    border-inline-start: 3px solid var(--jupwr-bordo);
+}
+#los-workflow .los-toc-row button { margin: 0; padding-block: 8px; padding-inline-start: 8px; }
 #los-workflow .los-toc-row button:not(.los-toc-title) { text-align: center; padding-inline: 0; }
 #los-workflow button:disabled { opacity: .46; cursor: default; box-shadow: none; }
 #los-workflow .drop-target { outline: 2px dashed var(--jupwr-bordo); outline-offset: 1px; }

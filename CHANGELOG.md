@@ -5,6 +5,13 @@ Do wersji 1.4.3 dystrybucja nazywała się jUPWR; od 1.5.0 nazywa się LOS-stat
 jamovi (plik `version`). Rejestr modułów i macierz
 zgodności modułów opcjonalnych: [`packaging/MODULES.md`](packaging/MODULES.md).
 
+## Niewydane (linia latest)
+
+- Notatnik: kliknięcie tytułu w spisie treści rozwija opcje analizy
+  (zmiana tytułu, wniosek, ustawienia) bezpośrednio pod nim, a ponowne
+  kliknięcie je zwija. Przy długim raporcie nie trzeba już przewijać
+  całego spisu, aby dopisać wniosek.
+
 ## 1.6.0 — 2026-12-21 (linia latest, jamovi 28.17 z poprawkami z 28.18–28.19)
 
 2026-12-21 z commita `eee2ca97` zbudowano obraz Dockera, aplikację macOS arm64,

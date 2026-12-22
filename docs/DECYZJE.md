@@ -1352,6 +1352,10 @@ Stan wdrożenia (2026-11-29, 1.5.0):
   przenoszenie wierszy i dopisywanie wniosków. Znak ✓ oznacza obecność komentarza.
   Wniosek trafia do adnotacji po analizie, a gdy starszy dokument jej nie ma,
   pod nagłówek wyniku. Szkice pozostają przy analizie do zamknięcia karty.
+  Opcje analizy (tytuł, wniosek, ustawienia) rozwijają się pod klikniętym
+  tytułem, najwyżej dla jednej analizy naraz; ponowne kliknięcie je zwija.
+  Panel przewija się tak, aby kliknięty tytuł pozostał widoczny.
+  Przeniesienie innej analizy zwija opcje, szkic zostaje.
   Tworzenie analiz i zmiana ich ustawień pozostają w widoku standardowym.
   Przewodnik wycofano.
 - Dane symulowane i instrukcja testu w `packaging/tests/manual/los-demo*`.
