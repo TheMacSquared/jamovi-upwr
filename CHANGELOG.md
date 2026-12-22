@@ -5,22 +5,11 @@ Do wersji 1.4.3 dystrybucja nazywała się jUPWR; od 1.5.0 nazywa się LOS-stat
 jamovi (plik `version`). Rejestr modułów i macierz
 zgodności modułów opcjonalnych: [`packaging/MODULES.md`](packaging/MODULES.md).
 
-## Niewydane (linia latest)
+## 1.6.0 — 2026-12-22 (linia latest, jamovi 28.17 z poprawkami z 28.18–28.19)
 
-- Notatnik: kliknięcie tytułu w spisie treści rozwija opcje analizy
-  (zmiana tytułu, wniosek, ustawienia) bezpośrednio pod nim, a ponowne
-  kliknięcie je zwija. Przy długim raporcie nie trzeba już przewijać
-  całego spisu, aby dopisać wniosek.
-- Notatnik: pod tytułem w spisie widać zmienne użyte w analizie, co pozwala
-  odróżnić analizy tego samego typu.
-- Notatnik: znak ✎ przy tytule wskazuje analizę ze szkicem, którego nie
-  dopisano jeszcze do raportu. Znak ✓ odświeża się od razu po zapisaniu
-  tekstu w wynikach.
-- Z nagłówka Wyników usunięto przycisk „Pisz w wynikach”. Wnioski dopisuje
-  się w Notatniku, a pisanie i formatowanie bezpośrednio w wynikach
-  pozostaje w zakładce Edytuj oraz po kliknięciu pola pod analizą.
-
-## 1.6.0 — 2026-12-21 (linia latest, jamovi 28.17 z poprawkami z 28.18–28.19)
+Stan buildów: 2026-12-22 dołączono zmiany Notatnika, więc paczki dla macOS
+i Windows trzeba zbudować ponownie. Poniższe buildy z 2026-12-21 ich nie
+zawierają i nie są przeznaczone do dystrybucji.
 
 2026-12-21 z commita `eee2ca97` zbudowano obraz Dockera, aplikację macOS arm64,
 DMG oraz pakiety jRISK 0.4.15 i jSpace 0.3.6 dla macOS. Sprawdzono integralność
@@ -49,6 +38,18 @@ pytanie Autorecenzji o niezależność pomiarów w ANOVA.
 - Przełącznik **Standardowy / Notatnik** obok Pomocy pozwala przejść
   do spisu treści raportu. W Notatniku można zmieniać tytuły, przeciągać
   analizy i dopisywać wnioski do wyników.
+- Notatnik: kliknięcie tytułu w spisie treści rozwija opcje analizy
+  (zmiana tytułu, wniosek, ustawienia) bezpośrednio pod nim, a ponowne
+  kliknięcie je zwija. Przy długim raporcie nie trzeba już przewijać
+  całego spisu, aby dopisać wniosek.
+- Notatnik: pod tytułem w spisie widać zmienne użyte w analizie, co pozwala
+  odróżnić analizy tego samego typu.
+- Notatnik: znak ✎ przy tytule wskazuje analizę ze szkicem, którego nie
+  dopisano jeszcze do raportu. Znak ✓ odświeża się od razu po zapisaniu
+  tekstu w wynikach.
+- Z nagłówka Wyników usunięto przycisk „Pisz w wynikach”. Wnioski dopisuje
+  się w Notatniku, a pisanie i formatowanie bezpośrednio w wynikach
+  pozostaje w zakładce Edytuj oraz po kliknięciu pola pod analizą.
 - Kolejność analiz w raporcie można zmieniać strzałkami przy tytułach
   oraz w menu kontekstowym **Analiza**. Wyniki przenoszą się razem
   z komentarzami, a dokument `.omv` zachowuje nową kolejność.

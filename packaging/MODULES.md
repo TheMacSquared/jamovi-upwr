@@ -7,6 +7,10 @@ Automatyczna kontrola spójności: `packaging/scripts/release-check.sh`.
 
 **LOS-stat 1.6.0 / jamovi 28.17**
 
+2026-12-22 dołączono do 1.6.0 zmiany Notatnika. Paczki dla macOS i Windows
+są do ponownego zbudowania z `main`. Opisane niżej zestawy z 2026-12-21 ich nie
+zawierają i nie są przeznaczone do dystrybucji. Wersje modułów się nie zmieniły.
+
 2026-12-21 z commita `eee2ca97` zbudowano obraz Dockera, aplikację macOS arm64,
 DMG oraz pakiety jRISK 0.4.15 i jSpace 0.3.6 dla macOS. Sprawdzono integralność
 DMG i obu plików `.jmo` oraz sumy SHA-256. Na Windows x64 z commita
@@ -14,8 +18,8 @@ DMG i obu plików `.jmo` oraz sumy SHA-256. Na Windows x64 z commita
 w wersjach zgodnych z macOS. Sprawdzono integralność ZIP i obu plików
 `.jmo` oraz zgodność sześciu plików instalatora z ZIP. Instalatora nie uruchamiano.
 
-Do dystrybucji Windows używaj kompletu z `30283d55` zgodnego z SHA-256
-z 21 grudnia. Build testowy z 22 grudnia (`e6217380`) nie obejmował nowego
+Komplet Windows z 21 grudnia (`30283d55`) zastąpi nowy build. Build testowy
+z 22 grudnia (`e6217380`) nie obejmował nowego
 instalatora ani RELEASE-INFO. Nie łącz plików z tych dwóch przebiegów.
 
 Build macOS poprzedza włączenie zmian w skryptach budowania z `988c28f0`.
@@ -116,7 +120,7 @@ Od jUPWR 1.1.0 (jamovi 28.11) `jmc` odrzuca jamovi 28.0–28.3: `.jmo` zbudowany
 
 | jUPWR | jamovi | jRISK | `.jmo` macOS | `.jmo` Windows |
 |---|---|---|---|---|
-| 1.6.0 | 28.17 | 0.4.15 | ✅ 2026-12-21 | ✅ 2026-12-21 |
+| 1.6.0 | 28.17 | 0.4.15 | ⬜ do zbudowania | ⬜ do zbudowania |
 | 1.5.2 | 28.17 | 0.4.15 | ⬜ do zbudowania | ⬜ do zbudowania |
 | 1.5.1 | 28.17 | 0.4.10 | ✅ 2026-12-02 | ✅ 2026-12-02 |
 | 1.5.0 | 28.17 | 0.4.8 | ✅ 2026-11-30 | ✅ 2026-11-30 |
@@ -171,7 +175,7 @@ Od jUPWR 1.1.0 (jamovi 28.11) `jmc` odrzuca jamovi 28.0–28.3: `.jmo` zbudowany
 
 | jUPWR | jamovi | jSpace | `.jmo` macOS | `.jmo` Windows |
 |---|---|---|---|---|
-| 1.6.0 | 28.17 | 0.3.6 | ✅ 2026-12-21 | ✅ 2026-12-21 |
+| 1.6.0 | 28.17 | 0.3.6 | ⬜ do zbudowania | ⬜ do zbudowania |
 | 1.5.2 | 28.17 | 0.3.6 | ⬜ do zbudowania | ⬜ do zbudowania |
 | 1.5.1 | 28.17 | 0.3.6 | ✅ 2026-12-02 | ✅ 2026-12-02 |
 | 1.5.0 | 28.17 | 0.3.5 | ✅ 2026-11-30 | ✅ 2026-11-30 |
