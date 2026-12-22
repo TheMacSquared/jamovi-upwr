@@ -102,16 +102,17 @@ samej wielkości.
 
 ## Kopiowanie i eksport
 
-Menu kontekstowe wykresu (prawy przycisk myszy):
+Menu kontekstowe wykresu (prawy przycisk myszy). Pierwsze cztery polecenia
+to ikony w jednym rzędzie; nazwa pojawia się po wskazaniu ikony myszą:
 
 - **Kopiuj** – wykres do schowka (do wklejenia w edytorze tekstu lub
   prezentacji), na białym tle,
-- **Kopiuj bez tła** (ikona z szachownicą obok **Kopiuj**) – wykres
+- **Kopiuj bez tła** (ikona **Kopiuj** z szachownicą) – wykres
   z przezroczystym tłem, np. na kolorowy slajd,
-- **Eksportuj…** – zapis do pliku: PNG (grafika rastrowa), SVG, EPS, PDF
+- **Eksportuj…** (strzałka w dół) – zapis do pliku: PNG (grafika rastrowa), SVG, EPS, PDF
   (grafika wektorowa, bez utraty jakości przy powiększaniu),
-- **Eksportuj bez tła…** – zapis do pliku w tych samych formatach,
-  z przezroczystym tłem,
+- **Eksportuj bez tła…** (strzałka w dół z szachownicą) – zapis do pliku
+  w tych samych formatach, z przezroczystym tłem,
 - **Ustaw rozmiar** – jak wyżej,
 - **Dodaj notatkę** – komentarz pod wykresem.
 

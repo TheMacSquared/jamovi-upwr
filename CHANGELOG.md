@@ -63,6 +63,8 @@ pytanie Autorecenzji o niezależność pomiarów w ANOVA.
 - Poprawiono dobór pytań Autorecenzji do ustawień analizy, m.in. dla ANOVA
   i statystyk opisowych. Pytania pojawiają się po skonfigurowaniu analizy.
 - Przycisk zamykania opcji analizy ma równy, okrągły obrys zaznaczenia.
+- Wykresy: kopiowanie i eksport w menu kontekstowym wykresu to teraz rząd
+  ikon z podpowiedziami, co skraca menu.
 - Wykresy: obok **Kopiuj** w menu kontekstowym wykresu jest **Kopiuj bez
   tła**. Wykres trafia do schowka z przezroczystym tłem, np. na kolorowy
   slajd. **Eksportuj bez tła…** zapisuje taki wykres do pliku PDF, PNG, SVG,

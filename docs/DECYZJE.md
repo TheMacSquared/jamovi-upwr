@@ -1437,6 +1437,9 @@ Stan wdrożenia (2026-11-29, 1.5.0):
   (`client/resultsview/element.ts`); `resultspanel.ts` przekazuje
   `transparent` do `exportElem` (`client/common/utils/formatio.ts`), które
   pomija wtedy białe tło w PNG i SVG. Zwykłe Kopiuj bez zmian.
+- Kopiuj, Kopiuj bez tła, Eksportuj i Eksportuj bez tła to rząd ikon
+  (`splitType: 'icons'` w `contextmenus.ts`), dla oszczędności miejsca.
+  Ustaw rozmiar i Dodaj notatkę zostają tekstem.
 - Silnik rysuje na przezroczystym tle, więc motyw nie może malować własnego:
   w `jmvcore/R/themes.R` wariant `jasny` ma `bg` i `ground` równe `NA`
   (`panel` zostaje biały, bo analizy wypełniają nim puste punkty).
