@@ -13,6 +13,8 @@ use tauri::{
 };
 type Result<T> = std::result::Result<T, Box<dyn std::error::Error>>;
 const HEIGHT: f64 = if cfg!(target_os = "macos") { 28. } else { 32. };
+const MIN_WIDTH: f64 = 560.;
+const MIN_HEIGHT: f64 = 380.;
 #[cfg(target_os = "windows")]
 const STYLE: &str = include_str!("../src/styles/webview2.css");
 #[cfg(not(target_os = "windows"))]
@@ -60,6 +62,13 @@ fn reorder(from: usize, slot: usize) -> usize {
     slot - usize::from(slot > from)
 }
 
+#[cfg(target_os = "windows")]
+fn can_layout(size: LogicalSize<f64>, minimized: bool) -> bool {
+    // Windows can report an iconic size during minimize/restore, even between
+    // state changes. Passing it to the sheet permanently moves its splitter.
+    !minimized && size.width.round() >= MIN_WIDTH && size.height.round() >= MIN_HEIGHT
+}
+
 impl Group {
     fn size(&self) -> Result<LogicalSize<f64>> {
         Ok(self.win.inner_size()?.to_logical(self.win.scale_factor()?))
@@ -82,6 +91,10 @@ impl Group {
     }
     fn layout(&self) -> Result<()> {
         let size = self.size()?;
+        #[cfg(target_os = "windows")]
+        if !can_layout(size, self.win.is_minimized()?) {
+            return Ok(());
+        }
         self.bar.set_size(LogicalSize::new(size.width, HEIGHT))?;
         self.bar.set_position(Point::new(0., 0.))?;
         if let Some(t) = self.tabs.iter().find(|t| t.id == self.active) {
@@ -155,7 +168,7 @@ impl Lab {
         let win = WindowBuilder::new(&self.app, format!("lab{id}"))
             .title("LOS-stat Lab · Karty")
             .inner_size(1080., 710. + HEIGHT)
-            .min_inner_size(560., 380.)
+            .min_inner_size(MIN_WIDTH, MIN_HEIGHT)
             .position(pos.x, pos.y);
         #[cfg(target_os = "macos")]
         let win = win
@@ -490,6 +503,17 @@ fn main() {
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[cfg(target_os = "windows")]
+    #[test]
+    fn minimize_restore_keeps_last_sheet_size() {
+        let normal = LogicalSize::new(1080., 742.);
+        assert!(can_layout(normal, false));
+        assert!(!can_layout(normal, true));
+        assert!(!can_layout(LogicalSize::new(144., 32.), false));
+        assert!(!can_layout(LogicalSize::new(1080., 0.), false));
+        assert!(can_layout(LogicalSize::new(560., 380.), false));
+        assert!(can_layout(normal, false));
+    }
     #[test]
     fn theme_and_document() {
         for tone in ["classic", "paper", "dim", "steinhaus", "academia"] {
