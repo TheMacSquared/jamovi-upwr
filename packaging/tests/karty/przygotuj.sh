@@ -27,9 +27,6 @@ sed -i '' 's/"main": "main.js"/"main": "karty-main.js"/' "$work/asar/package.jso
 node electron/node_modules/@electron/asar/bin/asar.mjs pack "$work/asar" "$res/app.asar"
 rm -rf "$work/asar"
 
-# osobny katalog domowy serwera: ustawienia, ostatnie pliki, odzyskiwanie
-printf 'HOME=%s\n' "$work/dom" >> "$res/env.conf"
-
 codesign --force --deep --sign - "$app" 2>/dev/null
 codesign --verify "$app"
 git rev-parse --short HEAD > "$work/wersja"

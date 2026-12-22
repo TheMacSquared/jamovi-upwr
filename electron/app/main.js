@@ -421,6 +421,7 @@ const spawn = new Promise((resolve, reject) => {
     console.log(error)
     dialog.showErrorBox('Server Error', 'Unfortunately, the jamovi server could not be started, and jamovi must now close. We regret the inconvenience.\n\nMore information is available by visiting www.jamovi.org/troubleshooting.html');
     app.quit();
+    return new Promise(() => {});  // there is nothing to open a document from
 });
 
 async function close() {
