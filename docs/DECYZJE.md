@@ -1490,8 +1490,13 @@ do latest.
   (wcześniej tylko ostatni).
 - Skróty: ⌘W karta, ⇧⌘W okno, ⌘Q program, Ctrl+F4 karta, Alt+F4 okno,
   Ctrl+Tab i Ctrl+Shift+Tab przełączają karty.
-- Tylko Windows: `SplitPanel.keepSplit()` zachowuje podział po przejściu przez
-  okno węższe niż 850 px, jak w Lab.
+- Podział dane/wyniki (decyzja właściciela 2026-12-22): przy zmianie szerokości
+  okna wyniki zachowują stały udział, w każdym systemie i skórce, także
+  w przeglądarce. jamovi trzyma szerokość danych w pikselach. Udział ustala
+  przeciągnięcie granicy (`SplitPanel._resultsShare`), więc nie zmienia go
+  zwężenie poniżej 850 px ani przeniesienie karty. Przy otwartych opcjach
+  w wąskim oknie wyniki ustępują miejsca opcjom, a potem wracają.
+  Zastąpiło to `keepSplit()`, które działało tylko na Windows.
 - Przeglądarka i Docker: bez zmian, każdy dokument w karcie przeglądarki.
   Własny pasek z `iframe` nie dałby przenoszenia między oknami, bo ramka
   wstawiona do innego dokumentu ładuje się od nowa. Karty przeglądarki można

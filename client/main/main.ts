@@ -746,8 +746,6 @@ ready(async() => {
     //let section = splitPanel.getSection('main-options');
 
     splitPanel.render();
-    if (host.hasTabBar && host.os === 'win64')
-        splitPanel.keepSplit();
 
     let selection = new Selection(dataSetModel);
     let viewController = new ViewController(dataSetModel, selection, instance.settings());

@@ -61,7 +61,7 @@ właściciela wypchnij do GitHuba. Testuj wersję latest, nie Lab.
 3. Ręcznie, oprócz listy dla macOS (Ctrl+F4 zamyka kartę, Alt+F4 okno):
    - [ ] Jeden pasek, 32 jednostki logiczne, nie zasłania wstążki.
    - [ ] Minimalizacja, maksymalizacja, przywracanie i zmiana rozmiaru za krawędzie, także górną.
-   - [ ] Pozycja separatora wyników po minimalizacji, zwężeniu poniżej 850 px i powrocie oraz po przeniesieniu.
+   - [ ] Stała proporcja danych i wyników przy zmianie szerokości okna, także po minimalizacji, zwężeniu poniżej 850 px i powrocie oraz po przeniesieniu.
    - [ ] Skale 100%, 125%, 150% i dwa monitory o różnym DPI.
    - [ ] Ekran startowy znika, plik `.omv` podany programowi testowemu otwiera kartę w działającym oknie (dwuklik otwiera wersję zainstalowaną).
 

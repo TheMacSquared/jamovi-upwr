@@ -3,6 +3,8 @@
 import { EventDistributor } from '../common/eventmap';
 import SplitPanelSection from './splitpanelsection';
 
+const smallestPane = 200;
+
 export class SplitPanel extends EventDistributor {
 
     _resizing: boolean = false;
@@ -25,6 +27,7 @@ export class SplitPanel extends EventDistributor {
     _startPosY: number;
     _dataWidth: number;
     _splittersMoved: boolean;
+    _resultsShare: number | null = null;
 
     constructor() {
         super();
@@ -50,49 +53,58 @@ export class SplitPanel extends EventDistributor {
     }
 
     onWindowResize() {
+        this._applyShare();
         this._saveWidths();
     }
 
-    // LOS-stat: keeps the split between the data and the results across a spell
-    // in a narrow window. main.ts goes to a single pane below 850px and back
-    // above 880px, but by then the widths saved on resize are those of the
-    // squeezed panes, with the results at their minimum. A document tab goes
-    // through this whenever it moves between windows of different widths
-    keepSplit(narrow: number = 850) {
-        const data = this.getSection(0);
-        const results = this.getSection(-1);
-        const smallest = 200;
+    // LOS-stat: the results keep their share of the width when the window
+    // changes size (jamovi keeps the width of the data in pixels). The share
+    // is the one the user set with the splitter, so it isn't worn away by
+    // rounding, by a spell in a window too narrow for both panes, or by a
+    // document tab moving between windows of different widths
+    _measure() {
+        const columns = getComputedStyle(this).gridTemplateColumns.split(' ').map(parseFloat);
+        const total = Math.min(columns.reduce((sum, x) => sum + x, 0), this.clientWidth);
+        const results = columns[columns.length - 1];
+        const between = columns.slice(1, -1).reduce((sum, x) => sum + x, 0);
+        return { total, results, between };
+    }
 
-        let split: { left: number, gap: number } | null = null;
-        const observer = new ResizeObserver(() => {
-            if (window.innerWidth < narrow || this.mode !== 'mixed'
-                    || ! data.adjustable || ! results.adjustable)
-                return;
-            const columns = getComputedStyle(this).gridTemplateColumns.split(' ').map(parseFloat);
-            const left = columns[0];
-            const right = columns[columns.length - 1];
-            if (left >= smallest && right >= smallest)
-                split = { left, gap: this.clientWidth - left - right };
-        });
-        observer.observe(data);
-        observer.observe(results);
+    _saveShare() {
+        const { total, results } = this._measure();
+        if (this.mode === 'mixed' && results >= smallestPane && total - results >= smallestPane)
+            this._resultsShare = results / total;
+    }
 
-        let squeezed = false;
-        this.addEventListener('mode-changed', () => {
-            if (this.mode !== 'mixed') {
-                squeezed = window.innerWidth < narrow;
-                return;
-            }
-            if ( ! squeezed || split === null)
-                return;
-            squeezed = false;
-            // setMode() reads lastWidth after dispatching mode-changed
-            const available = this.clientWidth - split.gap;
-            if (available < smallest * 2)
-                return;
-            data.lastWidth = Math.min(split.left, available - smallest);
-            results.lastWidth = available - data.lastWidth;
-        });
+    _shareOut() {
+        const { total, between } = this._measure();
+        if (this._resultsShare === null || total < smallestPane * 2 + between && ! this._optionsVisible)
+            return null;
+        let results = this._resultsShare * total;
+        if ( ! this._optionsVisible)
+            results = Math.min(Math.max(results, smallestPane), total - between - smallestPane);
+        return { data: Math.max(0, total - between - results), results };
+    }
+
+    _applyShare() {
+        if (this.mode !== 'mixed' || this._resizing || this.optionsChanging || this._allData || this._allResults)
+            return;
+        const widths = this._shareOut();
+        if (widths === null)
+            return;
+        const columnTemplates = getComputedStyle(this).gridTemplateColumns.split(' ');
+        columnTemplates[0] = `${ widths.data }px`;
+        if (this._resultsWidth) {
+            // the width to return to when the options close
+            this._resultsWidth = `${ widths.results }px`;
+        }
+        if (this.resetState())
+            this._applyColumnTemplates(columnTemplates, true);
+        if (this._resultsWidth) {
+            const columns = getComputedStyle(this).gridTemplateColumns.split(' ');
+            this._otherWidth = parseInt(columns[0]) + parseInt(columns[1]) + parseInt(columns[2]);
+        }
+        this.onTransitioning();
     }
 
     addPanel(name: string, properties) {
@@ -168,8 +180,10 @@ export class SplitPanel extends EventDistributor {
                     if (this.resetState())
                        this.normalise(true);
 
-                    if (value === false)
+                    if (value === false) {
+                        this._applyShare();
                         this._saveWidths();
+                    }
 
                     resolve();
                 }, { once:true });
@@ -268,6 +282,7 @@ export class SplitPanel extends EventDistributor {
                         splitter.releasePointerCapture(event.pointerId);
 
                     this._saveWidths();
+                    this._saveShare();
 
                     this._resizing = false;
                     this.suspendDocking('both');
@@ -327,6 +342,16 @@ export class SplitPanel extends EventDistributor {
                 });
             }
         });
+
+        // the share to begin with is that of the first layout
+        const observer = new ResizeObserver(() => {
+            if (this._resultsShare === null && ! this._optionsVisible)
+                this._saveShare();
+            if (this._resultsShare !== null)
+                observer.disconnect();
+        });
+        observer.observe(this.getSection(0));
+        observer.observe(this.getSection(-1));
     }
 
     allowDocking(type: ('left' | 'right' | 'both')) {
@@ -516,6 +541,11 @@ export class SplitPanel extends EventDistributor {
                     this._allData = false;
 
                     if (changed && ! this._resizing) {
+                        const widths = this._shareOut();
+                        if (widths !== null) {
+                            this.getSection(0).lastWidth = widths.data;
+                            this.getSection(-1).lastWidth = widths.results;
+                        }
                         if (prevMode === 'results') {
                             let section = this.getSection(0);
                             section.style.width = '';
@@ -541,6 +571,7 @@ export class SplitPanel extends EventDistributor {
                                     if (this.resetState())
                                        this.normalise(true);
                                     $resultsPanel.style.width = '';
+                                    this._applyShare();
                                     resolve();
                                 }, transitionTime);
                             }, transitionDelay);
@@ -569,6 +600,7 @@ export class SplitPanel extends EventDistributor {
                                     if (this.resetState())
                                        this.normalise(true);
                                     $dataPanel.style.width = '';
+                                    this._applyShare();
                                     resolve();
                                 }, transitionTime);
                             }, transitionDelay);

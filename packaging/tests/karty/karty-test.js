@@ -323,6 +323,21 @@ async function testDocuments(first, second, home) {
     await same(second, before, 'dane, zaznaczenie, przewinięcie i podział bez zmian po powrocie');
     check(await hasMean(first, 5) && await hasMean(second, 25), 'obie średnie zachowane');
 
+    // the results keep their share of the width as the window changes size
+    const share = async () => {
+        const columns = JSON.parse(await snapshot(second)).split.split(' ').map(parseFloat);
+        return columns.at(-1) / columns.reduce((sum, x) => sum + x, 0);
+    };
+    const [ width, height ] = home.win.getContentSize();
+    const shares = [ await share() ];
+    for (const w of [ width - 250, width ]) {
+        home.win.setContentSize(w, height);
+        await new Promise((resolve) => setTimeout(resolve, 1000));
+        shares.push(await share());
+    }
+    check(shares.every((x) => Math.abs(x - shares[0]) < 0.005),
+        `stała proporcja danych i wyników przy zmianie szerokości okna (${ shares.map((x) => x.toFixed(3)).join(', ') })`);
+
     await page(first, COMMON + `await write('100', 0, 0);`);
     await page(second, COMMON + `await write('200', 0, 0); await model.undo();`);
     const a = JSON.parse(await snapshot(first)).cells[0];
