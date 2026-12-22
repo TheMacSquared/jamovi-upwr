@@ -1,0 +1,496 @@
+'use strict';
+
+// Automatic test of the document tabs, run inside the real application: the
+// real main process, tab manager, client and server. It drives the pages from
+// the main process. What it doesn't cover is the operating system's part of a
+// gesture: the mouse button held across windows, the native window buttons and
+// the native menu (instrukcja.md lists what to try by hand).
+
+const { app } = require('electron');
+const fs = require('fs');
+const path = require('path');
+
+const OUT = process.env.LOS_KARTY_WYNIKI;
+const FILES = path.join(OUT, 'pliki');
+fs.mkdirSync(FILES, { recursive: true });
+
+const logPath = path.join(OUT, 'wynik.log');
+const log = (text) => { fs.appendFileSync(logPath, text + '\n'); process.stdout.write(text + '\n'); };
+const counts = { ok: 0, failed: 0 };
+const check = (condition, text) => {
+    counts[condition ? 'ok' : 'failed']++;
+    log(`${ condition ? 'OK   ' : 'BŁĄD ' } ${ text }`);
+    return condition;
+};
+const slashes = (file) => file.replace(/\\/g, '/');
+const delay = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+const until = async (what, probe, timeout = 20000) => {
+    const deadline = Date.now() + timeout;
+    let last;
+    while (Date.now() < deadline) {
+        try {
+            last = await probe();
+            if (last)
+                return last;
+        }
+        catch (e) {
+            last = e;
+        }
+        await delay(100);
+    }
+    throw new Error(`Nie doczekano się: ${ what } (${ last })`);
+};
+
+// the manager main.js creates, and a count of the web sockets of each page
+let tabs;
+const manager = require('./tabs/manager');
+manager.TabManager = class extends manager.TabManager {
+    constructor(options) {
+        super(options);
+        tabs = this;
+    }
+    async _load(tab, url) {
+        const { debugger: inspector } = tab.view.webContents;
+        if ( ! inspector.isAttached()) {
+            inspector.attach('1.3');
+            await inspector.sendCommand('Page.enable');
+            await inspector.sendCommand('Page.addScriptToEvaluateOnNewDocument', { source: `
+                if (window === top) {
+                    window.testLoadId = Math.random();
+                    window.testSockets = [];
+                    window.WebSocket = class extends WebSocket {
+                        constructor(...args) { super(...args); window.testSockets.push(this); }
+                    };
+                }` });
+        }
+        return super._load(tab, url);
+    }
+};
+
+process.on('unhandledRejection', (e) => log(`! ${ e && e.stack || e }`));
+const messageBoxes = [];
+const { dialog } = require('electron');
+dialog.showErrorBox = (title, text) => { log(`BŁĄD  ${ title }: ${ text }`); app.exit(2); };
+dialog.showMessageBox = async (win, options) => {
+    messageBoxes.push(options);
+    return { response: options.cancelId ?? 0 };
+};
+
+const contents = (id) => tabs._locate(id).tab.view.webContents;
+const page = (id, source) => contents(id).executeJavaScript(`(async () => { ${ source } })()`);
+const COMMON = `
+    const table = document.querySelector('#spreadsheet');
+    const model = table.model;
+    const backstage = document.querySelector('#backstage').model;
+    const instance = backstage.instance;
+    const read = async (column, row) => Number((await model.requestCells(
+        { left: column, right: column, top: row, bottom: row })).data[0].values[0][0].value);
+    const write = (text, column, row, height = 1) => model.changeCells(text, null,
+        { left: column, right: column, top: row, bottom: row + height - 1 }, []);`;
+
+const ready = (id) => until(`arkusz ${ id }`, () => contents(id).executeJavaScript(
+    `!! document.querySelector('#spreadsheet')?.model?.get('instanceId')
+     && ( ! document.getElementById('jupwr-splash') || document.getElementById('jupwr-splash').classList.contains('done'))`));
+
+const newTab = async (group) => {
+    const id = await tabs.open(tabs.blankUrl(), { group });
+    await ready(id);
+    await delay(300);
+    return id;
+};
+
+const resultsText = async (id) => {
+    let text = '';
+    for (const frame of contents(id).mainFrame.framesInSubtree) {
+        if (frame !== contents(id).mainFrame)
+            text += await frame.executeJavaScript('document.body ? document.body.innerText : ""').catch(() => '') + '\n';
+    }
+    return text;
+};
+const hasMean = (id, mean) => until(`średnia ${ mean }`, async () =>
+    new RegExp(`(Średnia|Mean)\\s+${ mean }([.,]0+)?\\s`).test(await resultsText(id)), 60000);
+
+// --- 1. forty moves -----------------------------------------------------------
+
+const START = `
+    if ( ! model.get('instanceId') || model.get('edited') || model.get('rowCount')) throw Error('arkusz nie jest pusty');
+    await write(String(value - 1), 0, 0);
+    await write(String(value), 0, 0);
+    window.testState = {
+        table, model, id: model.get('instanceId'), load: testLoadId,
+        socket: testSockets.at(-1), sockets: testSockets.length,
+        position: model.get('changesPosition'), edited: model.get('edited'),
+    };`;
+const VERIFY = `
+    const s = window.testState;
+    if ( ! s || s.load !== testLoadId || s.table !== table || s.model !== model) throw Error('strona została przeładowana');
+    if (s.id !== model.get('instanceId')) throw Error('inna instancja');
+    if (s.socket.readyState !== 1 || testSockets.length !== s.sockets) throw Error('inne połączenie');
+    if (s.position !== model.get('changesPosition') || s.edited !== model.get('edited')) throw Error('inna historia');
+    if (await read(0, 0) !== value) throw Error('inna wartość A1 na serwerze');`;
+const UNDO = `
+    await model.undo();
+    if (await read(0, 0) !== value - 1) throw Error('cofnięcie');
+    await model.redo();
+    if (await read(0, 0) !== value) throw Error('ponowienie');`;
+
+async function testTransfer(still, moving, home) {
+    log('\n== 1. Czterdzieści przeniesień jednego dokumentu, drugi jako kontrola');
+    const other = tabs.detach(moving, { x: 300, y: 200 });
+    tabs.move(moving, home, 1);  // detaching emptied nothing; its window is gone again
+    check( ! tabs.groups.includes(other), 'puste okno znika po powrocie karty');
+
+    const anchor = await newTab(undefined);
+    const away = tabs._locate(anchor).group;
+    away.win.setSize(1000, 760);
+
+    let passed = 0;
+    for (let n = 0; n <= 40; n++) {
+        if (n > 0)
+            tabs.move(moving, n % 2 ? away : home, 0);
+        await delay(150);
+        for (const [ id, value ] of [ [ still, 137 ], [ moving, 284 ] ]) {
+            const source = (n === 0 ? START : '') + VERIFY + (n === 40 ? UNDO : '');
+            try {
+                await page(id, `const value = ${ value };` + COMMON + source);
+                passed++;
+            }
+            catch (e) {
+                log(`BŁĄD  przeniesienie ${ n }, dokument ${ value }: ${ e.message }`);
+            }
+        }
+    }
+    check(passed === 82, `PRZENIESIENIA 40, KONTROLE ${ passed }/82`);
+    await tabs.requestClose({ type: 'tab', id: anchor });
+    return passed === 82;
+}
+
+// --- 2. data, analyses, gestures on the bar --------------------------------------
+
+const fillAndAnalyse = async (id, values) => {
+    await page(id, COMMON + `
+        await write(${ JSON.stringify(values.join('\n')) }, 0, 0, ${ values.length });
+        const column = model.attributes.columns[0];
+        await model.changeColumn(column.id, { measureType: 'continuous' });
+        await instance.createAnalysis({ ns: 'jmv', name: 'descriptives', title: 'Statystyki opisowe' });
+        const analysis = [ ...instance._analyses ].at(-1);
+        await analysis.ready;
+        analysis.setOptions({ vars: [ model.attributes.columns[0].name ] });`);
+};
+
+const snapshot = (id) => page(id, COMMON + `
+    return JSON.stringify({
+        load: testLoadId,
+        cells: await Promise.all([ 0, 1, 2, 3 ].map((row) => read(0, row))),
+        selection: [ table.selection.rowNo, table.selection.colNo ],
+        scroll: Math.max(0, ...[ ...table.querySelectorAll('*') ].map((x) => x.scrollTop)),
+        split: getComputedStyle(document.querySelector('#main-view')).gridTemplateColumns,
+        analyses: [ ...instance._analyses ].length,
+    });`);
+
+// clicks and drags go through the page of the bar, as from a mouse. Only the
+// position on the screen, which electron takes from the system, is supplied
+async function gesture(group, id, to) {
+    const { webContents } = group.bar;
+    const from = await webContents.executeJavaScript(`(() => {
+        const r = document.querySelector('.pick[data-id="${ id }"]').getBoundingClientRect();
+        return { x: Math.round(r.left + 12), y: Math.round(r.top + r.height / 2) }; })()`);
+    const { x, y } = group.win.getContentBounds();
+    const point = to ? { x: to.x - x, y: to.y - y } : from;
+    tabs._cursor = () => to || { x: x + from.x, y: y + from.y };
+    const send = (type, p) => webContents.sendInputEvent({ type, x: Math.round(p.x), y: Math.round(p.y), button: 'left', clickCount: 1 });
+    send('mouseMove', from);
+    send('mouseDown', from);
+    if (to) {
+        send('mouseMove', { x: (from.x + point.x) / 2, y: (from.y + point.y) / 2 });
+        await delay(60);
+        send('mouseMove', point);
+        await delay(60);
+    }
+    send('mouseUp', point);
+    await delay(500);
+}
+
+async function testDocuments(first, second, home) {
+    log('\n== 2. Dane, analizy i gesty na pasku');
+    await fillAndAnalyse(first, [ 2, 4, 6, 8 ]);
+    await fillAndAnalyse(second, [ 10, 20, 30, 40 ]);
+    tabs._select(home, first);
+    check(await hasMean(first, 5), 'średnia pierwszego dokumentu 5');
+    tabs._select(home, second);
+    check(await hasMean(second, 25), 'średnia drugiego dokumentu 25');
+    const before = await snapshot(second);
+
+    await gesture(home, first);
+    check(home.active === first, 'kliknięcie przełącza kartę');
+    await gesture(home, second);
+    check(home.active === second, 'kliknięcie przełącza z powrotem');
+    check(tabs._locate(second).tab.edited, 'pasek pokazuje niezapisane zmiany');
+
+    const bounds = home.win.getContentBounds();
+    const order = home.tabs.map((tab) => tab.id);
+    await gesture(home, order.at(-1), { x: bounds.x + 92, y: bounds.y + 12 });
+    check(home.tabs[0].id === order.at(-1), 'przeciągnięcie zmienia kolejność');
+
+    await gesture(home, second, { x: bounds.x + 400, y: bounds.y + 400 });
+    const own = tabs._locate(second).group;
+    check(own !== home && own.tabs.length === 1, 'wyciągnięcie poza pasek tworzy okno');
+    check(await snapshot(second) === before, 'dane, zaznaczenie, przewinięcie i podział bez zmian po wyciągnięciu');
+    check(contents(second).isFocused(), 'dokument w nowym oknie ma fokus klawiatury');
+
+    await gesture(own, second, { x: bounds.x + 300, y: bounds.y + 12 });
+    check(tabs._locate(second).group === home && ! tabs.groups.includes(own), 'upuszczenie na pasku łączy i zamyka puste okno');
+    check(await snapshot(second) === before, 'dane, zaznaczenie, przewinięcie i podział bez zmian po powrocie');
+    check(await hasMean(first, 5) && await hasMean(second, 25), 'obie średnie zachowane');
+
+    await page(first, COMMON + `await write('100', 0, 0);`);
+    await page(second, COMMON + `await write('200', 0, 0); await model.undo();`);
+    const a = JSON.parse(await snapshot(first)).cells[0];
+    const b = JSON.parse(await snapshot(second)).cells[0];
+    check(a === 100 && b === 10, `cofanie jest niezależne (${ a }, ${ b })`);
+    await page(first, COMMON + `await model.undo();`);
+}
+
+// --- 3. the bar's appearance --------------------------------------------------------
+
+const save = async (webContents, name) =>
+    fs.writeFileSync(path.join(OUT, name + '.png'), (await webContents.capturePage()).toPNG());
+
+async function testBar(home) {
+    log('\n== 3. Pasek: układy i motywy');
+    const { webContents } = home.bar;
+    const compact = () => webContents.executeJavaScript(`document.querySelector('nav').classList.contains('compact')`);
+    const extra = [];
+    while (home.tabs.length < 7)
+        extra.push(await newTab(home));
+
+    home.win.setSize(1400, 800);
+    await until('pełny układ', async () => ! await compact());
+    const full = await compact();
+    await save(webContents, 'pasek-pelny');
+    home.win.setSize(800, 700);
+    await until('zwarty układ', compact);
+    await save(webContents, 'pasek-zwarty');
+    home.win.setSize(1400, 800);
+    await until('powrót', async () => ! await compact());
+    check( ! full, 'pasek przechodzi pełny → zwarty → pełny');
+
+    const active = home.active;
+    for (const [ style, tone, name ] of [
+        [ 'classic', null, 'kamien' ], [ 'a', null, 'papier' ], [ 'a', 'dim', 'grafit' ],
+        [ 'a', 'steinhaus', 'steinhaus' ], [ 'a', 'academia', 'akademia' ],
+    ]) {
+        await page(active, `
+            const root = document.documentElement;
+            root.dataset.uiStyle = '${ style }';
+            ${ tone ? `root.dataset.uiTone = '${ tone }'` : 'delete root.dataset.uiTone' };`);
+        await until(name, async () => await webContents.executeJavaScript('document.documentElement.dataset.tone')
+            === (style === 'classic' ? 'classic' : tone || 'paper'));
+        await delay(200);
+        await save(webContents, `motyw-${ name }-pasek`);
+        await save(contents(active), `motyw-${ name }-dokument`);
+    }
+    check(true, 'pasek przejmuje pięć motywów (zrzuty do obejrzenia)');
+
+    await webContents.executeJavaScript(`document.querySelector('#add').click()`);
+    await until('nowa karta', () => home.tabs.length === 8);
+    extra.push(home.active);
+    await ready(home.active);
+    await webContents.executeJavaScript(`document.querySelector('.close').click()`);
+    await until('zamknięta karta', () => home.tabs.length === 7);
+    check(true, '+ dodaje arkusz, × zamyka czysty bez pytania');
+    for (const id of extra) {
+        if (tabs._locate(id))
+            await tabs.requestClose({ type: 'tab', id });
+    }
+}
+
+// --- 4. closing -------------------------------------------------------------------
+
+const question = (id) => until('pytanie', () => contents(id).executeJavaScript(
+    `document.querySelector('.los-question')?.innerText`), 15000);
+const answer = async (id, value) => {
+    await contents(id).executeJavaScript(`document.querySelector('.los-question button[value=${ value }]').click()`);
+    await delay(500);
+};
+const chooseFile = (id, file) => page(id, COMMON + `
+    await backstage.requestSave({ path: ${ JSON.stringify(slashes(file)) }, overwrite: true });`);
+const inFileMenu = (id) => until('wybór miejsca zapisu', () => page(id, COMMON + `return backstage.get('activated')`));
+const idle = () => until('koniec pytań', () => tabs.plan === null, 15000);
+
+async function testClosing(first, second, home) {
+    log('\n== 4. Zamykanie i zapis');
+    const control = await newTab(undefined);
+    const files = [ first, second ].map((id, i) => path.join(FILES, `karty-${ i + 1 }.omv`));
+    const both = () => home.tabs.some((t) => t.id === first) && home.tabs.some((t) => t.id === second);
+    tabs._select(home, first);
+
+    home.win.close();
+    const text = await question(first);
+    check(/Zapisz wszystkie/.test(text) && /Odrzuć/.test(text) && /Anuluj/.test(text), 'pytanie z czterema decyzjami');
+    await save(contents(first), 'pytanie');
+    await answer(first, 'discard');
+    await question(second);
+    await answer(second, 'cancel');
+    await idle();
+    check(both(), 'Odrzuć → Anuluj zachowuje obie karty');
+    check(JSON.parse(await snapshot(first)).cells[0] === 2, 'odrzucona wcześniej karta ma swoje dane');
+    check( ! await page(first, 'return document.body.inert'), 'odrzucona wcześniej karta daje się edytować');
+
+    home.win.close();
+    await question(first);
+    await answer(first, 'all');
+    await inFileMenu(first);
+    await chooseFile(first, files[0]);
+    await inFileMenu(second);
+    await page(second, COMMON + `backstage.set('activated', false)`);
+    await idle();
+    check(both() && fs.existsSync(files[0]) && ! fs.existsSync(files[1]),
+        'Zapisz wszystkie → rezygnacja z drugiej ścieżki zachowuje obie karty i pierwszy plik');
+
+    home.win.close();
+    await question(second);
+    await answer(second, 'save');
+    await inFileMenu(second);
+    await chooseFile(second, path.join(FILES, 'nie-ma-takiego-katalogu', 'x.omv')).catch(() => {});
+    await delay(500);
+    check(both() && tabs._locate(second).tab.edited, 'błąd zapisu nie zamyka karty');
+    await page(second, COMMON + `backstage.set('activated', false)`);
+    await idle();
+
+    // a file that can no longer be written
+    await page(first, COMMON + `await write('3', 0, 0);`);
+    const [ locked, usual ] = process.platform === 'win32' ? [ files[0], 0o666 ] : [ FILES, 0o700 ];
+    fs.chmodSync(locked, usual & 0o555);
+    const closing = tabs.requestClose({ type: 'tab', id: first });
+    await question(first);
+    await answer(first, 'save');
+    const failure = await until('komunikat o błędzie', async () => {
+        const text = await contents(first).executeJavaScript(`document.querySelector('.los-question')?.innerText`);
+        return /pozostaje otwarty/.test(text) && text;
+    });
+    fs.chmodSync(locked, usual);
+    await answer(first, 'cancel');
+    check(await closing === false && both(), `nieudany zapis istniejącego pliku: „${ failure.split('\n')[0] }”`);
+    await page(first, COMMON + `await write('2', 0, 0);`);
+
+    // a cell still being typed into belongs to the document
+    tabs._select(home, first);
+    const typing = contents(first);
+    await page(first, COMMON + `
+        table.selection.setSelection(5, 0);
+        await new Promise((resolve) => setTimeout(resolve, 300));
+        table._beginEditing(false, '7');
+        table._focusCell.value = '77';`);
+    check(await typing.executeJavaScript(`document.querySelector('#spreadsheet')._editing`), 'komórka w trakcie edycji');
+    const interrupted = tabs.requestClose({ type: 'tab', id: first });
+    await question(first);
+    await answer(first, 'cancel');
+    await interrupted;
+    check(await page(first, COMMON + `return ! table._editing && await read(0, 5) === 77`), 'rozpoczęta edycja komórki trafia do dokumentu przed pytaniem');
+    await page(first, COMMON + `await model.undo();`);
+
+    home.win.close();
+    await question(first);
+    await answer(first, 'all');
+    await inFileMenu(second);
+    await chooseFile(second, files[1]);
+    await until('zamknięte okno', () => ! tabs.groups.includes(home), 15000);
+    check(files.every((file) => fs.existsSync(file)), 'Zapisz wszystkie zapisuje oba dokumenty i zamyka okno');
+    check(tabs._locate(control) !== null, 'drugie okno pozostaje otwarte');
+    return { control, files };
+}
+
+async function testReopening({ control, files }) {
+    log('\n== 5. Otwieranie z systemu i z menu Plik');
+    const { group } = tabs._locate(control);
+    const means = [ 5, 25 ];
+    for (const [ i, file ] of files.entries()) {
+        app.emit('open-file', { preventDefault() {} }, file);
+        await until('otwarta karta', () => group.tabs.length === i + 2);
+        const id = group.active;
+        await ready(id);
+        await until('wczytane dane', async () => (await page(id, COMMON + `return model.get('rowCount')`)) >= 4);
+        await hasMean(id, means[i]);
+        check(true, `ponownie otwarty plik ${ path.basename(file) }, średnia ${ means[i] }`);
+        check( ! tabs._locate(id).tab.edited, 'otwarty plik nie ma niezapisanych zmian');
+    }
+
+    const [ , source ] = group.tabs.map((tab) => tab.id);
+    tabs._select(group, source);
+    await page(source, COMMON + `await write('6', 0, 0); await backstage.requestOpen({ path: ${ JSON.stringify(slashes(files[1])) } });`);
+    await until('karta z menu Plik', () => group.tabs.length === 4);
+    await ready(group.active);
+    await gesture(group, source);
+    const alert = await contents(source).executeJavaScript(`(() => {
+        const alert = document.querySelector('jmv-headeralert');
+        return !! alert && getComputedStyle(alert).display !== 'none' && alert.getBoundingClientRect().height > 0; })()`);
+    check(group.active === source && ! alert, 'powrót do karty źródłowej bez fałszywego alarmu');
+
+    // a document with analyses, analysed further without saving, moved
+    await page(source, COMMON + `
+        await instance.createAnalysis({ ns: 'jmv', name: 'descriptives', title: 'Druga' });
+        const analysis = [ ...instance._analyses ].at(-1);
+        await analysis.ready;
+        analysis.setOptions({ vars: [ model.attributes.columns[0].name ] });`);
+    await delay(3000);
+    const before = await snapshot(source);
+    const own = tabs.detach(source, { x: 500, y: 400 });
+    await delay(300);
+    check(await snapshot(source) === before, 'plik .omv z dodaną analizą przeniesiony bez zmian');
+    tabs.move(source, group, 0);
+    await delay(300);
+    check(await snapshot(source) === before && ! tabs.groups.includes(own), 'plik .omv wraca bez zmian');
+    return source;
+}
+
+async function testQuit(source) {
+    log('\n== 6. Zakończenie programu');
+    app.quit();
+    await question(source);
+    await answer(source, 'cancel');
+    await idle();
+    check(tabs._locate(source) !== null, 'Zakończ → Anuluj zostawia program otwarty');
+    check(messageBoxes.length === 0, 'bez systemowych okien z ostrzeżeniami');
+    log(`\nWYNIK: ${ counts.ok } OK, ${ counts.failed } BŁĘDÓW`);
+    fs.writeFileSync(path.join(OUT, 'wynik.json'), JSON.stringify(counts));
+    process.on('exit', (code) => log(`Program zakończony (${ code })`));
+    app.quit();
+    await question(source);
+    await answer(source, 'discard');
+}
+
+(async () => {
+    log(`Electron ${ process.versions.electron }, ${ process.platform } ${ process.arch }, ${ new Date().toISOString() }`);
+    const deadline = setTimeout(() => { log('BŁĄD  przekroczony czas 10 minut'); app.exit(3); }, 600000);
+    deadline.unref();
+    try {
+        await until('pierwsza karta', () => tabs && tabs.groups.length === 1 && tabs.groups[0].tabs.length === 1, 60000);
+        app.focus({ steal: true });
+        const home = tabs.groups[0];
+        const first = home.tabs[0].id;
+        await ready(first);
+        check(true, 'program startuje z jednym pustym arkuszem');
+        const second = await newTab(home);
+        // two sheets of their own for the moves, so that the rest starts blank
+        const still = await newTab(home);
+        const moving = await newTab(home);
+        if ( ! await testTransfer(still, moving, home))
+            throw new Error('Przenoszenie nie zachowuje dokumentu, dalsze próby pominięte');
+        for (const id of [ still, moving ])
+            tabs._removeTab(id);
+        await testDocuments(first, second, home);
+        await testBar(home);
+        await testQuit(await testReopening(await testClosing(first, second, home)));
+    }
+    catch (e) {
+        log(`BŁĄD  test przerwany: ${ e.stack }`);
+        for (const [ i, group ] of (tabs ? tabs.groups : []).entries()) {
+            await save(group.bar.webContents, `przerwany-${ i }-pasek`).catch(() => {});
+            const tab = tabs._activeTab(group);
+            if (tab)
+                await save(tab.view.webContents, `przerwany-${ i }-dokument`).catch(() => {});
+        }
+        app.exit(1);
+    }
+})();

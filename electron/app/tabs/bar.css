@@ -1,0 +1,57 @@
+/* The tab bar is the window's title bar. Colours follow the interface style of
+   the active document (client/common/uistyle.ts) */
+* { box-sizing: border-box; }
+:root { --accent: #832034; --bg: #eae6e4; --square: #d6cfcc; --radius: 6px; --left: 88px; --ink: #494442; }
+:root[data-tone=classic] { --bg: #e6e6e6; --square: #ccc; --radius: 2px; }
+:root[data-tone=dim] { --bg: #726e6b; --square: #e6e4e1; --ink: white; }
+:root[data-tone=steinhaus] { --bg: #ede9e6; --square: #dcd2ce; --radius: 5px; }
+:root[data-tone=academia] { --bg: #f1eada; --square: #e1d9cb; --radius: 12px; }
+/* macOS keeps its window buttons at the left, except in full screen */
+:root:not([data-os=darwin]), :root[data-fullscreen=true] { --left: 8px; }
+
+html, body { height: 100%; margin: 0; overflow: hidden; }
+body {
+    background: var(--bg); color: var(--ink); font: 12px system-ui;
+    user-select: none; display: flex; align-items: center; padding-left: var(--left);
+}
+button { font: inherit; color: inherit; border: 0; background: none; cursor: pointer; padding: 0; border-radius: var(--radius); }
+button:hover { background: #ffffff50; }
+button:focus-visible { outline: 2px solid #e6ac41; outline-offset: -2px; }
+
+nav { display: flex; align-items: center; min-width: 0; height: 100%; overflow-x: auto; scrollbar-width: none; overscroll-behavior: none; }
+nav::-webkit-scrollbar { display: none; }
+.tab { display: flex; align-items: center; position: relative; flex: none; height: calc(100% - 4px); border-radius: var(--radius); margin-right: 3px; }
+.tab[aria-selected=true] { background: white; color: var(--accent); font-weight: 600; }
+[data-tone=steinhaus] .tab[aria-selected=true]::after { content: ''; position: absolute; bottom: -2px; left: 6px; right: 6px; height: 2px; background: #e6ac41; }
+.pick { display: flex; cursor: grab; height: 100%; align-items: center; touch-action: none; padding: 0 4px; min-width: 0; flex: 1; }
+.pick > * { pointer-events: none; }
+.num { position: relative; flex: none; width: 19px; height: 19px; line-height: 19px; background: var(--square); color: #403937; border-radius: 5px; font-weight: 650; font-size: 11px; }
+[data-tone=classic] .num { border-radius: 2px; }
+[aria-selected=true] .num { background: var(--accent); color: white; }
+.dirty .num::after { content: ''; position: absolute; top: -2px; right: -2px; width: 6px; height: 6px; border-radius: 50%; border: 1.5px solid white; background: var(--accent); }
+.name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin: 0 5px 0 7px; }
+.compact .tab[aria-selected=false] .name { display: none; }
+.close { flex: none; width: 22px; height: 21px; font-size: 16px; margin-right: 3px; }
+.close:hover { background: #ece0e3; }
+#add { flex: none; width: 30px; height: calc(100% - 4px); font-size: 20px; line-height: 1; }
+
+/* a native caption: moves the window, double click zooms or maximises it */
+#grip { height: 100%; min-width: 110px; flex: 1; display: flex; align-items: center; justify-content: flex-end; padding: 0 12px; font-weight: 650; white-space: nowrap; overflow: hidden; -webkit-app-region: drag; }
+[data-tone=academia] #grip, [data-tone=steinhaus] #grip { font-size: 0; }
+
+#controls { display: none; height: 100%; }
+[data-os=win32] #controls { display: flex; }
+#controls button { width: 46px; height: 100%; border-radius: 0; display: flex; align-items: center; justify-content: center; }
+#controls i { display: block; width: 10px; height: 10px; position: relative; }
+#minimize i { height: 1px; background: currentColor; }
+#maximize i { border: 1px solid currentColor; }
+[data-maximized=true] #maximize i { width: 8px; height: 8px; box-shadow: 2px -2px 0 -1px var(--bg), 2px -2px 0 0 currentColor; }
+#close-window i::before, #close-window i::after { content: ''; position: absolute; left: -2px; top: 4.5px; width: 14px; height: 1px; background: currentColor; transform: rotate(45deg); }
+#close-window i::after { transform: rotate(-45deg); }
+#close-window:hover { background: #c42b1c; color: white; }
+
+.dragged { opacity: .6; background: white; color: #832034; }
+#hint, #alert { position: fixed; inset: 0; display: none; align-items: center; justify-content: center; z-index: 3; white-space: nowrap; padding-left: var(--left); }
+#hint { pointer-events: none; background: #76203d; color: white; }
+#alert { background: white; color: #333; }
+#alert button { padding: 3px 10px; margin-left: 8px; background: #eee; }

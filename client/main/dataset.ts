@@ -167,6 +167,17 @@ interface DataSetModelData {
 class DataSetModel<M extends DataSetModelData> extends EventMap<M> {
     columnsById: Map<number, Column>;
 
+    // LOS-stat: how many times the document has been marked as edited. 'edited'
+    // itself doesn't change when an edited document is edited again, so this is
+    // how a change made while a save is under way can be noticed
+    editCount: number = 0;
+
+    public override set(name: any, value?: any, options?: any): void {
+        if (name === 'edited' && value === true)
+            this.editCount++;
+        super.set(name, value, options);
+    }
+
     static stringifyMeasureType = function(type: number): MeasureType {
         switch (type) {
             case 2:

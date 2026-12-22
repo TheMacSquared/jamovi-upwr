@@ -53,6 +53,48 @@ export class SplitPanel extends EventDistributor {
         this._saveWidths();
     }
 
+    // LOS-stat: keeps the split between the data and the results across a spell
+    // in a narrow window. main.ts goes to a single pane below 850px and back
+    // above 880px, but by then the widths saved on resize are those of the
+    // squeezed panes, with the results at their minimum. A document tab goes
+    // through this whenever it moves between windows of different widths
+    keepSplit(narrow: number = 850) {
+        const data = this.getSection(0);
+        const results = this.getSection(-1);
+        const smallest = 200;
+
+        let split: { left: number, gap: number } | null = null;
+        const observer = new ResizeObserver(() => {
+            if (window.innerWidth < narrow || this.mode !== 'mixed'
+                    || ! data.adjustable || ! results.adjustable)
+                return;
+            const columns = getComputedStyle(this).gridTemplateColumns.split(' ').map(parseFloat);
+            const left = columns[0];
+            const right = columns[columns.length - 1];
+            if (left >= smallest && right >= smallest)
+                split = { left, gap: this.clientWidth - left - right };
+        });
+        observer.observe(data);
+        observer.observe(results);
+
+        let squeezed = false;
+        this.addEventListener('mode-changed', () => {
+            if (this.mode !== 'mixed') {
+                squeezed = window.innerWidth < narrow;
+                return;
+            }
+            if ( ! squeezed || split === null)
+                return;
+            squeezed = false;
+            // setMode() reads lastWidth after dispatching mode-changed
+            const available = this.clientWidth - split.gap;
+            if (available < smallest * 2)
+                return;
+            data.lastWidth = Math.min(split.left, available - smallest);
+            results.lastWidth = available - data.lastWidth;
+        });
+    }
+
     addPanel(name: string, properties) {
         let section = new SplitPanelSection(this._sectionsList.length, name, {}, this);
         this._sectionsList[section.listIndex] = section;

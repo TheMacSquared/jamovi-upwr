@@ -9,16 +9,6 @@ function on(name, callback) {
     listeners.push({ name, callback });
 }
 
-async function _notify(name, event) {
-    for (const listener of listeners) {
-        if (listener.name === name) {
-            const ret = await Promise.resolve(listener.callback(event));
-            if (ret === false)
-                return ret;
-        }
-    }
-}
-
 let os;
 if (navigator.platform === 'Win32')
     os = 'win64';
@@ -45,11 +35,137 @@ const nameAndVersion = version.then((version) => {
     return `${ APP_NAME } ${ version }`;
 });
 
-ipc.on('notify', async (event, data) => {
-    const { type, args } = data;
-    const value = await _notify(type, args);
-    ipc.send('notify-return', { type, value });
+// Requests of the tab manager (tabs/manager.js) about this document. The
+// questions are drawn here, over the page; its state and saving are answered
+// by the client, through on(). A page that hasn't got as far as listening
+// holds no changes yet.
+ipc.on('document-request', async (event, { requestId, type, args }) => {
+    let value = null;
+    switch (type) {
+    case 'close-prepare':
+        await _ask(type);
+        freeze();
+        break;
+    case 'close-freeze':
+        freeze();
+        break;
+    case 'close-release':
+        release();
+        return;
+    case 'close-ask':
+        value = await showQuestion(args.title, args.detail, args.buttons);
+        break;
+    case 'close-failed':
+        value = await showQuestion(args.title, args.detail, [ { value: 'cancel', label: args.ok } ]);
+        break;
+    case 'close-state':
+        value = await _ask(type) ?? 'clean';
+        break;
+    case 'close-save':
+        release();
+        value = await _ask(type) ?? 'failed';
+        break;
+    }
+    ipc.send('document-reply', { requestId, value });
 });
+
+async function _ask(name) {
+    const listener = listeners.find((listener) => listener.name === name);
+    if ( ! listener)
+        return undefined;
+    try {
+        return await listener.callback();
+    }
+    catch (e) {
+        console.log(e);
+        return 'failed';
+    }
+}
+
+let frozen = false;
+let question = null;
+
+function freeze() {
+    closeQuestion();
+    if (document.body && ! document.body.inert) {
+        document.body.inert = true;
+        frozen = true;
+    }
+}
+
+function release() {
+    closeQuestion();
+    if (frozen)
+        document.body.inert = false;
+    frozen = false;
+}
+
+function closeQuestion() {
+    if (question === null)
+        return;
+    const { dialog, resolve } = question;
+    question = null;
+    dialog.close();
+    dialog.remove();
+    resolve('cancel');
+}
+
+const QUESTION_CSS = `
+.los-question { width: min(480px, 85vw); box-sizing: border-box; padding: 24px;
+    border: 1px solid var(--jupwr-line, #ddd); border-radius: 12px;
+    background: var(--jupwr-warm-surface, #faf8f7); color: #333;
+    box-shadow: 0 12px 42px #24151a38; font: 14px system-ui; }
+.los-question::backdrop { background: #21151a50; }
+.los-question h2 { color: #832034; font: 600 18px system-ui; margin: 0 0 12px; overflow-wrap: anywhere; }
+.los-question p { margin: 0 0 22px; line-height: 1.55; }
+.los-question footer { display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
+.los-question button { font: 500 13px system-ui; padding: 8px 11px; border: 1px solid #d6cfcc;
+    border-radius: 6px; cursor: pointer; background: white; color: #393434; }
+.los-question button:last-child { background: #832034; color: white; border-color: #832034; }
+.los-question button[value=discard] { color: #832034; margin-inline-end: auto; }
+.los-question button:hover { filter: brightness(.94); }
+.los-question button:focus-visible { outline: 2px solid #e6ac41; outline-offset: 1px; }`;
+
+// resolves with the value of the button pressed; the last one is the default,
+// and escape is 'cancel'
+function showQuestion(title, detail, buttons) {
+    release();
+    return new Promise((resolve) => {
+        const create = (name, properties) => Object.assign(document.createElement(name), properties);
+
+        const dialog = create('dialog', { className: 'los-question' });
+        dialog.setAttribute('aria-labelledby', 'los-question-title');
+        const footer = create('footer');
+        dialog.append(
+            create('style', { textContent: QUESTION_CSS }),
+            create('h2', { id: 'los-question-title', textContent: title }),
+            create('p', { textContent: detail }),
+            footer);
+
+        question = { dialog, resolve };
+        const finish = (value) => {
+            question = null;
+            dialog.close();
+            dialog.remove();
+            resolve(value);
+        };
+        for (const { value, label } of buttons) {
+            const button = create('button', { type: 'button', value, textContent: label });
+            button.addEventListener('click', () => finish(value));
+            footer.append(button);
+        }
+        dialog.addEventListener('cancel', (event) => {
+            event.preventDefault();
+            finish('cancel');
+        });
+        // the shortcuts of the page underneath listen on the document
+        dialog.addEventListener('keydown', (event) => event.stopPropagation());
+
+        document.body.append(dialog);
+        dialog.showModal();
+        footer.lastElementChild.focus();
+    });
+}
 
 function minimizeWindow() {
     ipc.send('request', { type: 'minimize' });
@@ -69,8 +185,9 @@ function navigate(instanceId) {
     ipc.send('request', { type: 'navigate', data: instanceId });
 }
 
-function openWindow(instanceId) {
-    ipc.send('request', { type: 'openWindow', data: instanceId });
+// resolves once the document has been opened in a tab
+async function openWindow(instanceId) {
+    await ipc.invoke('open-tab', instanceId);
 }
 
 function toggleDevTools() {
@@ -148,8 +265,10 @@ window.onkeydown = function(event) {
     }
 }
 
-function setEdited(edited) {
-    ipc.send('request', { type: 'setEdited', data: { edited } });
+// what the tab bar shows for this document: its title, whether it's edited,
+// and the interface style
+function setTabState(state) {
+    ipc.send('request', { type: 'setTabState', data: state });
 }
 
 function constructMenu(template) {
@@ -236,7 +355,7 @@ contextBridge.exposeInMainWorld(
         currentZoom,
         on,
         showMessageBox,
-        setEdited,
+        setTabState,
         navigate,
         constructMenu,
         copyToClipboard,

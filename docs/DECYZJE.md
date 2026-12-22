@@ -1451,6 +1451,55 @@ Stan wdrożenia (2026-11-29, 1.5.0):
   i protokół są bez zmian. Element Svg zapisuje klient, jak przy zwykłym
   eksporcie.
 
+### Zadanie 42 — Karty dokumentów na pasku tytułowym (OTWARTE: próby natywne)
+
+Numer 42 w gałęzi lab/tauri oznacza inne zadanie. Wzorcem zachowania
+i wyglądu był przykład `tabs` z Lab (commit 03566a92); Tauri nie wchodzi
+do latest.
+
+- Pliki: `electron/app/tabs/` (`manager.js` rejestr dokumentów i okien,
+  `closeplan.js` kolejka decyzji przy zamykaniu, `logic.js` reguły wspólne
+  dla paska i procesu głównego, `bar.*` strona paska, `strings.js` napisy
+  pl/en), `electron/app/{main,preload}.js`, w kliencie `main.ts`, `host.ts`,
+  `backstage.ts`, `dataset.ts`, `splitpanel.ts`. Bez zmian w `server/`
+  i `engine/`.
+- Mechanizm: dokument to osobny `WebContentsView`. Przełączenie zmienia
+  widoczność, a przeniesienie przekazuje ten sam widok przez
+  `contentView.addChildView()` okna docelowego. Strona nie jest przeładowywana.
+  Przenoszenie widoku między oknami obsługuje Electron 43.4.1 z obu paczek.
+- Okno dokumentu ustala wyłącznie `TabManager.windowOf()`.
+  `BrowserWindow.fromWebContents` nie dotyczy już dokumentów.
+- Nieaktywne karty czekają poza obszarem okna w swoim rozmiarze. Ukryty
+  widok zachowuje obszary `app-region: drag` (wniosek z kodu Electrona,
+  niesprawdzony osobną próbą), a zmiana rozmiaru przesuwałaby podział danych
+  i wyników.
+- Pasek jest stroną z pliku, bez dostępu do dokumentów. Zastępuje pasek
+  systemowy na macOS i nagłówek klienta na Windows (klasa `body.windows`
+  nie jest nadawana, gdy `host.hasTabBar`).
+- Zamykanie: `ClosePlan` pyta kolejno i niczego nie zamyka, dopóki wszystkie
+  dokumenty z zakresu nie są czyste, zapisane albo odrzucone. Po każdej
+  decyzji czyta stan wszystkich od nowa. Zapis potwierdza klient: pobranie
+  pliku oraz zmiana w trakcie zapisu (`DataSetModel.editCount`) nie są zapisem.
+- Karta, której proces nie odpowiada, wymaga osobnego potwierdzenia
+  w oknie systemowym. Prototyp nie pozwalał jej zamknąć.
+- Otwieranie: z menu Plik w tym samym oknie, plik z systemu lub drugiej
+  instancji w ostatnio używanym oknie, ponowne uruchomienie programu bez pliku
+  w nowym oknie. `host.openWindow` czeka na wczytanie karty, więc błąd trafia
+  do dokumentu źródłowego, a fałszywy alarm z Lab nie ma skąd powstać.
+  Kilka plików otwartych naraz przed startem serwera otwiera się w kartach
+  (wcześniej tylko ostatni).
+- Skróty: ⌘W karta, ⇧⌘W okno, ⌘Q program, Ctrl+F4 karta, Alt+F4 okno,
+  Ctrl+Tab i Ctrl+Shift+Tab przełączają karty.
+- Tylko Windows: `SplitPanel.keepSplit()` zachowuje podział po przejściu przez
+  okno węższe niż 850 px, jak w Lab.
+- Przeglądarka i Docker: bez zmian, każdy dokument w karcie przeglądarki.
+  Własny pasek z `iframe` nie dałby przenoszenia między oknami, bo ramka
+  wstawiona do innego dokumentu ładuje się od nowa. Karty przeglądarki można
+  odłączać i łączyć, a robi to sama przeglądarka.
+- Testy: `node --test electron/tests/*.test.js` (reguły i rejestr na atrapie
+  Electrona). Próba natywna: `packaging/tests/test-karty.command`, opis
+  i kroki dla Windows w `packaging/tests/karty/instrukcja.md`.
+
 ## Zadania techniczne
 
 ### Zadanie techniczne 8: Niezawodność obsługi analiz po merge 28.17
