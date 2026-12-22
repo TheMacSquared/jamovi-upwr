@@ -1349,18 +1349,33 @@ Stan wdrożenia (2026-11-29, 1.5.0):
   kompilacjach. Tryb pracy i skórka to niezależne ustawienia.
   Wybór trybu dotyczy bieżącego widoku.
 - Notatnik pokazuje spis analiz, umożliwia przejście do wyniku, zmianę tytułu,
-  przenoszenie wierszy i dopisywanie wniosków. Znak ✓ oznacza obecność komentarza.
+  przenoszenie wierszy i dopisywanie wniosków. Znak ✓ oznacza obecność komentarza,
+  a ✎ niedopisany szkic.
   Wniosek trafia do adnotacji po analizie, a gdy starszy dokument jej nie ma,
   pod nagłówek wyniku. Szkice pozostają przy analizie do zamknięcia karty.
+  Opcje analizy (tytuł, wniosek, ustawienia) rozwijają się pod klikniętym
+  tytułem, najwyżej dla jednej analizy naraz; ponowne kliknięcie je zwija.
+  Panel przewija się tak, aby kliknięty tytuł pozostał widoczny.
+  Przeniesienie innej analizy zwija opcje, szkic zostaje.
+  Pod tytułem są zmienne z opcji analizy (`getAssignedColumns` bez kolumn
+  wynikowych), w jednym wierszu; pełna lista w podpowiedzi.
   Tworzenie analiz i zmiana ich ustawień pozostają w widoku standardowym.
   Przewodnik wycofano.
+- 2026-12-22: przycisk „Pisz w wynikach” usunięty jako powielający Notatnik
+  i zakładkę Edytuj. Pole „+ dopisz tekst” pod analizą i tryb Edytuj zostają.
+- 2026-12-22: wspólny wygląd Notatnika i Autorecenzji w `client/main/workflows.css`.
+  Panel ma stały nagłówek (`.los-panel-header`) i przewijaną treść
+  (`.los-panel-body`). Kolory pochodzą z tokenów `--jupwr-*`. Przełącznik trybu
+  naśladuje zakładki skórki przez zmienne `--los-launch-*`; nowa skórka z innym
+  paskiem zakładek ustawia tylko te zmienne. Aktywny przycisk Autorecenzji ma
+  tło `--jupwr-bordo-tint`, a w skórce Kamień wygląda jak wybrana zakładka.
 - Dane symulowane i instrukcja testu w `packaging/tests/manual/los-demo*`.
   Przykłady otwiera się z Dokumentów. Przełącznik obok Pomocy pozwala jednym kliknięciem
   wybrać tryb Standardowy lub Notatnik. Panele korzystają z kolorów i typografii aktywnej skórki.
 
 ### Zadanie 37 — Autorecenzja (od 1.6.0)
-- Panel w `client/main/review/panel.ts` działa w trybie standardowym, niezależnie
-  od skórki. Reaguje na wybór, dodanie,
+- Panel w `client/main/review/panel.ts` działa w trybie standardowym i w Notatniku,
+  niezależnie od skórki. Reaguje na wybór, dodanie,
   usunięcie i zmianę ustawień analizy. Przełącznik obok Pomocy pokazuje
   bieżący tryb. Autorecenzja bez licznika jest w nagłówku Wyników, a w skórce Kamień
   obok Pomocy. Otwarcie panelu wyróżnia przycisk.
@@ -1376,6 +1391,14 @@ Stan wdrożenia (2026-11-29, 1.5.0):
 - Szkice żyją w karcie. Świadome dopisanie odpowiedzi w obsługiwanej analizie
   rozszerza jej adnotację `results//topText`. Wpisy pozostają w raporcie
   po zmianie opcji. Przykłady i test w `packaging/tests/manual/los-review*`.
+
+- 2026-12-22: panel dostępny także w Notatniku (wcześniej przejście do Notatnika
+  zamykało go i ukrywało przycisk). Spis treści jest wtedy po lewej, wyniki
+  w środku, Autorecenzja po prawej. Zmiana trybu nie zamyka panelu.
+  Oba panele wskazują tę samą analizę: `workflows.ts` przekazuje wybór przez
+  `ReviewPanel.follow`, a wybór z listy w panelu wraca przez `onPick`. W Notatniku
+  lista nie ustawia `selectedAnalysis`, bo to otwiera opcje i zamyka Notatnik.
+  Odpowiedzi trafiają pod tytuł analizy, a wniosek z Notatnika pod jej wynik.
 
 ### Zadanie 38 — Edycja pytań Autorecenzji w Markdown
 - Źródłem pytań jest [PYTANIA.md](../client/main/review/PYTANIA.md).
@@ -1408,6 +1431,100 @@ Stan wdrożenia (2026-11-29, 1.5.0):
   adnotacje z analizą i zwraca kolejność identyfikatorów. Bez ponownego
   uruchamiania obliczeń. Zapis i odczyt OMV sprawdza `test_instance.py`.
 - Po zmianie protokołu trzeba przebudować klienta i serwer razem.
+
+### Zadanie 41 — Kopiowanie i eksport wykresu bez tła (1.6.0)
+- `copyTransparent` („Kopiuj bez tła”) w menu elementów Image i Svg
+  (`client/resultsview/element.ts`); `resultspanel.ts` przekazuje
+  `transparent` do `exportElem` (`client/common/utils/formatio.ts`), które
+  pomija wtedy białe tło w PNG i SVG. Zwykłe Kopiuj bez zmian.
+- Kopiuj, Kopiuj bez tła, Eksportuj i Eksportuj bez tła to rząd ikon
+  (`splitType: 'icons'` w `contextmenus.ts`), dla oszczędności miejsca.
+  Ustaw rozmiar i Dodaj notatkę zostają tekstem.
+- Silnik rysuje na przezroczystym tle, więc motyw nie może malować własnego:
+  w `jmvcore/R/themes.R` wariant `jasny` ma `bg` i `ground` równe `NA`
+  (`panel` zostaje biały, bo analizy wypełniają nim puste punkty).
+- Świadomie bez zmian: motyw ciemny zachowuje tło (jasne napisy bez niego
+  znikają na białej stronie), zwykły eksport ma białe tło.
+- `exportTransparent` („Eksportuj bez tła…”): dla Image klient dopisuje do
+  adresu segment `?transparent`, a `Analysis$.savePart` (jmvcore) zdejmuje go
+  i woła `Image$saveAs(transparent=TRUE)`. Dzięki temu serwer, silnik
+  i protokół są bez zmian. Element Svg zapisuje klient, jak przy zwykłym
+  eksporcie.
+
+### Zadanie 42 — Karty dokumentów na pasku tytułowym (zrobione w 1.6.0)
+
+Numer 42 w gałęzi lab/tauri oznacza inne zadanie. Wzorcem zachowania
+i wyglądu był przykład `tabs` z Lab (commit 03566a92); Tauri nie wchodzi
+do latest.
+
+- Pliki: `electron/app/tabs/` (`manager.js` rejestr dokumentów i okien,
+  `closeplan.js` kolejka decyzji przy zamykaniu, `logic.js` reguły wspólne
+  dla paska i procesu głównego, `bar.*` strona paska, `strings.js` napisy
+  pl/en), `electron/app/{main,preload}.js`, w kliencie `main.ts`, `host.ts`,
+  `backstage.ts`, `dataset.ts`, `splitpanel.ts`. Bez zmian w `server/`
+  i `engine/`.
+- Mechanizm: dokument to osobny `WebContentsView`. Przełączenie zmienia
+  widoczność, a przeniesienie przekazuje ten sam widok przez
+  `contentView.addChildView()` okna docelowego. Strona nie jest przeładowywana.
+  Przenoszenie widoku między oknami obsługuje Electron 43.4.1 z obu paczek.
+- Okno dokumentu ustala wyłącznie `TabManager.windowOf()`.
+  `BrowserWindow.fromWebContents` nie dotyczy już dokumentów.
+- Nieaktywne karty czekają poza obszarem okna w swoim rozmiarze. Ukryty
+  widok zachowuje obszary `app-region: drag` (wniosek z kodu Electrona,
+  niesprawdzony osobną próbą), a zmiana rozmiaru przesuwałaby podział danych
+  i wyników.
+- Pasek jest stroną z pliku, bez dostępu do dokumentów. Zastępuje pasek
+  systemowy na macOS i nagłówek klienta na Windows (klasa `body.windows`
+  nie jest nadawana, gdy `host.hasTabBar`).
+- Zamykanie: `ClosePlan` pyta kolejno i niczego nie zamyka, dopóki wszystkie
+  dokumenty z zakresu nie są czyste, zapisane albo odrzucone. Po każdej
+  decyzji czyta stan wszystkich od nowa. Zapis potwierdza klient: pobranie
+  pliku oraz zmiana w trakcie zapisu (`DataSetModel.editCount`) nie są zapisem.
+- Karta, której proces nie odpowiada, wymaga osobnego potwierdzenia
+  w oknie systemowym. Prototyp nie pozwalał jej zamknąć.
+- Otwieranie: z menu Plik w tym samym oknie, plik z systemu lub drugiej
+  instancji w ostatnio używanym oknie, ponowne uruchomienie programu bez pliku
+  w nowym oknie. `host.openWindow` czeka na wczytanie karty, więc błąd trafia
+  do dokumentu źródłowego, a fałszywy alarm z Lab nie ma skąd powstać.
+  Kilka plików otwartych naraz przed startem serwera otwiera się w kartach
+  (wcześniej tylko ostatni).
+- Skróty: ⌘W karta, ⇧⌘W okno, ⌘Q program, Ctrl+F4 karta, Alt+F4 okno,
+  Ctrl+Tab i Ctrl+Shift+Tab przełączają karty.
+- Podział dane/wyniki (decyzja właściciela 2026-12-22): przy zmianie szerokości
+  okna wyniki zachowują stały udział, w każdym systemie i skórce, także
+  w przeglądarce. jamovi trzyma szerokość danych w pikselach. Udział ustala
+  przeciągnięcie granicy (`SplitPanel._resultsShare`), więc nie zmienia go
+  zwężenie poniżej 850 px ani przeniesienie karty. Przy otwartych opcjach
+  w wąskim oknie wyniki ustępują miejsca opcjom, a potem wracają.
+  Zastąpiło to `keepSplit()`, które działało tylko na Windows.
+- Przeglądarka i Docker: bez zmian, każdy dokument w karcie przeglądarki.
+  Własny pasek z `iframe` nie dałby przenoszenia między oknami, bo ramka
+  wstawiona do innego dokumentu ładuje się od nowa. Karty przeglądarki można
+  odłączać i łączyć, a robi to sama przeglądarka.
+- Testy: `node --test electron/tests/*.test.js` (reguły i rejestr na atrapie
+  Electrona). Próba natywna: `packaging/tests/test-karty.command`, opis
+  i kroki dla Windows w `packaging/tests/karty/instrukcja.md`.
+- Wynik na macOS arm64, Electron 43.4.1, 2026-12-22, commit a4ae5517: 40 OK,
+  0 błędów, w tym 40 przeniesień i 82/82 kontrole ciągłości dokumentu.
+  Położenie wskaźnika było podstawione, więc przeciąganie prawdziwą myszą,
+  przyciski okna i drugi monitor zostają do prób ręcznych.
+- Włączone do main dla 1.6.0 decyzją właściciela 2026-12-22, przed próbami
+  ręcznymi.
+- Windows x64, skala 150%, cztery próby 2026-12-22: przeniesienia 82/82, stan po
+  powrocie karty zgodny. Nowe okno rosło o 2–3 jednostki przez zaokrąglenie
+  systemu; `TabManager._matchSize()` mierzy różnicę i ją odejmuje. Ostatnia
+  próba (commit 1765ed9d): 0 błędów według właściciela. Próby ręczne na d035c267,
+  w tym stała proporcja podziału: zaliczone według właściciela.
+- macOS, commit d035c267: 43 OK i 1 błąd, przeniesienia 82/82, próby ręczne
+  zaliczone według właściciela. Błąd był w samym teście: mierzył proporcję
+  podziału przy otwartej karcie opcji, gdy w wąskim oknie wyniki celowo jej
+  ustępują. Test zamyka teraz opcje przed pomiarem (niepowtórzony natywnie).
+- Próba wykryła, że edycja komórki przerwana utratą fokusu (np. zamykaniem
+  karty) zapisywała się dwa razy i wymagała dwóch cofnięć.
+  `TableView._endEditing()` zwraca teraz trwającą obietnicę. Dotyczy też
+  przeglądarki.
+- Pasek ma `focusOnNavigation: false`. Bez tego po wczytaniu w nowym oknie
+  przejmował fokus klawiatury od dokumentu.
 
 ## Zadania techniczne
 
@@ -1453,6 +1570,14 @@ Stan wdrożenia (2026-11-29, 1.5.0):
   `server/jamovi/tests/test_document_recovery.py`, `packaging/BACKEND.md`.
 - Unikalny plik tymczasowy, synchronizacja i atomowa podmiana dokumentu;
   anulowanie nie zwalnia danych, dopóki wątek zapisujący ich używa.
+- Nieudany zapis na plik „tylko do odczytu” usuwa plik tymczasowy także na
+  Windows, a błąd sprzątania trafia do logu i nie zastępuje przyczyny błędu
+  zapisu (2026-12-22, zgoda właściciela na zmianę w `server/`).
+- Zapis nie czeka na trwające obliczenia. Niedokończona analiza dostaje w `.omv`
+  status `INITED` i przelicza się po otwarciu (`Analysis.unfinished`), bo
+  wcześniej stary albo pusty wynik wyglądał na gotowy. Otwarcie nie oznacza
+  dokumentu jako zmienionego. Analizy z dowolnym kodem nie uruchamiają się same
+  (2026-12-22, zgoda właściciela; `test_save_unfinished_analysis.py`).
 - Kopie zmienionych i nowych dokumentów domyślnie co 5 minut oraz przy kończeniu
   sesji, oddzielne od zwykłego zapisu, dostępne przez `{{Recovery}}`.
 - Wolumen `jupwr-recovery` przechowuje kopie Dockera; nie umieszczaj w nim danych
@@ -1490,7 +1615,26 @@ Stan wdrożenia (2026-11-29, 1.5.0):
 - Odczyt kolejnego pliku nie zamyka poprzedniego bufora przed kopiowaniem;
   anulowanie czeka na wątek czytający, zanim zamknie bufory i usunie pliki.
 
-### Zadanie 41 — LOS-stat Lab w Tauri
+### Zadanie techniczne 17 — zamykanie serwera na macOS i Windows
+
+Po ⌘Q w LOS-stat 1.6.0 liczba silników pozostała o cztery wyższa niż przed
+startem. Electron zamyka stdin serwera. Python nasłuchuje końca strumienia
+tylko z flagą `--stdin-slave`. W latest oba skrypty zapisujące env.conf
+(`packaging/scripts/macos/50-assemble-app.sh` i `55-relocate.sh`) przekazują
+tę flagę. `packaging/scripts/release-check.sh` kontroluje oba polecenia
+oraz JAMOVI_SERVER_CMD w `packaging/scripts/windows/build.ps1` (LF i CRLF),
+również w trybie `--metadata-only`.
+Test natywny macOS po przebudowie latest przeszedł w 5/5 cykli.
+Po 20 s od zakończenia Electrona w każdym cyklu zniknęły PID serwera
+i wszystkich czterech silników. Liczba silników wracała z 5 do 1.
+Istniejąca sesja jUPWR pozostała bez zmian.
+
+## LOS-stat Lab
+
+Zadania Lab mają własną numerację z przedrostkiem „Lab”, bo numery 41 i 42
+są w wydaniu 1.6.0 zajęte przez inne zadania.
+
+### Zadanie Lab 41 — LOS-stat Lab w Tauri
 
 W worktree jamovi-upwr-lab skrypt lab/start.command uruchamia okno Tauri 2
 z lab/tauri.conf.json na serwerze latest (localhost:41337). Wymaga Rust
@@ -1499,7 +1643,7 @@ Lab ma osobny identyfikator i nie udostępnia stronie poleceń natywnych.
 Dokumenty i odzyskiwanie pozostają wspólne z Dockerem latest.
 Do sprawdzenia na macOS pozostają kompilacja, arkusz, panel opcji i wyniki.
 
-Aktualizacja 41 — macOS. Domyślne lab/start.command i cargo run uruchamiają
+Aktualizacja Lab 41 — macOS. Domyślne lab/start.command i cargo run uruchamiają
 Python z /Applications/LOS-stat.app 1.6.0 przez src/native.rs, na portach
 przydzielonych przez system. Zamknięcie Lab zamyka stdin serwera.
 Ustawienia sesji są tymczasowe, odzyskiwanie ma osobny katalog,
@@ -1516,7 +1660,7 @@ Lab wybiera podczas kompilacji arkusz lab/src/styles/webkit.css dla macOS
 lub webview2.css dla Windows. W WebKit małe przyciski tekstowe w Edytuj
 centrują SVG bez ujemnego marginesu. WebView2 zachowuje style klienta.
 
-### Zadanie 42 — przenoszenie dokumentu w Lab
+### Zadanie Lab 42 — przenoszenie dokumentu w Lab
 
 lab/transfer.command uruchamia na macOS osobny przykład Cargo z tauri/unstable
 i serwerem localhost:41337. Dwa nowe arkusze, jeden widok przenoszony
@@ -1526,9 +1670,9 @@ historię i odczyt A1 z serwera, na końcu cofnięcie i ponowienie.
 Oczekiwany wynik PASS 40. To próba reparent, bez gestów i paska kart.
 Kompilacja macOS działa. Sesja agenta bez dostępu do GUI, wynik otwarty.
 
-Wynik zadania 42 na macOS z serwerem Docker: PASS 40, 82 kontrole OK.
+Wynik zadania Lab 42 na macOS z serwerem Docker: PASS 40, 82 kontrole OK.
 
-### Zadanie 43 — prototyp kart Lab na macOS
+### Zadanie Lab 43 — prototyp kart Lab na macOS
 
 lab/tabs.command uruchamia osobny przykład Cargo (tauri/unstable) z trzema
 pustymi dokumentami na localhost:41337. lab/examples/tabs.html obsługuje
@@ -1542,7 +1686,7 @@ Test ręczny: wpisać odmienne wartości w A1, przełączyć karty, odłączyć,
 połączyć przez upuszczenie na widocznym pasku, sprawdzić A1 i cofanie.
 Do sprawdzenia w sesji graficznej także otwieranie plików i różne monitory.
 
-### Zadanie 44 — karty dokumentów na pasku tytułowym Lab
+### Zadanie Lab 44 — karty dokumentów na pasku tytułowym Lab
 
 W lab/tabs.command działa przykład Cargo tabs. lab/examples/tabs.rs używa
 nakładki na macOS (28 punktów) i własnych kontrolek na Windows (32 jednostki
@@ -1560,12 +1704,12 @@ chwytanie okna, wysokość arkusza, zmiana szerokości i motywu oraz przesuwanie
 kart między oknami o różnych szerokościach. Testować na danych roboczych.
 Zakończenie aplikacji nadal nie chroni wszystkich niezapisanych zmian.
 
-Zadanie 44 — otwarcie dokumentu w karcie powodowało fałszywy alarm
+Zadanie Lab 44 — otwarcie dokumentu w karcie powodowało fałszywy alarm
 o zablokowanym oknie. Po udanym dodaniu karty tabs.rs potwierdza adres
 w źródłowym WebView. sheet-state.js zamyka tylko odpowiadający mu alert
 bez oczekującego Future. Sprawdzić powrót do karty źródłowej po otwarciu.
 
-### Zadanie 45 — niezapisane zmiany przy zamykaniu w Lab
+### Zadanie Lab 45 — niezapisane zmiany przy zamykaniu w Lab
 
 lab/examples/tabs.rs oraz tabs/close.rs obsługują zamykanie karty, okna
 i polecenie Zakończ w menu aplikacji macOS. W lab/examples/tabs.html krzyżyk
@@ -1584,9 +1728,9 @@ sprawdzić zawartość obu. Następnie Zapisz wszystkie, wybrać dwa różne pli
 .omv przez Ten komputer, otworzyć ponownie i sprawdzić dane. Drugie okno
 ma pozostać otwarte. Osobno sprawdzić anulowanie Zapisz jako i ⌘Q.
 
-### Zadanie 46 — przekazanie kart Lab do testu Windows WebView2
+### Zadanie Lab 46 — przekazanie kart Lab do testu Windows WebView2
 
-Stan macOS po zadaniach 41–45. Test transfer zakończył się PASS 40.
+Stan macOS po zadaniach Lab 41–45. Test transfer zakończył się PASS 40.
 Użytkownik potwierdził odłączanie i ponowne łączenie karty z analizami,
 zachowanie wyników, zniknięcie fałszywego alertu, zamykanie okna i skrótem,
 zapis pojedynczy i zbiorczy, odrzucanie kolejnych zmian i oba warianty
@@ -1599,9 +1743,9 @@ transfer i tabs dobierają styl WebView2 na Windows. Zweryfikować na PC
 kompilację, transfer i rzeczywiste zachowanie okien oraz zapisu. Pomiary
 wydajności, instalator i modyfikacje kanałów wydań pozostają poza zakresem.
 
-### Zadanie 47 — połączenie dwóch linii Lab (2026-12-22)
+### Zadanie Lab 47 — połączenie dwóch linii Lab (2026-12-22)
 
-Karty z gałęzi lab/tauri (zadania 42–45) są teraz głównym programem Lab.
+Karty z gałęzi lab/tauri (zadania Lab 42–45) są teraz głównym programem Lab.
 Lab uruchamia własny serwer także na Windows. Przykład tabs przeniesiono do
 lab/src/tabs.rs i lab/src/tabs/, a adres serwera przekazuje main.rs.
 Pliki z wiersza poleceń otwierają się jako karty jednego okna. Usunięto

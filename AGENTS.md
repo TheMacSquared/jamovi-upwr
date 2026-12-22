@@ -13,9 +13,55 @@ i cytowaniu zawsze „LOS-stat”.
 
 ## Repozytorium
 Fork https://github.com/TheMacSquared/jamovi-upwr z submodułami (jmv, plots, i18n, readstat).
-Budowanie przez Docker: `docker compose --profile main build && docker compose --profile main up`
-Po uruchomieniu otwórz http://localhost:41337, zgodnie z ustawieniem
-`JAMOVI_HOST_A` w `docker-compose.yaml`.
+## Budowanie i testowanie przez los-docker
+
+Po zmianach w aplikacji samodzielnie zbuduj obraz i sprawdź jego start. Na Macu
+usługa zawsze czyta `~/praca/warsztat/jamovi-upwr-latest`, niezależnie od bieżącego
+katalogu. Porównaj tę ścieżkę z `git rev-parse --show-toplevel`. Wynik dla latest
+nie potwierdza zmian w Lab ani stable.
+
+Na macOS w latest wykonaj w sandboxie:
+
+```bash
+~/.local/bin/los-docker build && ~/.local/bin/los-docker test
+```
+
+- `build` korzysta z bieżącej zawartości zatwierdzonych plików, także przed commitem.
+  Sprawdź, czy zmienione źródła są w `~/.local/share/los-control/inputs.json`.
+  Nowe ścieżki mogą być pominięte. Zmiana Dockerfile lub .dockerignore wymaga
+  ponownego zatwierdzenia przez właściciela. Nie zmieniaj samodzielnie listy ani sum.
+- `test` uruchamia ostatni obraz `los-stat/los-stat:agent-test` w jednorazowym
+  kontenerze bez sieci zewnętrznej, katalogów hosta i publikacji portów.
+  Po błędzie budowania przerwij ten ciąg, bo tag może nadal wskazywać starszy obraz.
+  Sukces potwierdza kod wyjścia 0 i komunikat `OK … /version=200 UI=200 shutdown=0 removed`.
+  To kontrola startu serwera i zwróconego HTML. Osobno wykonaj testy zmienionych
+  funkcji, np. obliczeń R, importu danych lub interakcji w przeglądarce.
+- W WSL2, jeśli skonfigurowano MCP `los-control`, wywołaj narzędzie `los_control`
+  z `target="los-stat"` i `action="build"`, a po sukcesie z `action="test"`.
+  Sprawdź najpierw, czy źródła usługi odpowiadają bieżącemu repozytorium.
+- `~/.local/bin/los-docker status` i `~/.local/bin/los-docker logs` dotyczą głównej
+  instancji na http://localhost:41337. Logi pokazują filtrowane zdarzenia tej
+  instancji. Błędy nowego obrazu odczytaj z wyniku build lub test. Restart nie
+  wdraża nowego obrazu. Do zwykłej weryfikacji pozostaw główny kontener bez zmian.
+- Jeśli brakuje narzędzia lub dostęp jest zablokowany, sprawdź profil i dostępność
+  usługi. Nie obchodź blokady przez Docker API, eskalację ani bezpośrednie Compose.
+  Wykonaj pozostałe dostępne testy. W podsumowaniu podaj wynik budowy, skrót
+  przetestowanego obrazu, zakres testów oraz ewentualne braki i przyczynę.
+
+### Podgląd na Macu
+
+- http://localhost:41337 to zwykła wersja. Nie przełączaj jej na obraz testowy.
+- Po udanym buildzie i teście zmian aplikacji w latest wykonaj na Macu
+  `~/.local/bin/los-docker preview`. Otwórz http://localhost:41437 i podaj
+  użytkownikowi wynik oraz skrót obrazu. Po błędzie nie zgłaszaj wdrożenia.
+  W starszej instalacji los-control bez preview zgłoś brak funkcji.
+- Podgląd to jedna wspólna instancja dla Codexa i Claude Code. Przed wymianą
+  obrazu uprzedź o zamknięciu sesji testowej. Jeśli trwa praca nad dokumentem,
+  poczekaj na zapis. Po zmianie odśwież adres główny, bez starego ID sesji.
+  Używaj danych fikcyjnych. Katalog Dokumenty i odzyskiwanie są oddzielne
+  od głównej wersji. Pliki w innych lokalizacjach kontenera mogą zniknąć.
+- To polecenie dotyczy tylko lokalnego Maca. Nie twórz dodatkowych instancji
+  dla poszczególnych funkcji i nie zmieniaj konfiguracji WSL.
 
 ## Kanały wydań
 - Ten katalog (`jamovi-upwr-latest`) obsługuje `main`, kanał latest.
@@ -87,7 +133,7 @@ do pakowania na konkretny system i nie powinny być źródłem zmian w kodzie.
 ### Wersje
 - Wersja dystrybucji jUPWR ma być spójna we wszystkich miejscach:
   - `client/common/jupwr.ts`
-  - `docker-compose.yaml` (`image: jupwr/jupwr:<wersja>`)
+  - `docker-compose.yaml` (`image: los-stat/los-stat:<wersja>`)
   - `packaging/scripts/windows/LOS-stat.nsi`
   - skrypty macOS w `packaging/scripts/macos/`, jeśli zawierają nazwę/wersję artefaktu
 - Wersje modułów bumpuj tylko dla modułów, które faktycznie się zmieniły:
@@ -96,9 +142,7 @@ do pakowania na konkretny system i nie powinny być źródłem zmian w kodzie.
 - Nie podbijaj wersji modułu tylko dlatego, że został przebudowany.
 
 ### Kolejność sprawdzania
-1. Najpierw zbuduj i sprawdź Docker:
-   `docker compose --profile main build`
-   `docker compose --profile main up`
+1. Wykonaj procedurę „Budowanie i testowanie przez los-docker” powyżej.
 2. Dopiero po poprawnym Dockerze buduj paczkę natywną dla aktualnej maszyny:
    - Windows: `packaging/scripts/windows/build.ps1`
    - macOS: skrypty w `packaging/scripts/macos/`
@@ -159,10 +203,10 @@ do pakowania na konkretny system i nie powinny być źródłem zmian w kodzie.
   ani w modułach dydaktycznych. Użytkownik nie chce danych testowych w wydaniach.
 - Dockerfile automatycznie kopiuje ten katalog źródłowy do folderu audytu oraz
   do `/usr/lib/jamovi/test-data/` w obrazie. Nie zmieniaj list modułów wydania.
-- Compose montuje Dokumenty hosta na `/root/Documents` i zasłania kopię obrazu.
-  Po buildzie i uruchomieniu kopiuj nowe zestawy również do działającego kontenera,
-  np. `docker compose cp packaging/tests/manual/upstream-28.17.csv jamovi:/root/Documents/jupwr-test-audyt/`.
-  Zachowaj pozostałe pliki audytu i nie nadpisuj zmodyfikowanych kopii użytkownika.
+- Compose montuje `~/Developer/docker-data/los-stat/documents` na `/root/Documents` i zasłania kopię obrazu.
+  Przy ręcznych testach głównej instancji umieść nowe zestawy w podkatalogu
+  `jupwr-test-audyt/` tego montowania, jeśli masz do niego dostęp. Zachowaj
+  zmodyfikowane kopie użytkownika. Jednorazowy kontener testowy nie używa montowania.
 - W planie testów podawaj ścieżkę w interfejsie. Po buildzie sprawdź obecność
   zestawu w folderze audytu i jego otwarcie przez działający serwer.
 
@@ -172,7 +216,7 @@ do pakowania na konkretny system i nie powinny być źródłem zmian w kodzie.
 3. Przeczytaj odpowiedni plik .r.yaml — zrozum strukturę tabel
 4. Przeczytaj odpowiedni plik .b.R — znajdź sekcję wykresu/logiki
 5. Wprowadź zmiany w kolejności: .a.yaml → .u.yaml → .r.yaml → .b.R
-6. Przebuduj najpierw Dockerem: `docker compose --profile main build && docker compose --profile main up`
+6. Wykonaj procedurę „Budowanie i testowanie przez los-docker” powyżej.
 7. Jeśli celem jest instalator/paczka systemowa, po poprawnym Dockerze uruchom build
    właściwy dla aktualnej maszyny: Windows albo macOS.
 
@@ -333,13 +377,15 @@ wskazane dla niego w spisie. Nowe zadania i zmiany statusu wpisuj w
 | 38 | [Edycja pytań Autorecenzji](client/main/review/PYTANIA.md) | klient | zrobione w 1.6.0 |
 | 39 | Dodatkowe poziomy autorecenzji | klient | TODO, poza 1.6.0 |
 | 40 | Kolejność analiz w raporcie | klient, serwer | zrobione w 1.6.0 |
-| 41 | LOS-stat Lab w Tauri z lokalnym serwerem i Dockerem | lab/ | macOS przetestowany w zakresie opisanym w decyzjach, Windows otwarte |
-| 42 | Przenoszenie WebView między oknami Tauri | lab/examples/transfer.* | macOS przetestowany w zakresie opisanym w decyzjach, Windows otwarte |
-| 43 | Interaktywne karty Lab | lab/src/tabs.rs | macOS przetestowany w zakresie opisanym w decyzjach, Windows otwarte |
-| 44 | Adaptacyjne karty na pasku tytułowym w pięciu motywach | lab/src/tabs.rs, lab/src/tabs/ | macOS przetestowany w zakresie opisanym w decyzjach, Windows otwarte |
-| 45 | Zapis przy zamykaniu kart, okien i Lab | lab/src/tabs/ | macOS przetestowany w zakresie opisanym w decyzjach, Windows otwarte |
-| 46 | [Test kart w Windows WebView2](lab/WINDOWS.md) | lab | zastąpione zadaniem 47 |
-| 47 | Połączenie kart z samodzielnym Lab na Windows | lab/ | zrobione na Windows, próby ręczne i macOS otwarte |
+| 41 | Kopiowanie i eksport wykresu bez tła | klient, jmvcore | zrobione w 1.6.0 |
+| 42 | Karty dokumentów na pasku tytułowym | Electron, klient | zrobione w 1.6.0 |
+| Lab 41 | LOS-stat Lab w Tauri z lokalnym serwerem i Dockerem | lab/ | macOS przetestowany w zakresie opisanym w decyzjach, Windows otwarte |
+| Lab 42 | Przenoszenie WebView między oknami Tauri | lab/examples/transfer.* | macOS przetestowany w zakresie opisanym w decyzjach, Windows otwarte |
+| Lab 43 | Interaktywne karty Lab | lab/src/tabs.rs | macOS przetestowany w zakresie opisanym w decyzjach, Windows otwarte |
+| Lab 44 | Adaptacyjne karty na pasku tytułowym w pięciu motywach | lab/src/tabs.rs, lab/src/tabs/ | macOS przetestowany w zakresie opisanym w decyzjach, Windows otwarte |
+| Lab 45 | Zapis przy zamykaniu kart, okien i Lab | lab/src/tabs/ | macOS przetestowany w zakresie opisanym w decyzjach, Windows otwarte |
+| Lab 46 | [Test kart w Windows WebView2](lab/WINDOWS.md) | lab | zastąpione zadaniem Lab 47 |
+| Lab 47 | Połączenie kart z samodzielnym Lab na Windows | lab/ | zrobione na Windows, macOS otwarte |
 
 ### Spis zadań technicznych
 
@@ -351,8 +397,9 @@ Wszystkie zrobione; opisy określają zachowanie, którego nie wolno zepsuć.
 | 9 | Instalacja modułów przez przeciąganie | `client/main/store/pagesideload.ts` |
 | 10 | Bezpieczna instalacja i aktualizacja modułów | `server/jamovi/server/modules/modules.py` |
 | 11 | Kolejki i kontrola obciążenia | serwer, `packaging/BACKEND.md` |
-| 12 | Zapis i odzyskiwanie dokumentów | `server/jamovi/server/formatio/`, wolumen `jupwr-recovery` |
+| 12 | Zapis i odzyskiwanie dokumentów | `server/jamovi/server/formatio/`, wolumen `los-stat-recovery` |
 | 13 | Potwierdzenie usunięcia wszystkich wyników | `client/main/resultspanel.ts` |
 | 14 | Interwał kopii odzyskiwania w preferencjach | klient, `session.py` |
 | 15 | Odpowiedzi JSON Lines dzielone przez sieć | `client/main/utils/jsonlines.ts` |
 | 16 | Ochrona danych przy nieudanym imporcie | `server/jamovi/server/{instance,datasetmodel}.py` |
+| 17 | Zamykanie serwera przez stdin na macOS i Windows | packaging, release-check | zrobione, macOS 5/5 cykli po ⌘Q |

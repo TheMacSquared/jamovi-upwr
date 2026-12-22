@@ -1217,7 +1217,7 @@ class ResultsPanel extends EventDistributor {
 
     async _menuEvent(event) {
 
-        if (event.op === 'copy') {
+        if (event.op === 'copy' || event.op === 'copyTransparent') {
 
             // images go onto the clipboard as data uris (see _fillImages())
             // -- tested to paste fine in word and powerpoint (365), as well
@@ -1255,8 +1255,10 @@ class ResultsPanel extends EventDistributor {
                 // an image's picture is as the results view has rendered it
                 // -- which also tells us whether it's actually vector
                 let rendered: IRenderedImage | null = null;
+                // (copyTransparent is offered on plots only, and leaves out the
+                // white put under them)
                 if (hydrated.type === 'image')
-                    rendered = await this._getContent(unflatten(hydrated.address), { });
+                    rendered = await this._getContent(unflatten(hydrated.address), { transparent: event.op === 'copyTransparent' });
                 else
                     await this._fillImages(hydrated);
 
@@ -1286,9 +1288,14 @@ class ResultsPanel extends EventDistributor {
             };
             iframeWindow.postMessage({ type: 'addNote', data: { address, options } }, '*');
         }
-        else if (event.op === 'export') {
+        else if (event.op === 'export' || event.op === 'exportTransparent') {
 
+            // (exportTransparent is offered on plots only)
+            const transparent = event.op === 'exportTransparent';
             let part = flatten(event.address);
+            // see Analysis$.savePart() in jmvcore
+            if (transparent && event.target.type === 'Image')
+                part += '/?transparent';
 
             let saveOptions = {
                 path: undefined, // TBD
@@ -1338,11 +1345,11 @@ class ResultsPanel extends EventDistributor {
                 // the results view -- so we pull it and send it as content
                 let content;
                 if (result.file.toLowerCase().endsWith('.png')) {
-                    let pulled = await this._getContent(event.address, { format: 'image/png' });
+                    let pulled = await this._getContent(event.address, { format: 'image/png', transparent });
                     content = await (await fetch(pulled.image)).arrayBuffer();
                 }
                 else {
-                    let pulled = await this._getContent(event.address, { format: 'image/svg+xml' });
+                    let pulled = await this._getContent(event.address, { format: 'image/svg+xml', transparent });
                     content = pulled.svg;
                 }
 

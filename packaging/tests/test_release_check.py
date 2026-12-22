@@ -17,6 +17,7 @@ class ReleaseCheckTests(unittest.TestCase):
         paths = [
             "packaging/scripts/release-check.sh", "client/common/jupwr.ts",
             "docker-compose.yaml", "docker/jamovi-Dockerfile",
+            "packaging/scripts/macos/50-assemble-app.sh", "packaging/scripts/macos/55-relocate.sh",
             "packaging/scripts/macos/20-modules.sh", "packaging/scripts/windows/build.ps1",
             "packaging/scripts/windows/LOS-stat.nsi", "CHANGELOG.md", "packaging/MODULES.md", "version",
             "packaging/CHANNELS.md",
@@ -59,13 +60,60 @@ class ReleaseCheckTests(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
         self.assertNotEqual(self.run_check().returncode, 0)
 
+    def test_stable_addition_in_larger_commit_requires_complete_head(self):
+        def git(*args):
+            subprocess.run(["git", "-c", "user.name=test", "-c", "user.email=test@example.com",
+                            *args], cwd=self.root, check=True, capture_output=True)
+
+        path = self.root / "example.txt"
+        path.write_text("before\nafter\n")
+        git("add", ".")
+        git("commit", "-m", "base")
+        git("checkout", "-b", "stable")
+        full = "before\nfirst\nsecond\nafter\n"
+        path.write_text(full)
+        git("commit", "-am", "stable addition")
+        git("update-ref", "refs/remotes/origin/release/1.0", "HEAD")
+        git("checkout", "main")
+        path.write_text(full.replace("second\n", ""))
+        git("commit", "-am", "partial")
+        path.write_text(full)
+        git("add", ".")
+        result = self.run_check("--metadata-only")
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("bez odpowiednika", result.stdout)
+        (self.root / "extra.txt").write_text("extra")
+        git("add", ".")
+        git("commit", "-m", "complete and unrelated change")
+        result = self.run_check("--metadata-only")
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn("obecna w HEAD", result.stdout)
+
     def test_docker_version_is_mandatory(self):
-        self.replace("docker-compose.yaml", "image: jupwr/jupwr:", "image: jupwr/wrong:")
+        self.replace("docker-compose.yaml", "image: los-stat/los-stat:", "image: jupwr/wrong:")
         self.assertNotEqual(self.run_check("--metadata-only").returncode, 0)
 
     def test_windows_version_is_mandatory(self):
         self.replace("packaging/scripts/windows/LOS-stat.nsi", '!define VERSION', '!define WRONG')
         self.assertNotEqual(self.run_check("--metadata-only").returncode, 0)
+
+    def test_desktop_server_requires_stdin_slave(self):
+        for name in ("macos/50-assemble-app.sh", "macos/55-relocate.sh", "windows/build.ps1"):
+            path = "packaging/scripts/" + name
+            for flag in ("--slave", "", "--stdin-slave --slave"):
+                with self.subTest(script=name, flag=flag):
+                    shutil.copyfile(ROOT / path, self.root / path)
+                    self.replace(path, "--stdin-slave", flag)
+                    result = self.run_check("--metadata-only")
+                    self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+                    self.assertIn(path + ": wymagany jeden JAMOVI_SERVER_CMD", result.stdout)
+            shutil.copyfile(ROOT / path, self.root / path)
+
+    def test_windows_server_command_accepts_crlf(self):
+        path = self.root / "packaging/scripts/windows/build.ps1"
+        path.write_bytes(path.read_text().replace("\n", "\r\n").encode())
+        result = self.run_check("--metadata-only")
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
 
     def test_module_lists_are_mandatory(self):
         self.replace("packaging/scripts/macos/20-modules.sh", "MODULES=(jmv ", "MODULES=(")

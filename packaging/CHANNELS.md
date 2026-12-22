@@ -131,9 +131,9 @@ Poprawka do zamrożonej linii robi się w tymczasowym worktree
 (`git worktree add ../jamovi-upwr-1.0 release/1.0`), usuwanym po wydaniu
 (`git worktree remove`).
 
-Kontener Dockera ma stałą nazwę `jamovi` i stałe porty — nie uruchamiaj obu linii
+Kontener latest ma nazwę `los-stat` (usługa Compose `jamovi`). Linie mają wspólne porty — nie uruchamiaj obu linii
 naraz (`docker compose --profile main down` przed przejściem do drugiego katalogu).
-Obrazy różnią się tagiem (`jupwr/jupwr:<wersja>`), więc build nie nadpisuje drugiej linii.
+Obraz latest to `los-stat/los-stat:<wersja>`. Dokumenty testowe są w `~/Developer/docker-data/los-stat/documents`. Nowy projekt Compose używa osobnego wolumenu odzyskiwania. Stare wolumeny pozostają bez zmian.
 
 ## Przenoszenie poprawek
 
@@ -143,6 +143,9 @@ Obrazy różnią się tagiem (`jupwr/jupwr:<wersja>`), więc build nie nadpisuje
   (utrata lub zepsucie danych, awaria aplikacji, błędne wyniki). Poprawka zrobiona
   na stable idzie na `main` tak samo. `-x` zostawia w opisie
   „(cherry picked from commit …)”, po którym `release-check.sh` rozpoznaje przeniesienie.
+  Jeśli stable wyłącznie dodaje linie, a na main te same linie weszły w większym
+  commicie, skrypt sprawdza też, czy całą łatkę można odwrócić w tymczasowym
+  indeksie z HEAD. Zmiany lokalne i częściowe przeniesienie nie wystarczą.
 - Commit, który z założenia dotyczy tylko stable (np. `.gitmodules`), dostaje
   w opisie linię `Tylko-stable: <powód>`. Commity zmieniające wyłącznie pliki
   wydania (CHANGELOG.md, wersja jUPWR w `jupwr.ts`/`docker-compose.yaml`/`LOS-stat.nsi`,

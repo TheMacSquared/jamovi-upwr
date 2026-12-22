@@ -178,10 +178,23 @@ def write(project, path, prog_cb, content=None, cancelled=None):
             except OSError:
                 logging.getLogger(__name__).warning('Unable to flush save directory', exc_info=True)
     finally:
+        _remove_temp(temp_path)
+
+
+def _remove_temp(path):
+    # LOS-stat: the staging file takes on the mode of the document it replaces,
+    # and Windows refuses to delete a read-only file. A file that can't be
+    # removed is logged, so that the error reported is that of the save itself
+    try:
         try:
-            os.remove(temp_path)
-        except FileNotFoundError:
-            pass
+            os.remove(path)
+        except PermissionError:
+            os.chmod(path, stat.S_IREAD | stat.S_IWRITE)
+            os.remove(path)
+    except FileNotFoundError:
+        pass
+    except OSError:
+        logging.getLogger(__name__).warning('Unable to remove %s', path, exc_info=True)
 
 
 def is_supported(path):

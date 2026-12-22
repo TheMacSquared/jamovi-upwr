@@ -15,8 +15,10 @@ Zapisuj zmiany w kopii.
 
 ## Zmiana kolejności i wnioski
 
-1. Otwórz **los-review-Pszenica.omv**. W Notatniku wybierz ANOVA, zmień
-   tytuł i dopisz wniosek do raportu. Przy korelacji zostaw szkic.
+1. Otwórz **los-review-Pszenica.omv**. W Notatniku kliknij ANOVA. Opcje
+   powinny rozwinąć się bezpośrednio pod tytułem, a po ponownym kliknięciu
+   zwinąć. Pod tytułami widać nazwy zmiennych. Rozwiń je, zmień tytuł i dopisz wniosek do raportu. Przy korelacji zostaw szkic
+   i sprawdź znak ✎ przy jej tytule.
 2. Przeciągnij korelację nad ANOVA. Sprawdź spis i raport. Wybierz ponownie
    korelację i sprawdź szkic. Przetestuj także strzałki oraz powrót do ustawień.
 3. W trybie standardowym kliknij tabelę prawym przyciskiem, wybierz

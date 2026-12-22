@@ -319,18 +319,30 @@ export abstract class View<M extends Model<T> = any, T extends ElementModel = In
     }
 
     _menuOptions() : ResultsContextMenuItem[] {
+        // jUPWR: a plot's menu has copy and export, with and without the
+        // background, as a single row of icons (labelled by their tooltips)
+        if (this.type() === 'Image' || this.type() === 'Svg')
+            return [
+                { name: 'copy', label: _('Copy'), splitType: 'icons', split: [
+                    { name: 'copyTransparent', label: 'Kopiuj bez tła' },
+                    { name: 'export', label: `${_('Export')}...` },
+                    { name: 'exportTransparent', label: 'Eksportuj bez tła...' },
+                ] },
+                { name: 'resize', label: _('Set size') },
+                { name: 'addNote', label: _('Add Note') },
+            ];
+
         const split: { name:string, label: string }[] = [];
         if (this.type() === 'Table')
             split.push({ name: 'copyImage', label: _('Copy as Image') });
-        if (this.type() !== 'Image' && this.type() !== 'Html' && this.type() !== 'Svg')
+        if (this.type() !== 'Html')
             split.push({ name: 'copyLatex', label: _('Copy Latex') });
 
-        const options: ResultsContextMenuItem[] = [ { name: 'copy', label: _('Copy'), splitType: 'options', split }, { name: 'export', label: `${_('Export')}...` } ];
-        const resizable = this.type() === 'Image' || this.type() === 'Svg';
-        if (resizable)
-            options.push({ name: 'resize', label: _('Set size'), splitter: true });
-        options.push({ name: 'addNote', label: _('Add Note'), splitter: resizable });
-        return options;
+        return [
+            { name: 'copy', label: _('Copy'), splitType: 'options', split },
+            { name: 'export', label: `${_('Export')}...` },
+            { name: 'addNote', label: _('Add Note'), splitter: false },
+        ];
     }
 
     address() {

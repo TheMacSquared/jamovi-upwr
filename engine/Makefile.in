@@ -130,16 +130,20 @@ $(TARGET): $(OBJS)
 	mkdir -p $(@D)
 	$(CXX) -o $@ $^ $(CXXFLAGS) $(LDFLAGS)
 
-jamovi.pb.cc: $(SRCDIR)/../server/jamovi/server/jamovi.proto
-	protoc --cpp_out=. --proto_path=$(SRCDIR)/../server/jamovi/server $(SRCDIR)/../server/jamovi/server/jamovi.proto
+# One protoc invocation produces both files, including in parallel builds.
+%.pb.cc %.pb.h: $(SRCDIR)/../server/jamovi/server/%.proto
+	protoc --cpp_out=. --proto_path=$(SRCDIR)/../server/jamovi/server $<
 
-jamovi.pb.cc.o: jamovi.pb.cc
+# Generated message layouts are part of the ABI of the engine objects.
+$(SRCS:.cpp=.cpp.o): jamovi.pb.h $(SRCDIR)/../server/jamovi/server/jamovi.proto
+
+jamovi.pb.cc.o: jamovi.pb.cc jamovi.pb.h
 	mkdir -p $(@D)
-	$(CXX) -c -o $@ $^ $(CXXFLAGS) $(INCLUDES)
+	$(CXX) -c -o $@ $< $(CXXFLAGS) $(INCLUDES)
 
 ../server/jamovi/common/%.cpp.o: $(SRCDIR)/../server/jamovi/common/%.cpp
 	mkdir -p $(@D)
-	$(CXX) -c -o $@ $^ $(CXXFLAGS) $(INCLUDES)
+	$(CXX) -c -o $@ $< $(CXXFLAGS) $(INCLUDES)
 
 ../server/jamovi/common/%.m.o: $(SRCDIR)/../server/jamovi/common/%.m
 	mkdir -p $(@D)
@@ -147,7 +151,7 @@ jamovi.pb.cc.o: jamovi.pb.cc
 
 engine/%.cpp.o: $(SRCDIR)/engine/%.cpp
 	mkdir -p $(@D)
-	$(CXX) -c -o $@ $^ $(CXXFLAGS) $(INCLUDES)
+	$(CXX) -c -o $@ $< $(CXXFLAGS) $(INCLUDES)
 
 engine/%.res.o: $(SRCDIR)/engine/%.rc $(SRCDIR)/engine/%.manifest
 	mkdir -p $(@D)
@@ -156,7 +160,7 @@ engine/%.res.o: $(SRCDIR)/engine/%.rc $(SRCDIR)/engine/%.manifest
 all: $(TARGET)
 
 clean:
-	rm -f $(TARGET) $(OBJS) jamovi.pb.cc jamovi.pc.h
+	rm -f $(TARGET) $(OBJS) jamovi.pb.cc jamovi.pb.h
 
 install:
 	mkdir -p $(DESTDIR)$(PREFIX)/$(BINDIR)

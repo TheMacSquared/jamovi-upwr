@@ -5,8 +5,42 @@ Do wersji 1.4.3 dystrybucja nazywała się jUPWR; od 1.5.0 nazywa się LOS-stat
 jamovi (plik `version`). Rejestr modułów i macierz
 zgodności modułów opcjonalnych: [`packaging/MODULES.md`](packaging/MODULES.md).
 
-## 1.6.0 — 2026-12-20 (linia latest, jamovi 28.17 z poprawkami z 28.18–28.19)
+## 1.6.0 — 2026-12-22 (linia latest, jamovi 28.17 z poprawkami z 28.18–28.19)
 
+Stan buildów: 2026-12-22 dołączono zmiany Notatnika, karty dokumentów
+i poprawki zapisu, więc paczki dla macOS i Windows trzeba zbudować ponownie. Poniższe buildy z 2026-12-21 ich nie
+zawierają i nie są przeznaczone do dystrybucji.
+
+2026-12-21 z commita `eee2ca97` zbudowano obraz Dockera, aplikację macOS arm64,
+DMG oraz pakiety jRISK 0.4.15 i jSpace 0.3.6 dla macOS. Sprawdzono integralność
+DMG i obu plików `.jmo` oraz sumy SHA-256. Na Windows x64 z commita
+`30283d55` zbudowano 2026-12-21 instalator NSIS, wersję portable i oba moduły
+w wersjach zgodnych z macOS. Sprawdzono integralność ZIP i obu plików
+`.jmo` oraz zgodność sześciu plików instalatora z ZIP. Instalatora nie uruchamiano.
+
+Na macOS arm64 i Windows x64 (portable) wykonano po pięć prób zamknięcia.
+W każdej próbie po 20 sekundach od wyjścia nie pozostał żaden proces
+testowego serwera Python ani silnika jamovi. Na Windows sprawdzono również
+arkusz, statystyki opisowe, histogram i zapis pliku OMV. Potwierdzono też
+pytanie Autorecenzji o niezależność pomiarów w ANOVA.
+
+- Karty dokumentów w aplikacji na macOS i Windows: dokumenty otwierają się
+  w kartach na pasku tytułowym. Kartę można przeciągnąć, aby zmienić
+  kolejność, wyciągnąć do nowego okna albo dołączyć do innego. Dane, wyniki
+  i historia cofania zostają. Przy zamykaniu program pyta o każdy
+  niezapisany dokument (Zapisz, Zapisz wszystkie, Odrzuć, Anuluj). Sprawdzone
+  automatycznie i ręcznie na obu systemach.
+- Granica między danymi a wynikami zachowuje stałą proporcję przy zmianie
+  szerokości okna. Wcześniej panel danych miał stałą szerokość.
+- Dokument zapisany w trakcie obliczeń po otwarciu przelicza niedokończone
+  analizy. Wcześniej mógł pokazać nieaktualne albo puste wyniki.
+- Edycja komórki przerwana kliknięciem poza arkuszem zapisuje się raz,
+  więc wystarcza jedno cofnięcie.
+- Nieudany zapis na plik tylko do odczytu nie zostawia w Windows pliku `.tmp`.
+- Na macOS zamknięcie aplikacji przez ⌘Q kończy pracę lokalnego serwera
+  i jego silników R. Wcześniej mogły one pozostawać w pamięci po wyjściu.
+- Tekst panelu Autorecenzji skaluje się z interfejsem. Pytanie w ANOVA
+  dotyczy teraz uzasadnienia niezależności pomiarów.
 - Wygląd interfejsu obejmuje Kamień, Papier (domyślny), Grafit, Steinhaus
   i Akademię. Wcześniejsze wybory zachowują swoje ustawienia. Po wycofaniu
   testowego Laboratorium program wybiera Papier.
@@ -14,15 +48,43 @@ zgodności modułów opcjonalnych: [`packaging/MODULES.md`](packaging/MODULES.md
   pojedynczej analizy. Pytania zależą od metody i jej ustawień. Student
   może dopisać własne odpowiedzi do raportu i zapisać je w dokumencie .omv.
   Panel jest dostępny przy Wynikach, a w skórce Kamień obok Pomocy.
+- Autorecenzja działa także w Notatniku. Spis treści i pytania są po obu
+  stronach wyników i dotyczą tej samej analizy, a zmiana trybu nie zamyka panelu.
 - Przełącznik **Standardowy / Notatnik** obok Pomocy pozwala przejść
   do spisu treści raportu. W Notatniku można zmieniać tytuły, przeciągać
   analizy i dopisywać wnioski do wyników.
+- Notatnik: kliknięcie tytułu w spisie treści rozwija opcje analizy
+  (zmiana tytułu, wniosek, ustawienia) bezpośrednio pod nim, a ponowne
+  kliknięcie je zwija. Przy długim raporcie nie trzeba już przewijać
+  całego spisu, aby dopisać wniosek.
+- Notatnik: pod tytułem w spisie widać zmienne użyte w analizie, co pozwala
+  odróżnić analizy tego samego typu.
+- Notatnik: znak ✎ przy tytule wskazuje analizę ze szkicem, którego nie
+  dopisano jeszcze do raportu. Znak ✓ odświeża się od razu po zapisaniu
+  tekstu w wynikach.
+- Notatnik i Autorecenzja mają wygląd zgodny z resztą interfejsu w każdej
+  z pięciu skórek: nagłówek jak na kartach opcji i wyników, te same przyciski
+  i pola, a przełącznik **Standardowy / Notatnik** w stylu zakładek. W Akademii
+  napisy przełącznika są teraz czytelne. Tytuł panelu pozostaje widoczny
+  podczas przewijania.
+- Z nagłówka Wyników usunięto przycisk „Pisz w wynikach”. Wnioski dopisuje
+  się w Notatniku, a pisanie i formatowanie bezpośrednio w wynikach
+  pozostaje w zakładce Edytuj oraz po kliknięciu pola pod analizą.
 - Kolejność analiz w raporcie można zmieniać strzałkami przy tytułach
   oraz w menu kontekstowym **Analiza**. Wyniki przenoszą się razem
   z komentarzami, a dokument `.omv` zachowuje nową kolejność.
 - Poprawiono dobór pytań Autorecenzji do ustawień analizy, m.in. dla ANOVA
   i statystyk opisowych. Pytania pojawiają się po skonfigurowaniu analizy.
 - Przycisk zamykania opcji analizy ma równy, okrągły obrys zaznaczenia.
+- Wykresy: kopiowanie i eksport w menu kontekstowym wykresu to teraz rząd
+  ikon z podpowiedziami, co skraca menu.
+- Wykresy: obok **Kopiuj** w menu kontekstowym wykresu jest **Kopiuj bez
+  tła**. Wykres trafia do schowka z przezroczystym tłem, np. na kolorowy
+  slajd. **Eksportuj bez tła…** zapisuje taki wykres do pliku PDF, PNG, SVG,
+  EPS lub PPTX. Zwykłe kopiowanie i eksport do PDF, PNG, SVG i EPS nadal dają białe
+  tło. Motyw LOS-stat — jasny nie rysuje już własnego białego tła, więc
+  w eksporcie do PPTX jego wykresy też są bez tła, jak w pozostałych jasnych
+  motywach.
 - Moduły wbudowane i opcjonalne zachowują wersje z 1.5.2.
 
 ## 1.5.2 — wcześniejsze zmiany (linia latest, jamovi 28.17 z poprawkami z 28.18–28.19)

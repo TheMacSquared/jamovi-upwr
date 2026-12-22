@@ -141,6 +141,11 @@ class Analyses:
 
         analysis = self._construct_from_pb(analysis_pb, status=Analysis.Status.COMPLETE)
         analysis.state_dropped = True
+        if analysis.enabled and analysis_pb.status in (
+                Analysis.Status.INITED.value, Analysis.Status.RUNNING.value):
+            # LOS-stat: saved before it had finished (see Analysis.serialize())
+            analysis.complete = False
+            analysis.set_status(Analysis.Status.NONE)
 
         # files is the set of file ids (see OptionFile) that came with the
         # analysis and are now in the session; anything else the options

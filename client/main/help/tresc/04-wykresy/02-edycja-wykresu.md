@@ -102,14 +102,27 @@ samej wielkości.
 
 ## Kopiowanie i eksport
 
-Menu kontekstowe wykresu (prawy przycisk myszy):
+Menu kontekstowe wykresu (prawy przycisk myszy). Pierwsze cztery polecenia
+to ikony w jednym rzędzie; nazwa pojawia się po wskazaniu ikony myszą:
 
 - **Kopiuj** – wykres do schowka (do wklejenia w edytorze tekstu lub
-  prezentacji),
-- **Eksportuj…** – zapis do pliku: PNG (grafika rastrowa), SVG, EPS, PDF
+  prezentacji), na białym tle,
+- **Kopiuj bez tła** (ikona **Kopiuj** z szachownicą) – wykres
+  z przezroczystym tłem, np. na kolorowy slajd,
+- **Eksportuj…** (strzałka w dół) – zapis do pliku: PNG (grafika rastrowa), SVG, EPS, PDF
   (grafika wektorowa, bez utraty jakości przy powiększaniu),
+- **Eksportuj bez tła…** (strzałka w dół z szachownicą) – zapis do pliku
+  w tych samych formatach, z przezroczystym tłem,
 - **Ustaw rozmiar** – jak wyżej,
 - **Dodaj notatkę** – komentarz pod wykresem.
+
+**Kopiuj bez tła** i **Eksportuj bez tła…** pomijają białe tło pod
+wykresem. Kolory napisów, osi i danych się nie zmieniają, więc czarny tekst
+na ciemnym slajdzie będzie słabo widoczny. Motyw LOS-stat — ciemny zachowuje
+swoje ciemne tło. Zapis do pliku jest pewniejszy niż schowek, bo nie zależy
+od tego, jaki format przyjmie program docelowy. Przed skopiowaniem wykres
+z pliku `.omv` zapisanego we wcześniejszej wersji programu trzeba przeliczyć,
+np. zmieniając dowolną opcję; eksport tego nie wymaga.
 
 Wszystkie wyniki razem z wykresami zapisuje **Menu → Eksportuj**
 (np. PDF, HTML, DOCX).

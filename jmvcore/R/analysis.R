@@ -601,6 +601,13 @@ Analysis <- R6::R6Class('Analysis',
             l <- attr(m, 'match.length')
             partPath <- vapply(seq_along(m), function(i) substr(part, m[i], m[i]+l[i]-1), '')
 
+            # jUPWR: a last segment of ?transparent asks for a plot without its
+            # background. it travels in the address, so that neither the
+            # protocol, the server nor the engine has to know about it
+            transparent <- identical(partPath[length(partPath)], '?transparent')
+            if (transparent)
+                partPath <- partPath[-length(partPath)]
+
             element <- self$results$.lookup(partPath)
 
             dataRequired <- FALSE
@@ -609,7 +616,10 @@ Analysis <- R6::R6Class('Analysis',
                 private$.data <- self$readDataset()
             }
 
-            element$saveAs(path)
+            if (transparent && inherits(element, 'Image'))
+                element$saveAs(path, transparent=TRUE)
+            else
+                element$saveAs(path)
 
             if (dataRequired)
                 private$.data <- NULL

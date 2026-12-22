@@ -284,13 +284,16 @@ theme_grid <- function(base_size = 16, scale = 'none', palette = 'jmv') {
 
 jupwrVariants <- list(
     ciemny = list(
-        bg = '#0f1419', panel = '#141a21', panel_alt = '#1a2028',
+        bg = '#0f1419', ground = '#141a21', panel = '#141a21', panel_alt = '#1a2028',
         ink = '#e8e4da', ink_soft = '#b5b1a7', ink_faded = '#a09b90',
         rule = '#3a4252', rule_soft = '#242b36', accent = '#d76473',
         small_text = 0.95),
     jasny = list(
-        # white ground so exported figures sit neutrally on any page
-        bg = '#ffffff', panel = '#ffffff', panel_alt = '#f7ece8',
+        # no ground of its own, like the other light themes: the results view,
+        # the export devices and the client's copy all put white underneath,
+        # and 'copy without background' can leave it out. panel is the colour
+        # analyses fill hollow points with, so it stays white
+        bg = NA, ground = NA, panel = '#ffffff', panel_alt = '#f7ece8',
         ink = '#2a1f24', ink_soft = '#5a4850', ink_faded = '#9a8790',
         rule = '#ead8d3', rule_soft = '#f4e6e1', accent = '#9c3b4a'))
 
@@ -489,7 +492,7 @@ buildJupwrTheme <- function(variant, base_size, scale, palette) {
         ggplot2::theme_minimal(base_size=base_size, base_family=fam$text) +
         ggplot2::theme(
             plot.background = ggplot2::element_rect(fill=v$bg, colour=NA),
-            panel.background = ggplot2::element_rect(fill=v$panel, colour=NA),
+            panel.background = ggplot2::element_rect(fill=v$ground, colour=NA),
             panel.border = ggplot2::element_blank(),
             panel.grid.major.x = gridLine,
             panel.grid.major.y = gridLine,

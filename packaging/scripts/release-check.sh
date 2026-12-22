@@ -18,12 +18,31 @@ ok()   { printf '  \033[32mOK\033[0m   %s\n' "$1"; }
 bad()  { printf '  \033[31mUWAGA\033[0m %s\n' "$1"; warn=$((warn+1)); }
 
 JUPWR="$(grep -oE "JUPWR_VERSION *= *'[0-9.]+'" client/common/jupwr.ts | grep -oE '[0-9]+(\.[0-9]+)+')"
-COMPOSE="$(grep -oE 'image: jupwr/jupwr:[0-9.]+' docker-compose.yaml | grep -oE '[0-9]+(\.[0-9]+)+')"
+COMPOSE="$(grep -oE 'image: los-stat/los-stat:[0-9.]+' docker-compose.yaml | grep -oE '[0-9]+(\.[0-9]+)+')"
 echo "LOS-stat $JUPWR (jamovi $(cat version))"
 [ -n "$JUPWR" ] && [ "$JUPWR" = "$COMPOSE" ] && ok "docker-compose tag = $COMPOSE" || bad "docker-compose tag ($COMPOSE) != jupwr.ts ($JUPWR)"
 
 NSIS="$(awk '/^[[:space:]]*!define VERSION / {gsub(/"/, "", $3); print $3}' packaging/scripts/windows/LOS-stat.nsi)"
 [ -n "$JUPWR" ] && [ "$JUPWR" = "$NSIS" ] && ok "Windows NSIS = $NSIS" || bad "wersja NSIS ($NSIS) != jupwr.ts ($JUPWR)"
+
+# Electron closes stdin on quit. Check every desktop build step that writes env.conf.
+for script in packaging/scripts/macos/{50-assemble-app,55-relocate}.sh packaging/scripts/windows/build.ps1; do
+    if awk '
+        /^[[:space:]]*JAMOVI_SERVER_CMD=/ {
+            sub(/\r$/, "")  # Windows CRLF
+            commands++
+            for (i = 2; i <= NF && $i !~ /^#/; i++) {
+                if ($i == "--stdin-slave") enabled = 1
+                if ($i == "--slave") legacy = 1
+            }
+        }
+        END { exit !(commands == 1 && enabled && !legacy) }
+    ' "$script"; then
+        ok "$script: serwer z --stdin-slave"
+    else
+        bad "$script: wymagany jeden JAMOVI_SERVER_CMD z --stdin-slave bez --slave"
+    fi
+done
 
 # linia wydań (packaging/CHANNELS.md): gałąź, seria wersji, jamovi, submoduły, poprawki ze stable
 BRANCH="$(git rev-parse --abbrev-ref HEAD)"
@@ -85,6 +104,20 @@ for key in $(git config -f .gitmodules --name-only --get-regexp '^submodule\..*\
         || bad "submoduł $path: ${ptr:0:8} nie leży na origin/$sbranch"
 done
 
+# A larger main commit may include the whole stable addition but have a
+# different patch-id. Check the reverse patch against HEAD, never local edits.
+addition_in_head() (
+    local c="$1" tmp
+    git diff --numstat --no-renames "$c^" "$c" |
+        awk '$1 !~ /^[1-9][0-9]*$/ || $2 != "0" {exit 1} END {if (!NR) exit 1}' || return 1
+    tmp=$(mktemp -d) || return 1
+    trap 'rm -f "$tmp/index" "$tmp/index.lock"; rmdir "$tmp"' EXIT
+    export GIT_INDEX_FILE="$tmp/index"
+    git read-tree HEAD || return 1
+    git diff --no-ext-diff --no-textconv --no-renames "$c^" "$c" |
+        git apply --cached --reverse --check 2>/dev/null
+)
+
 # na main: commity z najnowszej release/* bez odpowiednika (ten sam patch albo cherry-pick -x)
 # i bez linii „Tylko-stable:” (commity zmieniające tylko pliki wydania linii pomijane)
 if [ "$BRANCH" = main ] && [ -n "$RELEASES" ]; then
@@ -106,6 +139,10 @@ if [ "$BRANCH" = main ] && [ -n "$RELEASES" ]; then
         # (patch-id się różni, gdy przy przenoszeniu rozwiązano konflikt)
         src="$(echo "$body" | grep -oE 'cherry picked from commit [0-9a-f]{7,40}' | awk '{print $5}' | tail -1)"
         [ -n "$src" ] && git merge-base --is-ancestor "$src" HEAD 2>/dev/null && continue
+        if addition_in_head "$c"; then
+            ok "pełna treść poprawki ${c:0:8} obecna w HEAD"
+            continue
+        fi
         missing="$missing ${c:0:8}"
     done
     [ -z "$missing" ] && ok "poprawki z $rel przeniesione na main" \

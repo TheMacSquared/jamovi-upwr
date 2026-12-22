@@ -35,8 +35,10 @@ na początek lub koniec. Zapisz dokument **.omv**, aby zachować kolejność.
 ## Notatnik
 
 Wybierz **Notatnik** obok Pomocy. Kliknij tytuł w spisie treści, aby
-przejść do wyniku. Analizy możesz przeciągać lub przesuwać strzałkami.
-Znak ✓ oznacza, że analiza ma komentarz.
+przejść do wyniku i rozwinąć pod tytułem pole na wniosek oraz pozostałe
+opcje. Ponowne kliknięcie je zwija. Analizy możesz przeciągać lub przesuwać strzałkami.
+Pod tytułem widać zmienne użyte w analizie. Znak ✓ oznacza, że analiza ma komentarz,
+a ✎, że ma szkic niedopisany do raportu.
 
 Aby zachować wniosek, kliknij **Dopisz do raportu** i zapisz dokument.
 Szkic pozostaje w otwartej karcie. Wybierz **Standardowy**, aby wrócić
@@ -48,6 +50,9 @@ W nagłówku **Wyniki** wybierz **Autorecenzja**. W skórce **Kamień** ten
 przycisk jest obok **Pomocy**. Wybierz analizę z listy lub kliknij jej
 wynik. Pytania dotyczą wybranej analizy i mogą się zmienić po zmianie opcji.
 Program nie ocenia odpowiedzi.
+
+Autorecenzja jest dostępna także w **Notatniku**. Pytania dotyczą wtedy
+analizy wybranej w spisie treści.
 
 Odpowiedzi są szkicami w bieżącym oknie. Aby je zachować, wybierz
 **Dopisz odpowiedzi do raportu** i zapisz dokument w formacie **.omv**.

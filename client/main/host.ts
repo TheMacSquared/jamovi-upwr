@@ -387,7 +387,16 @@ export const exportFile = async function(url: string, filename: string): Promise
 
 export const showMessageBox = etron.showMessageBox; // || (async () => { });
 
-export const setEdited = etron.setEdited || (() => {});
+// what the tab bar of the window shows for this document (electron only)
+export interface ITabState {
+    title: string,
+    tone: string,
+    edited: boolean,
+}
+
+export const setTabState: (state: ITabState) => void = etron.setTabState || (() => {});
+// electron draws the title bar itself, with the document tabs on it
+export const hasTabBar = etron.setTabState !== undefined;
 export const constructMenu = etron.constructMenu || (() => {});
 export const toggleDevTools = etron.toggleDevTools || (() => {});
 
@@ -414,7 +423,8 @@ export default {
     zoomIn,
     zoomOut,
     on,
-    setEdited,
+    setTabState,
+    hasTabBar,
     navigate,
     constructMenu,
     copyToClipboard,

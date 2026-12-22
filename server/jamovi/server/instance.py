@@ -1293,6 +1293,9 @@ class Instance:
             raise
         else:
             # success
+            for analysis in self._project.analyses:
+                if analysis.unfinished:  # saved while it was running
+                    analysis.run()
             if path != '' and not is_temp and not is_recovery:
                 self._add_to_recents(path, self._project.title)
             return result

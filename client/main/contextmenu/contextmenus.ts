@@ -175,6 +175,7 @@ export const createResultsObjectMenuItems = function(entries: ResultsContextMenu
 
         if (entry.split) {
             switch (entry.splitType) {
+                case 'icons':   // as 'options', but without the heading
                 case 'options':
                     params.size = 'small';
                     params.iconId = entry.name;
@@ -186,8 +187,10 @@ export const createResultsObjectMenuItems = function(entries: ResultsContextMenu
                         cloneEventData.op = splitItem.name;
                         splitItems.push( new ContextMenuButton({ title: splitItem.label, name: splitItem.name, iconId: splitItem.name, size: 'small', eventData: cloneEventData }));
                     }
-                    const groupItem = new RibbonGroup({ title: _('{} Options:', entry.label), orientation: 'horizontal', titlePosition: 'top', items: splitItems });
+                    const groupItem = new RibbonGroup({ title: entry.splitType === 'icons' ? undefined : _('{} Options:', entry.label), orientation: 'horizontal', titlePosition: 'top', items: splitItems });
                     groupItem.classList.add('context-options-group')
+                    if (entry.splitType === 'icons')
+                        groupItem.classList.add('context-icons-group');
                     items.push(groupItem);
                     items.push(new RibbonSeparator());
                     break;

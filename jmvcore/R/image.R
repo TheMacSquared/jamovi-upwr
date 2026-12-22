@@ -131,7 +131,10 @@ Image <- R6::R6Class("Image",
         print=function() {
             self$.render()
         },
-        saveAs=function(path, ...) {
+        saveAs=function(path, ..., transparent=FALSE) {
+
+            # jUPWR: 'export without background' asks for transparent
+            bg <- if (isTRUE(transparent)) 'transparent' else 'white'
 
             decSymbol <- self$options$decSymbol
             currentDecSymbol <- getOption('OutDec', '.')
@@ -158,17 +161,20 @@ Image <- R6::R6Class("Image",
                 cairo_pdf(
                     file=path,
                     width=size$width/72,
-                    height=size$height/72)
+                    height=size$height/72,
+                    bg=bg)
             } else if (endsWith(tolower(path), '.svg')) {
                 svg(
                     file=path,
                     width=size$width/72,
-                    height=size$height/72)
+                    height=size$height/72,
+                    bg=bg)
             } else if (endsWith(tolower(path), '.eps')) {
                 cairo_ps(
                     file=path,
                     width=size$width/72,
-                    height=size$height/72)
+                    height=size$height/72,
+                    bg=bg)
             } else if (endsWith(tolower(path), '.png')) {
 
                 multip <- 144 / 72
@@ -187,14 +193,14 @@ Image <- R6::R6Class("Image",
                         width=width,
                         height=height,
                         units='px',
-                        background='white',
+                        background=bg,
                         res=144)
                 } else {
                     grDevices::png(type=grType,
                         filename=path,
                         width=width,
                         height=height,
-                        bg='white',
+                        bg=bg,
                         res=144)
                 }
             } else {

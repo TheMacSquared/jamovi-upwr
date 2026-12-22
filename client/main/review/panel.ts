@@ -7,30 +7,39 @@ import type { RibbonView } from '../ribbon';
 import '../workflows.css';
 import './panel.css';
 
-export function installReview(instance: Instance, ribbon: RibbonView, results: ResultsView) {
+export interface ReviewPanel {
+    // Shows the questions for an analysis chosen elsewhere, without selecting it.
+    follow: (a: Analysis) => void;
+    // Set by the notebook, where selecting an analysis would open its options.
+    // Returns false when the notebook is closed.
+    onPick?: (a: Analysis) => boolean;
+}
+
+export function installReview(instance: Instance, ribbon: RibbonView, results: ResultsView): ReviewPanel {
     const reviewButton = h('button', { type: 'button', class: 'jupwr-card-button los-review-toggle' }, 'Autorecenzja');
-    const write = document.querySelector('#results .jupwr-write-button')!;
-    const showReview = setupReview(instance, results, reviewButton);
+    const firstAction = document.querySelector('#results .jupwr-card-header .jupwr-card-button')!;
+    const review = setupReview(instance, results, reviewButton);
     // Classic has no results header, so keep the action next to Help.
     const placeReview = () => {
         if (document.documentElement.dataset.uiStyle === 'classic')
             ribbon.$header.querySelector('.jmv-ribbon-help')!.before(reviewButton);
         else
-            write.before(reviewButton);
+            firstAction.before(reviewButton);
     };
     placeReview();
     new MutationObserver(placeReview).observe(document.documentElement, { attributeFilter: ['data-ui-style'] });
-    return { reviewButton, showReview };
+    return review;
 }
 
-function setupReview(instance: Instance, results: ResultsView, launcher: HTMLButtonElement) {
+function setupReview(instance: Instance, results: ResultsView, launcher: HTMLButtonElement): ReviewPanel {
     const analyses = instance.analyses();
     const panel = h('aside', { id: 'los-review', 'aria-label': 'Autorecenzja' });
-    const close = h('button', { type: 'button', 'aria-label': 'Zamknij autorecenzję' }, '×');
+    const close = h('button', { type: 'button', class: 'los-panel-close', 'aria-label': 'Zamknij autorecenzję' }, '×');
     const select = h('select', { 'aria-label': 'Recenzowana analiza' });
     const content = h('div');
     const status = h('p', { role: 'status' });
-    panel.append(close, h('h2', {}, 'Autorecenzja'), select, content, status);
+    panel.append(h('div', { class: 'los-panel-header' }, h('h2', {}, 'Autorecenzja'), close),
+        h('div', { class: 'los-panel-body' }, select, content, status));
     document.getElementById('main')!.append(panel);
     launcher.setAttribute('aria-controls', panel.id);
     let current: Analysis | undefined;
@@ -71,7 +80,7 @@ function setupReview(instance: Instance, results: ResultsView, launcher: HTMLBut
             return;
         const answers = drafts.get(a) || new Map<string, string>();
         drafts.set(a, answers);
-        const save = h('button', { type: 'button', class: 'save' }, 'Dopisz odpowiedzi do raportu');
+        const save = h('button', { type: 'button', class: 'primary' }, 'Dopisz odpowiedzi do raportu');
         const entries = review.questions.map((question, i) => {
             const key = JSON.stringify([review.subject, question]);
             const input = h('textarea', { rows: '2', placeholder: 'Twoje uzasadnienie…' });
@@ -115,9 +124,15 @@ function setupReview(instance: Instance, results: ResultsView, launcher: HTMLBut
         render();
         window.dispatchEvent(new Event('resize'));
     }
+    const review: ReviewPanel = {
+        follow: a => {
+            current = a;
+            render();
+        },
+    };
     select.onchange = () => {
         current = analyses.get(Number(select.value)) || undefined;
-        if (current) {
+        if (current && !review.onPick?.(current)) {
             instance.set('selectedAnalysis', current);
             results.richView.resources[current.id]?.$container.scrollIntoView({ block: 'start' });
         }
@@ -144,5 +159,5 @@ function setupReview(instance: Instance, results: ResultsView, launcher: HTMLBut
     panel.hidden = true;
     launcher.setAttribute('aria-expanded', 'false');
     render();
-    return show;
+    return review;
 }

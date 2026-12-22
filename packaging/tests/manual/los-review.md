@@ -1,4 +1,4 @@
-# Autorecenzja w standardowym widoku
+# Autorecenzja
 
 W katalogu repozytorium (Compose z obsługą `!override`)
 
@@ -31,7 +31,10 @@ Wybierz **Autorecenzja** w nagłówku Wyników lub obok Pomocy w skórce Kamień
 1. W pustym dokumencie sprawdź, czy obok Pomocy widnieje **Standardowy ▾**.
    W nagłówku **Wyniki** otwórz i zamknij **Autorecenzję**. Przycisk zmienia
    kolor, a po dodaniu dwóch analiz nadal ma tę samą etykietę bez licznika.
-2. Przy otwartym panelu wybierz **Standardowy ▾ → Notatnik**. Panel powinien
-   się zamknąć, a przycisk Autorecenzji zniknąć. Wróć do trybu standardowego. Sprawdź nazwę trybu po każdej zmianie.
+2. Przy otwartym panelu wybierz **Notatnik**. Panel powinien pozostać po prawej,
+   a spis treści pojawić się po lewej. Kliknij inny tytuł w spisie, a potem wybierz
+   analizę z listy w Autorecenzji. Oba panele powinny wskazywać tę samą analizę,
+   a Notatnik pozostać otwarty. Dopisz odpowiedź: przy tytule w spisie pojawi się ✓.
+   Wróć do trybu standardowego. Sprawdź nazwę trybu po każdej zmianie.
 3. W skórce Kamień otwórz **Autorecenzję** obok Pomocy. Wróć do skórki Papier
    i sprawdź, czy podświetlony przycisk wrócił do nagłówka Wyników.

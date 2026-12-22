@@ -57,7 +57,7 @@ if ($Branch -ne 'main' -and $Branch -notlike 'release/*') {
 # --- spojnosc wersji (szybko, przed wielogodzinnym buildem) ---------------------
 # Pelna kontrola (seria vs galaz, CHANNELS.md, submoduly, .jmo, MODULES.md) to
 # release-check.sh na koncu - tu tylko to, co bez buildu wywrociloby wydanie.
-$compose = (Select-String (Join-Path $RepoRoot "docker-compose.yaml") -Pattern 'image:\s*jupwr/jupwr:([0-9.]+)').Matches.Groups[1].Value
+$compose = (Select-String (Join-Path $RepoRoot "docker-compose.yaml") -Pattern 'image:\s*los-stat/los-stat:([0-9.]+)').Matches.Groups[1].Value
 $nsi     = (Select-String (Join-Path $RepoRoot "packaging\scripts\windows\LOS-stat.nsi") -Pattern '!define\s+VERSION\s+"([0-9.]+)"').Matches.Groups[1].Value
 if ($compose -ne $Jupwr) { throw "Niespojna wersja: jupwr.ts=$Jupwr, docker-compose.yaml=$compose" }
 if ($nsi     -ne $Jupwr) { throw "Niespojna wersja: jupwr.ts=$Jupwr, LOS-stat.nsi=$nsi" }
@@ -87,7 +87,7 @@ if ($Docker) {
         Get-Content (Join-Path $Logs "docker-$Jupwr.log") -Tail 25
         throw "Build Dockera nieudany - natywnego nie zaczynam (kolejnosc z CLAUDE.md)"
     }
-    Info "OK jupwr/jupwr:$Jupwr"
+    Info "OK los-stat/los-stat:$Jupwr"
 }
 
 # --- build natywny ------------------------------------------------------------

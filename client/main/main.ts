@@ -242,7 +242,10 @@ if (window.navigator.platform === 'MacIntel') {
         {
             label: _('File'),
             submenu: [
-                { role: 'close', label: _('Close Window') },
+                // LOS-stat: the electron app supplies the labels, shortcuts and
+                // actions of the commands (electron/app/main.js)
+                { command: 'close-tab' },
+                { command: 'close-window' },
             ]
         },
         {
@@ -291,7 +294,9 @@ const highContrast = new HighContrast(document.body, document.body, () => {
 
 ready(async() => {
     if (navigator.platform === 'Win32')
-        document.body.classList.add('windows');
+        // 'windows' makes room for a title bar of our own, which isn't needed
+        // when the window has a tab bar
+        document.body.classList.add(host.hasTabBar ? 'tabbed' : 'windows');
     else if (navigator.platform == 'MacIntel')
         document.body.classList.add('mac');
     else
@@ -431,7 +436,7 @@ ready(async() => {
     });
 
 
-    if (host.isElectron && navigator.platform === 'Win32') {
+    if (host.isElectron && navigator.platform === 'Win32' && ! host.hasTabBar) {
 
         document.querySelector('#close-button').addEventListener('click', event => host.closeWindow());
         document.querySelector('#min-button').addEventListener('click', event => host.minimizeWindow());
@@ -784,9 +789,6 @@ ready(async() => {
             backstageModel.set('activated', true);
             backstageModel.set('operation', 'export');
         },
-        toggleEditResults: () => {
-            ribbonModel.set('selectedTab', instance.get('editState') ? 'analyses' : 'annotation');
-        },
     });
 
     resultsView.addEventListener('hideOptions', () => {
@@ -967,9 +969,22 @@ ready(async() => {
     backstageModel.on('notification', note => notifications.notify(note));
     store.addEventListener('notification', (event: CustomEvent) => notifications.notify(event.detail));
 
-    dataSetModel.on('change:edited', event => {
-        host.setEdited(dataSetModel.attributes.edited);
-    });
+    // LOS-stat: the tab of this document
+    const updateTab = () => {
+        const { uiStyle, uiTone } = document.documentElement.dataset;
+        host.setTabState({
+            title: instance.attributes.title,
+            tone: uiStyle === 'classic' ? 'classic' : uiTone || 'paper',
+            edited: dataSetModel.attributes.edited,
+        });
+    };
+    if (host.hasTabBar) {
+        dataSetModel.on('change:edited', updateTab);
+        instance.on('change:title', updateTab);
+        new MutationObserver(updateTab).observe(document.documentElement, {
+            attributes: true, attributeFilter: [ 'data-ui-style', 'data-ui-tone' ] });
+        updateTab();
+    }
 
     dataSetModel.on('change:editingVar', event => {
         if (dataSetModel.get('editingVar') === null) {
@@ -981,28 +996,46 @@ ready(async() => {
             optionspanel.hideOptions();
     });
 
-    host.on('close', async (event) => {
+    // LOS-stat: closing is decided by the electron app, for all the documents
+    // concerned at once (electron/app/tabs/closeplan.js). It asks the user; the
+    // document only reports its state and saves itself
 
-        if (dataSetModel.attributes.edited) {
-            const response = await host.showMessageBox({
-                type: 'question',
-                buttons: [ _('Save'), _('Cancel'), _("Don't Save") ],
-                defaultId: 0,
-                cancelId: 1,
-                message: _("Save changes to '{title}'?", {title: instance.attributes.title}),
-            });
-            if (response === 1) {  // Cancel
-                return false;
-            }
-            else if (response === 0) {  // Save
-                try {
-                    await backstageModel.externalRequestSave();
-                }
-                catch (e) {
-                    return false;
-                }
-            }
+    host.on('close-prepare', async () => {
+        // a rejected cell edit leaves the table in the editing state
+        await mainTable._endEditing(false).catch(() => {});
+    });
+
+    host.on('close-state', () => {
+        if (mainTable._editing)
+            return 'editing';
+        return dataSetModel.attributes.edited ? 'dirty' : 'clean';
+    });
+
+    host.on('close-save', async () => {
+        if (backstageModel.get('activated'))
+            return 'busy';
+
+        const editCount = dataSetModel.editCount;
+        let status;
+        try {
+            if (instance.attributes.saveFormat)
+                status = await backstageModel.requestSave();
+            else
+                status = await backstageModel.externalRequestSave();
         }
+        catch (e) {
+            // no error means the user left without choosing where to save
+            return e ? 'failed' : 'cancelled';
+        }
+
+        // a download that has started isn't a saved document
+        if (status?.download || dataSetModel.editCount !== editCount) {
+            dataSetModel.set('edited', true);
+            return status?.download ? 'download' : 'changed';
+        }
+
+        // still edited when the user declined to overwrite a file
+        return dataSetModel.attributes.edited ? 'cancelled' : 'saved';
     });
 
     auth.init();
@@ -1174,9 +1207,9 @@ ready(async() => {
         resultsView.hidePlaceHolder();
 
     const { installReview } = await import('./review/panel');
-    const { reviewButton, showReview } = installReview(instance, ribbon, resultsView);
+    const review = installReview(instance, ribbon, resultsView);
     const { setupWorkflows } = await import('./workflows');
-    setupWorkflows(instance, ribbon, splitPanel, resultsView, reviewButton, showReview);
+    setupWorkflows(instance, ribbon, splitPanel, resultsView, review);
 
 });
 

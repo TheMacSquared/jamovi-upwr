@@ -343,6 +343,12 @@ class Analysis:
         self._status = Analysis.Status.NONE
         self.parent._notify_options_changed(self)
 
+    @property
+    def unfinished(self):
+        # waiting to run, or running, so the results don't match the data yet
+        return self.enabled and not (
+            self.complete and self._status in (Analysis.Status.COMPLETE, Analysis.Status.ERROR))
+
     def rerun(self):
         self.complete = False
         self._status = Analysis.Status.NONE
@@ -358,6 +364,10 @@ class Analysis:
         clone = deepcopy(self.results)
         self.options.keep_file_ids(files, clone.options)
         self._change_status_to_complete(clone.results, strip_content)
+        if self.unfinished and not strip_content:
+            # LOS-stat: these are results of earlier data, or still empty.
+            # the status tells the next open to run the analysis again
+            clone.status = Analysis.Status.INITED.value
         return clone.SerializeToString()
 
     def _change_status_to_complete(self, pb, strip_content=False):

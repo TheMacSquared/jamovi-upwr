@@ -4,7 +4,7 @@ columns, an inactive filter; the column descriptions say what to test.
 
 Regenerate in the Docker image (needs ../conftest.py next to it), e.g.:
   docker run --rm --entrypoint sh -v <this dir>:/rt:ro -v <out dir>:/out \
-    -v <tests dir>/conftest.py:/rt/conftest.py:ro jupwr/jupwr:<ver> \
+    -v <tests dir>/conftest.py:/rt/conftest.py:ro los-stat/los-stat:<ver> \
     -c 'cd /rt && python3 -m pytest /rt/make_test_przeliczanie.py -q -s -p no:cacheprovider'
 It writes /out/test_przeliczanie.omv and checks that reopening the file gives
 the same values and levels. (Not named test_*.py, so the server test suite

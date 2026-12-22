@@ -1,43 +1,91 @@
-[data-ui-style="classic"] .los-review-toggle {
-    font: inherit;
-    font-weight: 600;
-    color: var(--jupwr-bordo);
-    background-color: var(--jupwr-surface);
-    border: 1px solid var(--jupwr-line);
-    border-radius: var(--jupwr-radius-small, 2px);
-    padding: 5px 9px;
-    cursor: pointer;
-    -webkit-app-region: no-drag;
+/* Notebook and self-review. Colours come from common/jupwr-colors.css and
+   the shapes follow the cards, tabs and buttons of the active interface
+   style, so a new skin needs only its own tokens and, if its tab row
+   differs, the --los-launch-* variables below. */
+
+:root {
+    --los-panel-title: var(--jupwr-text);
+
+    /* mode switch: like the tabs of the same style */
+    --los-launch-ground: transparent;
+    --los-launch-border: rgb(255 255 255 / 35%);
+    --los-launch-text: white;
+    --los-launch-hover: var(--jupwr-bordo-hover);
+    --los-launch-active: var(--jupwr-surface-alt);
+    --los-launch-active-text: var(--jupwr-bordo);
+    --los-launch-active-mark: none;
+    --los-launch-radius: 2px;
 }
+
+:root[data-ui-style="a"] {
+    --los-launch-ground: rgb(255 255 255 / 12%);
+    --los-launch-border: transparent;
+    --los-launch-text: rgb(255 255 255 / 90%);
+    --los-launch-active: var(--jupwr-surface);
+    --los-launch-radius: 8px;
+}
+
+:root:is([data-ui-tone="steinhaus"], [data-ui-tone="academia"]) {
+    --los-panel-title: var(--jupwr-bordo);
+}
+
+:root[data-ui-tone="steinhaus"] {
+    --los-launch-ground: transparent;
+    --los-launch-border: rgb(255 255 255 / 30%);
+    --los-launch-active: rgb(255 255 255 / 9%);
+    --los-launch-active-text: white;
+    --los-launch-active-mark: inset 0 -2px var(--los-gold);
+    --los-launch-radius: 5px;
+}
+
+:root[data-ui-tone="academia"] {
+    --los-launch-ground: transparent;
+    --los-launch-border: var(--jupwr-line);
+    --los-launch-text: var(--jupwr-bordo);
+    --los-launch-hover: var(--jupwr-bordo-tint);
+    --los-launch-active: var(--jupwr-bordo);
+    --los-launch-active-text: white;
+    --los-launch-radius: 20px;
+}
+
+/* mode switch in the tab row */
 
 .los-launch {
     display: inline-flex;
     align-self: center;
     flex-shrink: 0;
+    gap: 2px;
     padding: 2px;
-    background: rgb(0 0 0 / 18%);
-    border: 1px solid rgb(255 255 255 / 35%);
-    border-radius: var(--jupwr-radius-small, 2px);
+    background: var(--los-launch-ground);
+    border: 1px solid var(--los-launch-border);
+    border-radius: var(--los-launch-radius);
     -webkit-app-region: no-drag;
 }
+
+[data-ui-style="a"] .los-launch { margin-inline-start: 8px; }
 
 .los-launch button {
     font: inherit;
     padding: 4px 9px;
     border: 0;
-    border-radius: max(1px, calc(var(--jupwr-radius-small, 2px) - 2px));
-    color: white;
+    border-radius: max(1px, calc(var(--los-launch-radius) - 2px));
+    color: var(--los-launch-text);
     background: transparent;
     cursor: pointer;
 }
 
-.los-launch button:hover { background: rgb(255 255 255 / 14%); }
+[data-ui-style="a"] .los-launch button { padding: 6px 11px; }
+
+.los-launch button:not([aria-pressed="true"]):hover { background: var(--los-launch-hover); }
 .los-launch button[aria-pressed="true"] {
-    background: var(--jupwr-surface);
-    color: var(--jupwr-bordo);
+    background: var(--los-launch-active);
+    color: var(--los-launch-active-text);
+    box-shadow: var(--los-launch-active-mark);
     font-weight: 600;
 }
 .los-launch button:focus-visible { outline: 2px solid currentColor; outline-offset: -3px; }
+
+/* self-review button: in the results header, in classic in the tab row */
 
 #results .jupwr-card-header:has(.los-review-toggle) {
     overflow-x: auto;
@@ -45,53 +93,131 @@
 }
 
 .los-review-toggle { cursor: pointer; }
-.los-review-toggle[hidden] { display: none; }
-#results .los-review-toggle[aria-expanded="true"],
-[data-ui-style="classic"] .los-review-toggle[aria-expanded="true"] {
-    background: var(--jupwr-bordo);
+#results .los-review-toggle[aria-expanded="true"] {
+    background: var(--jupwr-bordo-tint);
     border-color: var(--jupwr-bordo);
-    color: white;
-    box-shadow: inset 0 0 0 1px white;
+    color: var(--jupwr-bordo);
 }
 
+[data-ui-style="classic"] .los-review-toggle {
+    font: inherit;
+    align-self: center;
+    flex-shrink: 0;
+    margin-inline-end: 6px;
+    padding: 6px 9px;
+    color: var(--los-launch-text);
+    background: transparent;
+    border: 1px solid var(--los-launch-border);
+    border-radius: var(--los-launch-radius);
+    -webkit-app-region: no-drag;
+}
+[data-ui-style="classic"] .los-review-toggle:hover { background: var(--los-launch-hover); }
+[data-ui-style="classic"] .los-review-toggle[aria-expanded="true"] {
+    background: var(--los-launch-active);
+    color: var(--los-launch-active-text);
+}
+[data-ui-style="classic"] .los-review-toggle:focus-visible { outline: 2px solid currentColor; outline-offset: -3px; }
+
+/* both panels: a card with a header, like the options and the results */
+
 :is(#los-review, #los-workflow) {
-    font-size: 15px;
-    line-height: 1.45;
+    flex-direction: column;
     box-sizing: border-box;
+    min-width: 0;
+    min-height: 0;
+    overflow: hidden;
+    line-height: 1.45;
     background: var(--jupwr-warm-surface);
     color: var(--jupwr-text);
     accent-color: var(--jupwr-bordo);
 }
+#los-review:not([hidden]) { display: flex; }
 
-[data-ui-style="classic"] :is(#los-review, #los-workflow) {
-    background: var(--jupwr-surface-alt);
+[data-ui-style="classic"] :is(#los-review, #los-workflow) { background: var(--jupwr-surface-alt); }
+
+.los-panel-header {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: space-between;
+    box-sizing: border-box;
+    min-height: var(--jupwr-card-header, 40px);
+    padding: 0 10px 0 14px;
+    border-bottom: 1px solid var(--jupwr-line);
 }
+[data-ui-style="a"] .los-panel-header { background: var(--jupwr-surface); }
 
-:is(#los-review, #los-workflow) :is(h2, h3) {
+.los-panel-header h2 {
+    margin: 0;
     font-family: var(--los-serif, inherit);
-    color: var(--jupwr-bordo);
+    font-size: 135%;
+    font-weight: 600;
+    color: var(--los-panel-title);
+}
+[data-ui-style="classic"] .los-panel-header h2 { font-size: 150%; font-weight: 400; }
+
+.los-panel-body {
+    flex: 1;
+    min-height: 0;
+    padding: 14px;
+    overflow: auto;
 }
 
-:is(#los-review, #los-workflow) :is(button, select, textarea) {
+:is(#los-review, #los-workflow) :is(button, select, textarea, input) {
     font: inherit;
-    padding: 9px 12px;
+    padding: 7px 10px;
     background: var(--jupwr-surface);
     color: var(--jupwr-text);
     border: 1px solid var(--jupwr-line);
     border-radius: var(--jupwr-radius-small, 2px);
-    cursor: pointer;
     box-sizing: border-box;
 }
-
-:is(#los-review, #los-workflow) button:hover {
-    border-color: var(--jupwr-bordo);
-    box-shadow: inset 0 0 0 1px var(--jupwr-bordo);
+:is(#los-review, #los-workflow) :is(button, select) { cursor: pointer; }
+:is(#los-review, #los-workflow) textarea {
+    display: block;
+    width: 100%;
+    resize: vertical;
+    cursor: text;
+    font-weight: 400;
 }
+:is(#los-review, #los-workflow) ::placeholder { color: var(--jupwr-text-faint); opacity: 1; }
+:is(#los-review, #los-workflow) p { font-size: 0.92em; color: var(--jupwr-text-muted); }
+
+:is(#los-review, #los-workflow) button:not(:disabled):hover {
+    border-color: var(--jupwr-bordo);
+    color: var(--jupwr-bordo);
+    background: var(--jupwr-bordo-pale);
+}
+
+:is(#los-review, #los-workflow) button.primary {
+    background: var(--jupwr-bordo);
+    border-color: var(--jupwr-bordo);
+    color: white;
+    font-weight: 600;
+}
+:is(#los-review, #los-workflow) button.primary:not(:disabled):hover {
+    background: var(--jupwr-bordo-hover);
+    color: white;
+}
+:is(#los-review, #los-workflow) button:disabled { opacity: .46; cursor: default; }
 
 :is(#los-review, #los-workflow) :focus-visible {
     outline: 2px solid var(--jupwr-bordo);
     outline-offset: 1px;
 }
+
+:is(#los-review, #los-workflow) .los-panel-close {
+    width: 28px;
+    height: 28px;
+    padding: 0;
+    font-size: 18px;
+    line-height: 1;
+    color: var(--jupwr-text-muted);
+    background: transparent;
+    border-color: transparent;
+}
+
+/* notebook */
 
 #los-workflow { display: none; }
 body.los-working #main {
@@ -106,49 +232,88 @@ body.los-working #main-view {
     min-width: 0;
 }
 body.los-working #los-workflow {
-    display: block;
+    display: flex;
     grid-area: 3 / 1;
-    overflow: auto;
-    padding: 18px;
     border-inline-end: 1px solid var(--jupwr-line);
 }
-#los-workflow h2 { margin: 6px 0 24px; font-size: 26px; }
-#los-workflow h3 { margin: 25px 0 10px; font-size: 17px; }
-#los-workflow p { color: var(--jupwr-text-muted); line-height: 1.6; }
+
+/* the notebook and the self-review side by side, with the results between them */
+body.los-working.los-reviewing #main {
+    grid-template-columns: clamp(230px, 21vw, 370px) minmax(0, 1fr) clamp(260px, 23vw, 410px);
+}
+body.los-working.los-reviewing #main-view { grid-area: 3 / 2; }
+body.los-working.los-reviewing #los-review { grid-area: 3 / 3; }
+
+#los-workflow h3 { margin: 0 0 10px; font-size: inherit; font-weight: 600; color: var(--los-panel-title); }
+
+/* an analysis: its row and, below, its options in one frame */
+#los-workflow .los-toc-item {
+    margin-block: 6px;
+    overflow: hidden;
+    background: var(--jupwr-surface);
+    border: 1px solid var(--jupwr-line);
+    border-radius: var(--jupwr-radius-small, 2px);
+}
+#los-workflow .los-toc-item:has([aria-current]) { border-color: var(--jupwr-bordo); }
+#los-workflow .los-toc-row:has([aria-current]) { background: var(--jupwr-bordo-tint); }
 #los-workflow .los-toc-row {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) 30px 30px;
+    grid-template-columns: minmax(0, 1fr) 26px 26px;
     align-items: stretch;
-    gap: 3px;
-    margin-block: 5px;
 }
-#los-workflow .los-toc-row button { margin: 0; padding: 8px; }
-#los-workflow .los-toc-row button:not(.los-toc-title) { text-align: center; padding-inline: 0; }
-#los-workflow button:disabled { opacity: .46; cursor: default; box-shadow: none; }
-#los-workflow .drop-target { outline: 2px dashed var(--jupwr-bordo); outline-offset: 1px; }
-#los-workflow .los-toc-title[title] { cursor: grab; touch-action: none; user-select: none; }
-#los-workflow .los-toc-title[title]::before { content: '⠿'; margin-inline-end: 6px; color: var(--jupwr-text-muted); }
-#los-workflow button, #los-workflow select, #los-workflow textarea {
-    display: block;
-    box-sizing: border-box;
-    width: 100%;
-    margin: 7px 0;
+#los-workflow .los-toc-row button {
+    padding: 8px 0;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+}
+#los-workflow .los-toc-row button:not(.los-toc-title) { color: var(--jupwr-text-muted); }
+#los-workflow .los-toc-row button:not(:disabled):hover { background: var(--jupwr-bordo-pale); color: var(--jupwr-bordo); }
+#los-workflow .los-toc-row :focus-visible { outline-offset: -2px; }
+#los-workflow .los-toc-row .los-toc-title {
+    position: relative;
+    padding-inline: 10px 20px;
     text-align: start;
     overflow-wrap: anywhere;
 }
-#los-workflow button[aria-current] {
-    background: var(--jupwr-bordo-tint);
-    border-color: var(--jupwr-bordo);
-    font-weight: 600;
+#los-workflow .los-toc-title[aria-current] { font-weight: 600; }
+#los-workflow .los-toc-title::after {
+    content: '▸';
+    position: absolute;
+    inset-inline-end: 6px;
+    top: 8px;
+    color: var(--jupwr-text-muted);
 }
-#los-workflow button.primary {
-    background: var(--jupwr-bordo);
-    color: white;
+#los-workflow .los-toc-title[aria-expanded="true"]::after { content: '▾'; }
+#los-workflow .los-toc-title [role=img] { color: var(--jupwr-bordo); }
+#los-workflow .los-toc-title > span:not(.los-toc-variables) { white-space: nowrap; }
+#los-workflow .los-toc-title[title] { cursor: grab; touch-action: none; user-select: none; }
+#los-workflow .los-toc-title[title]::before { content: '⠿'; margin-inline-end: 6px; color: var(--jupwr-text-faint); }
+#los-workflow .los-toc-variables {
+    display: block;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 0.92em;
+    font-weight: 400;
+    color: var(--jupwr-text-muted);
 }
-#los-workflow label { display: block; margin-top: 12px; }
-#los-workflow input { box-sizing: border-box; width: 100%; padding: 8px; font: inherit; }
-#los-workflow textarea { color: var(--jupwr-text); cursor: text; resize: vertical; }
-#los-workflow hr { border: none; border-top: 1px solid var(--jupwr-line); margin: 24px 0; }
+#los-workflow .los-toc-details {
+    padding: 10px;
+    border-top: 1px solid var(--jupwr-line);
+}
+#los-workflow .los-toc-details :is(button, input), #los-workflow hr + button {
+    display: block;
+    width: 100%;
+    margin: 6px 0;
+}
+#los-workflow .los-toc-details > :is(button, input):first-child { margin-top: 0; }
+#los-workflow .los-toc-details > :last-child { margin-bottom: 0; }
+#los-workflow .los-toc-details textarea { margin: 6px 0; }
+#los-workflow label { display: block; margin-top: 12px; font-weight: 500; }
+#los-workflow .drop-target { outline: 2px dashed var(--jupwr-bordo); outline-offset: 1px; }
+#los-workflow hr { border: none; border-top: 1px solid var(--jupwr-line); background: none; margin: 18px 0 12px; }
+
 /* Side panels occupy a separate grid column next to the padded workspace. */
 [data-ui-style="a"] body:is(.los-working, .los-reviewing) #main::before {
     content: '';
@@ -158,8 +323,6 @@ body.los-working #los-workflow {
 }
 [data-ui-style="a"] body :is(#los-review, #los-workflow) {
     margin-block: var(--jupwr-gap);
-    min-height: 0;
-    min-width: 0;
     border: 1px solid var(--jupwr-card-edge, var(--jupwr-line));
     border-radius: var(--jupwr-radius);
 }

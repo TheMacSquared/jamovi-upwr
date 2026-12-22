@@ -87,7 +87,7 @@ export class BackstageModel extends EventMap<IBackstageModel> {
     _pcExportListModel: FSEntryListModel;
     _deviceExportListModel: FSEntryListModel;
     _dialogExportListModel: FSEntryListModel;
-    _savePromiseResolve: () => void
+    _savePromiseResolve: (status?: any) => void
     _dialogPath: string;
     _opHasChanged: boolean;
 
@@ -985,7 +985,7 @@ export class BackstageModel extends EventMap<IBackstageModel> {
                     && this.instance.dataSetModel().attributes.edited === false)
                 host.navigate(iid);
             else
-                host.openWindow(iid);
+                await host.openWindow(iid);
 
         }
         catch (e) {
@@ -1023,11 +1023,12 @@ export class BackstageModel extends EventMap<IBackstageModel> {
             throw 'This method can only be called from outside of backstage.';
 
         let rej: Function;
-        let prom = new Promise<void>((resolve, reject) => {
+        let prom = new Promise<any>((resolve, reject) => {
             this._savePromiseResolve = resolve;
             rej = reject;
-        }).then(() => {
+        }).then((status) => {
             this._savePromiseResolve = null;
+            return status;
         });
 
         this.requestSave().catch(() => {
@@ -1092,7 +1093,7 @@ export class BackstageModel extends EventMap<IBackstageModel> {
             let status = await this.instance.save(options);
             this.setSavingState(false);
             if (this._savePromiseResolve !== null)
-                this._savePromiseResolve();
+                this._savePromiseResolve(status);
             this.set('activated', false);
             this.trigger('saved');
 
@@ -1102,6 +1103,8 @@ export class BackstageModel extends EventMap<IBackstageModel> {
                 let url = `dl/${ encodeURIComponent(source) }?filename=${ encodeURIComponent(target) }`;
                 await host.triggerDownload(url);
             }
+
+            return status;
         }
         catch (e) {
             this.setSavingState(false);

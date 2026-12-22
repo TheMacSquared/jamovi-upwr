@@ -17,11 +17,25 @@ export interface Review {
 
 // Only the labels below are interpreted. Markdown never runs as code or HTML.
 function conditions(key: string, o: Options): Record<string, boolean> {
+    if (key.startsWith('distrACTION::'))
+        return {
+            'prawdopodobieństwo': !!o.DistributionFunction,
+            'kwantyle': !!o.QuantileFunction,
+            'dane empiryczne': !!o.empVar,
+        };
     const spread = (active: boolean) => ({
         'jednorodność włączona': active && !!o.homog,
         'jednorodność wyłączona': active && !o.homog,
     });
     switch (key) {
+        case 'jCzest::tabela':
+            return {
+                'procenty': !!o.pc && o.pc !== 'none',
+                'oczekiwane': !!o.exp,
+                'chi-kwadrat': !!(o.chiSq || o.chiSqCorr),
+                'Fisher': !!o.fisher,
+                'V Craméra': !!o.effSize,
+            };
         case 'jANOVA::anova': {
             const plain = !o.blocks?.length && !o.covs?.length;
             const multiple = o.factors?.length > 1;
@@ -52,13 +66,31 @@ function conditions(key: string, o: Options): Record<string, boolean> {
             };
         case 'jRISK::lifetime':
             return { 'parametry': o.mode !== 'data', 'dane': o.mode === 'data' };
-        case 'jRegr::liniowa':
+        case 'jmv::linReg':
+        case 'jmv::logRegBin':
+        case 'jmv::logRegMulti':
+        case 'jmv::logRegOrd':
             return {
+                ...(key === 'jmv::linReg' ? { 'R²': !!o.r2, 'RMSE': !!o.rmse } : {}),
+                'tylko AIC': !!o.aic && !o.bic,
+                'tylko BIC': !!o.bic && !o.aic,
+                'AIC i BIC': !!o.aic && !!o.bic,
+            };
+        case 'jRegr::logistyczna':
+            return { 'AIC i BIC': !!o.ic };
+        case 'jRegr::liniowa': {
+            const multiple = (o.covs?.length || 0) + (o.factors?.length || 0) > 1;
+            return {
+                'AIC i BIC': !!o.ic,
                 'ilościowe': !!o.covs?.length,
                 'jakościowe': !!o.factors?.length,
                 'tylko ilościowe': !o.factors?.length && !!o.covs?.length,
                 'tylko jakościowe': !o.covs?.length && !!o.factors?.length,
+                'kilka predyktorów': multiple,
+                'wykres reszt': !!o.resPlot,
+                'VIF': multiple && !!o.vif,
             };
+        }
         case 'scatr::area':
             return {
                 'jedna seria': !o.group,
@@ -72,8 +104,16 @@ function conditions(key: string, o: Options): Record<string, boolean> {
                 'segmenty': !o.barType || o.barType === 'percent',
                 'obok siebie': o.barType === 'percentDodge' || o.barType === 'count',
             };
+        case 'jTestyT::ttestpaired':
+        case 'jTestyT::ttestone':
+            return { 'test t': !!o.student, 'Wilcoxon': !!o.nonpar, 'test znaków': !!o.sign };
         case 'jTestyT::ttesttwo':
             return {
+                'test t': !!(o.student || o.welch),
+                'normalność': !!(o.student || o.welch) && !o.norm && !o.qq,
+                'Shapiro–Wilk': !!o.norm && !o.qq,
+                'Q–Q': !!o.qq,
+                'wykres grup': !!o.plot,
                 'oba testy t': !!o.student && !!o.welch,
                 ...spread(!!o.student && !o.welch),
                 'tylko Welch': !o.student && !!o.welch,
@@ -95,6 +135,7 @@ function conditions(key: string, o: Options): Record<string, boolean> {
         }
         case 'jEksplor::ilosciowe':
             return {
+                'braki': !!o.missing,
                 'grupy': !!o.splitBy?.length,
                 'cała próba': !o.splitBy?.length,
                 'histogram': !!o.hist,

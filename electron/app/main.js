@@ -15,6 +15,8 @@ const { session } = electron;
 
 const ini = require('./ini');
 const tmp = require('./tmp');
+const { TabManager } = require('./tabs/manager');
+const { strings } = require('./tabs/strings');
 
 app.allowRendererProcessReuse = true;
 app.setName('LOS-stat');
@@ -419,6 +421,7 @@ const spawn = new Promise((resolve, reject) => {
     console.log(error)
     dialog.showErrorBox('Server Error', 'Unfortunately, the jamovi server could not be started, and jamovi must now close. We regret the inconvenience.\n\nMore information is available by visiting www.jamovi.org/troubleshooting.html');
     app.quit();
+    return new Promise(() => {});  // there is nothing to open a document from
 });
 
 async function close() {
@@ -436,18 +439,28 @@ async function close() {
     }
 }
 
+app.on('before-quit', (event) => {
+    // every document is asked about before any window goes; closing the last
+    // one then quits the app
+    if ( ! tabs.canQuit())
+        event.preventDefault();
+});
 app.on('window-all-closed', close);
 app.on('will-quit', close);
 app.on('quit', close);
+
+// files the system asked for before the server was up
+const filesToOpen = [];
+let started = false;
 
 app.on('will-finish-launching', () => {
     // macOS file open events
     app.on('open-file', (event, path) => {
         let cmd = { open: decodeURIComponent(path) };
-        if (app.isReady())
-            createWindow(cmd);
+        if (started)
+            handleCommand(cmd);
         else
-            argvCmd = cmd;
+            filesToOpen.push(cmd);
         event.preventDefault();
     });
 });
@@ -484,7 +497,11 @@ if (os.platform() === 'win32') {
 let completelyReady = Promise.all([ready, spawn]);
 
 completelyReady.then(() => {
-    handleCommand(argvCmd);
+    started = true;
+    if (filesToOpen.length > 0)
+        filesToOpen.forEach((cmd) => handleCommand(cmd));
+    else
+        handleCommand(argvCmd);
 });
 
 app.on('second-instance', async(e, argv, wd) => {
@@ -494,15 +511,20 @@ app.on('second-instance', async(e, argv, wd) => {
     handleCommand(cmd);
 });
 
-const windowState = { };
+const tabs = new TabManager({
+    electron,
+    preload: path.join(__dirname, 'preload.js'),
+    icon: config.iconPath,
+    blankUrl: () => documentUrl({ }),
+    onSheet: setupSheet,
+});
 
 ipc.handle('get-config', (event, arg) => {
     return clientConfig;
 });
 
 ipc.handle('show-message-box', async (event, options) => {
-    const webContents = event.sender;
-    const win = BrowserWindow.fromWebContents(webContents);
+    const win = tabs.windowOf(event.sender);
     const { response } = await dialog.showMessageBox(win, options);
     return response;
 });
@@ -529,25 +551,47 @@ ipc.handle('show-save-dialog', (event, options) => {
     return dialog.showSaveDialog(options);
 });
 
-ipc.on('notify-return', (event, returned) => {
-    if (returned.type === 'close' && returned.value !== false) {
-        const webContents = event.sender;
-        const win = BrowserWindow.fromWebContents(webContents);
-        windowState[win.id].closing = true;
-        win.close();
-    }
+// a document opened from another one; rejects if it couldn't be, so that the
+// document that asked can say so
+ipc.handle('open-tab', async (event, instanceId) => {
+    const source = tabs.find(event.sender);
+    if (source)
+        await tabs.open(documentUrl({ id: instanceId }), { group: source.group });
 });
 
 ipc.handle('set-language', (event, code) => {
     const webContents = event.sender;
+    tabs.setLanguage(code);
+    updateMenu();
     webContents.session.setSpellCheckerLanguages([code]);
 });
+
+// The application menu comes from the client, but its items can't carry
+// functions, so those that act on tabs name a command
+let menuTemplate = null;
+
+function updateMenu() {
+    if (menuTemplate === null)
+        return;
+    const texts = strings(tabs.language);
+    const commands = {
+        'close-tab': { label: texts.closeTab, accelerator: 'CmdOrCtrl+W', click: () => tabs.closeCurrentTab() },
+        'close-window': { label: texts.closeWindow, accelerator: 'Shift+CmdOrCtrl+W', click: () => tabs.closeCurrentWindow() },
+    };
+    const template = menuTemplate.map((menu) => ({
+        ...menu,
+        submenu: menu.submenu.map((item) => item.command ? commands[item.command] : item),
+    }));
+    Menu.setApplicationMenu(Menu.buildFromTemplate(template));
+}
 
 // handle requests sent from the browser instances
 ipc.on('request', (event, arg) => {
 
     const webContents = event.sender;
-    const wind = BrowserWindow.fromWebContents(webContents);
+    const wind = tabs.windowOf(webContents);
+    if (wind === null)
+        return;
 
     let eventType = arg.type;
     let eventData = arg.data;
@@ -556,15 +600,11 @@ ipc.on('request', (event, arg) => {
         case 'toggleDevTools':
             webContents.toggleDevTools();
             break;
-        case 'openWindow':
-            createWindow({ id: eventData });
-            break;
         case 'navigate':
-            createWindow({ id: eventData, bounds: wind.getBounds() });
-            wind.close();
+            tabs.navigate(webContents, documentUrl({ id: eventData })).catch((e) => console.log(e));
             break;
         case 'close':
-            wind.close();
+            tabs.closeDocument(webContents);
             break;
         case 'minimize':
             wind.minimize();
@@ -575,13 +615,12 @@ ipc.on('request', (event, arg) => {
             else
                 wind.maximize();
             break;
-        case 'setEdited':
-            wind.setDocumentEdited(eventData.edited);
+        case 'setTabState':
+            tabs.setState(webContents, eventData);
             break;
         case 'setMenu':
-            const { template } = eventData;
-            const menu = Menu.buildFromTemplate(template);
-            Menu.setApplicationMenu(menu);
+            menuTemplate = eventData.template;
+            updateMenu();
             break;
         case 'copyToClipboard':
             const { content } = eventData;
@@ -738,7 +777,11 @@ const handleCommand = function(cmd) {
             app.quit();
     }
     else if ('open' in cmd) {
-        createWindow(cmd);
+        // a file joins the window used last; starting the app again without
+        // one opens another window, as it always has
+        const url = documentUrl(cmd);
+        const opened = cmd.open ? tabs.openInCurrent(url) : tabs.open(url);
+        opened.catch((e) => console.log(e));
     }
     else if ('install' in cmd) {
         if (cmd.first)
@@ -748,91 +791,9 @@ const handleCommand = function(cmd) {
     }
 };
 
-const createWindow = function(open) {
-
-    let width = 1280;
-    let height = 800;
-    let x = undefined;
-    let y = undefined;
-
-    if (open && open.bounds) {
-        width = open.bounds.width;
-        height = open.bounds.height;
-        x = open.bounds.x;
-        y = open.bounds.y;
-    }
-
-    const wind = new BrowserWindow({
-        width, height, x, y,
-        minWidth: 800,
-        minHeight: 600,
-        vibrancy: 'titlebar',
-        defaultEncoding: 'UTF-8',
-        frame: process.platform !== 'win32',
-        icon: config.iconPath,
-        webPreferences: {
-            contextIsolation: true,
-            preload: path.join(__dirname, 'preload.js'),
-        },
-    });
-
-    windowState[wind.id] = { loading: false, closing: false };
-
-    const { webContents } = wind;
-
-    const beforeInputEvent = (event, input) => {
-
-        // intercept page refreshes, so we can differentiate between
-        // a page refresh, and a window close
-
-        if (input.type !== 'keyDown')
-            return;
-
-        if ((input.key === 'r' && input.meta)
-                || (input.key === 'F5')
-                || (input.key === 'r' && input.ctrlKey)) {
-            windowState[wind.id].loading = true;
-            wind.webContents.reload();
-        }
-    };
-
-    webContents.on('before-input-event', beforeInputEvent);
-
-    wind.on('close', (event) => {
-
-        // beforeunload is how we intercept window closes (prompt to save)
-        // but it also gets triggered for page refreshes. in general, the user
-        // shouldn't be able to refresh the page, but they're useful during
-        // development.
-
-        const state = windowState[wind.id];
-
-        if (state.closing !== true && state.loading !== true) {
-            webContents.send('notify', { type: 'close', data: { } });
-            event.preventDefault();
-        }
-        else {
-            webContents.removeListener('before-input-event', beforeInputEvent);
-        }
-    });
-
-    // as of electron 1.7.9 on linux, drag and drop from the fs to electron
-    // doesn't seem to work, the drop event is never fired. so we handle the
-    // navigate event here to achieve the same thing
-    wind.webContents.on('will-navigate', (event, url) => {
-        if ( ! url.startsWith(rootUrl)) {
-            let path = new URL(url).pathname;
-            createWindow({ open: path });
-            event.preventDefault();
-        }
-    });
-
-    wind.webContents.on('did-finish-load', (event) => {
-        if (splash != null) {
-            splash.close();
-            splash = null;
-        }
-    });
+// The address of a document: an instance the server already has (id), a file
+// or url to be opened (open), or a blank data set
+function documentUrl(open) {
 
     let url = rootUrl;
     if (open.id)
@@ -856,10 +817,39 @@ const createWindow = function(open) {
         }
     }
 
-    // wind.openDevTools();
-    wind.loadURL(url);
+    return url;
+}
 
-    wind.webContents.setWindowOpenHandler((details) => {
+// Called by the tab manager for each new document
+function setupSheet(webContents) {
+
+    webContents.on('before-input-event', (event, input) => {
+        if (input.type !== 'keyDown')
+            return;
+        if ((input.key === 'r' && input.meta) || input.key === 'F5')
+            webContents.reload();
+    });
+
+    // as of electron 1.7.9 on linux, drag and drop from the fs to electron
+    // doesn't seem to work, the drop event is never fired. so we handle the
+    // navigate event here to achieve the same thing
+    webContents.on('will-navigate', (event, url) => {
+        if ( ! url.startsWith(rootUrl)) {
+            event.preventDefault();
+            const source = tabs.find(webContents);
+            const target = documentUrl({ open: new URL(url).pathname });
+            tabs.open(target, { group: source.group }).catch((e) => console.log(e));
+        }
+    });
+
+    webContents.on('did-finish-load', () => {
+        if (splash != null) {
+            splash.close();
+            splash = null;
+        }
+    });
+
+    webContents.setWindowOpenHandler((details) => {
         const { url, disposition } = details;
         if (disposition === 'foreground-tab') {
             // i suppose insisting on the foreground-tab is better security?
@@ -867,6 +857,4 @@ const createWindow = function(open) {
         }
         return { action: 'deny' };
     });
-};
-
-
+}
