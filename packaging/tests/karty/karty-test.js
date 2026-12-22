@@ -24,12 +24,20 @@ const check = (condition, text) => {
 };
 const slashes = (file) => file.replace(/\\/g, '/');
 const delay = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+// a page that doesn't answer mustn't stop the test without a word
+const withTimeout = (promise, ms) => {
+    let timer;
+    return Promise.race([
+        promise,
+        new Promise((resolve, reject) => { timer = setTimeout(() => reject(new Error('brak odpowiedzi')), ms); }),
+    ]).finally(() => clearTimeout(timer));
+};
 const until = async (what, probe, timeout = 20000) => {
     const deadline = Date.now() + timeout;
     let last;
     while (Date.now() < deadline) {
         try {
-            last = await probe();
+            last = await withTimeout(probe(), deadline - Date.now());
             if (last)
                 return last;
         }
@@ -41,27 +49,43 @@ const until = async (what, probe, timeout = 20000) => {
     throw new Error(`Nie doczekano się: ${ what } (${ last })`);
 };
 
-// the manager main.js creates, and a count of the web sockets of each page
+// The documents' preload, preceded by a count of the page's web sockets. The
+// debugger can't be used for it: its commands aren't answered before the first
+// page has loaded
+const preload = path.join(OUT, 'preload.js');
+fs.writeFileSync(preload, `{
+    const { contextBridge } = require('electron');
+    contextBridge.executeInMainWorld({ func: () => {
+        window.testLoadId = Math.random();
+        window.testSockets = [];
+        window.WebSocket = class extends WebSocket {
+            constructor(...args) { super(...args); window.testSockets.push(this); }
+        };
+    } });
+}
+` + fs.readFileSync(path.join(__dirname, 'preload.js'), 'utf8'));
+
+// the manager main.js creates
 let tabs;
 const manager = require('./tabs/manager');
 manager.TabManager = class extends manager.TabManager {
     constructor(options) {
-        super(options);
+        super({ ...options, preload });
         tabs = this;
     }
     async _load(tab, url) {
-        const { debugger: inspector } = tab.view.webContents;
-        if ( ! inspector.isAttached()) {
-            inspector.attach('1.3');
-            await inspector.sendCommand('Page.enable');
-            await inspector.sendCommand('Page.addScriptToEvaluateOnNewDocument', { source: `
-                if (window === top) {
-                    window.testLoadId = Math.random();
-                    window.testSockets = [];
-                    window.WebSocket = class extends WebSocket {
-                        constructor(...args) { super(...args); window.testSockets.push(this); }
-                    };
-                }` });
+        const { webContents } = tab.view;
+        if ( ! webContents.testWatched) {
+            webContents.testWatched = true;
+            const note = (text) => console.log(`[karta ${ tab.id }] ${ text }`);
+            webContents.on('did-finish-load', () => note('strona wczytana'));
+            webContents.on('did-fail-load', (event, code, reason) => note(`nie wczytano: ${ code } ${ reason }`));
+            webContents.on('preload-error', (event, file, error) => note(`preload: ${ error.stack }`));
+            webContents.on('render-process-gone', (event, { reason }) => note(`proces zakończony: ${ reason }`));
+            webContents.on('console-message', ({ level, message }) => {
+                if (level === 'error')
+                    note(message);
+            });
         }
         return super._load(tab, url);
     }
@@ -77,7 +101,7 @@ dialog.showMessageBox = async (win, options) => {
 };
 
 const contents = (id) => tabs._locate(id).tab.view.webContents;
-const page = (id, source) => contents(id).executeJavaScript(`(async () => { ${ source } })()`);
+const page = (id, source) => withTimeout(contents(id).executeJavaScript(`(async () => { ${ source } })()`), 60000);
 const COMMON = `
     const table = document.querySelector('#spreadsheet');
     const model = table.model;
@@ -107,8 +131,9 @@ const resultsText = async (id) => {
     }
     return text;
 };
+// the row of the table: variable, N, missing, mean
 const hasMean = (id, mean) => until(`średnia ${ mean }`, async () =>
-    new RegExp(`(Średnia|Mean)\\s+${ mean }([.,]0+)?\\s`).test(await resultsText(id)), 60000);
+    new RegExp(`\\bA\\s+4\\s+0\\s+${ mean }([.,]0+)?\\s`).test(await resultsText(id)), 60000);
 
 // --- 1. forty moves -----------------------------------------------------------
 
@@ -254,7 +279,7 @@ async function testDocuments(first, second, home) {
 // --- 3. the bar's appearance --------------------------------------------------------
 
 const save = async (webContents, name) =>
-    fs.writeFileSync(path.join(OUT, name + '.png'), (await webContents.capturePage()).toPNG());
+    fs.writeFileSync(path.join(OUT, name + '.png'), (await withTimeout(webContents.capturePage(), 10000)).toPNG());
 
 async function testBar(home) {
     log('\n== 3. Pasek: układy i motywy');
