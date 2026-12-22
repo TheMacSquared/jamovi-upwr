@@ -362,6 +362,7 @@ wskazane dla niego w spisie. Nowe zadania i zmiany statusu wpisuj w
 | 38 | [Edycja pytań Autorecenzji](client/main/review/PYTANIA.md) | klient | zrobione w 1.6.0 |
 | 39 | Dodatkowe poziomy autorecenzji | klient | TODO, poza 1.6.0 |
 | 40 | Kolejność analiz w raporcie | klient, serwer | zrobione w 1.6.0 |
+| 41 | Kopiowanie wykresu bez tła | klient, jmvcore | zrobione w 1.6.0 |
 
 ### Spis zadań technicznych
 

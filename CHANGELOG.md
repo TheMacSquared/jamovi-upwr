@@ -61,6 +61,12 @@ pytanie Autorecenzji o niezależność pomiarów w ANOVA.
 - Poprawiono dobór pytań Autorecenzji do ustawień analizy, m.in. dla ANOVA
   i statystyk opisowych. Pytania pojawiają się po skonfigurowaniu analizy.
 - Przycisk zamykania opcji analizy ma równy, okrągły obrys zaznaczenia.
+- Wykresy: obok **Kopiuj** w menu kontekstowym wykresu jest **Kopiuj bez
+  tła**. Wykres trafia do schowka z przezroczystym tłem, np. na kolorowy
+  slajd. Zwykłe kopiowanie i eksport do PDF, PNG, SVG i EPS nadal dają białe
+  tło. Motyw LOS-stat — jasny nie rysuje już własnego białego tła, więc
+  w eksporcie do PPTX jego wykresy też są bez tła, jak w pozostałych jasnych
+  motywach.
 - Moduły wbudowane i opcjonalne zachowują wersje z 1.5.2.
 
 ## 1.5.2 — wcześniejsze zmiany (linia latest, jamovi 28.17 z poprawkami z 28.18–28.19)

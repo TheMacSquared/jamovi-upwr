@@ -1171,7 +1171,7 @@ class ResultsPanel extends EventDistributor {
 
     async _menuEvent(event) {
 
-        if (event.op === 'copy') {
+        if (event.op === 'copy' || event.op === 'copyTransparent') {
 
             // images go onto the clipboard as data uris (see _fillImages())
             // -- tested to paste fine in word and powerpoint (365), as well
@@ -1209,8 +1209,10 @@ class ResultsPanel extends EventDistributor {
                 // an image's picture is as the results view has rendered it
                 // -- which also tells us whether it's actually vector
                 let rendered: IRenderedImage | null = null;
+                // (copyTransparent is offered on plots only, and leaves out the
+                // white put under them)
                 if (hydrated.type === 'image')
-                    rendered = await this._getContent(unflatten(hydrated.address), { });
+                    rendered = await this._getContent(unflatten(hydrated.address), { transparent: event.op === 'copyTransparent' });
                 else
                     await this._fillImages(hydrated);
 

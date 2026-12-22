@@ -91,6 +91,19 @@ describe('exportElem image/svg+xml', () => {
         expect(html.match(/<rect class="bar"/g)).toHaveLength(1);
     });
 
+    it('puts white under the svg, unless asked for it transparent', async () => {
+        const el = document.createElement('div');
+        el.innerHTML = '<svg width="60" height="40"><circle r="4"/></svg>';
+        document.body.append(el);
+
+        const opaque = await (exportElem(el, 'image/svg+xml', { } as any) as unknown as Promise<string>);
+        const transparent = await (exportElem(el, 'image/svg+xml', { transparent: true } as any) as unknown as Promise<string>);
+
+        expect(opaque).toContain('fill="white"');
+        expect(transparent).not.toContain('fill="white"');
+        expect(transparent).toContain('<circle');
+    });
+
     it('accepts an svg element directly', async () => {
         const el = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
         el.setAttribute('width', '60');

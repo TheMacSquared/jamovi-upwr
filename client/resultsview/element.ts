@@ -322,6 +322,8 @@ export abstract class View<M extends Model<T> = any, T extends ElementModel = In
         const split: { name:string, label: string }[] = [];
         if (this.type() === 'Table')
             split.push({ name: 'copyImage', label: _('Copy as Image') });
+        if (this.type() === 'Image' || this.type() === 'Svg')
+            split.push({ name: 'copyTransparent', label: 'Kopiuj bez tła' });
         if (this.type() !== 'Image' && this.type() !== 'Html' && this.type() !== 'Svg')
             split.push({ name: 'copyLatex', label: _('Copy Latex') });
 

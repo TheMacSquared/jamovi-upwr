@@ -116,15 +116,15 @@ export function htmlifyCells(cells, options: IHtmlifyOptions={}) {
     return '<!DOCTYPE html>\n<html><head><meta charset="utf-8">' + generator + '</head><body><table>' + rows.join('\n') + '</table></body></html>';
 }
 
-export function exportElem(el, format=undefined, options: { exclude?: string[], dir: 'rtl' | 'ltr', images: 'absolute' | 'relative', margin: number, docType: boolean }={ images:'absolute', margin: 24, docType: true, dir: 'ltr' }) {
+export function exportElem(el, format=undefined, options: { exclude?: string[], dir: 'rtl' | 'ltr', images: 'absolute' | 'relative', margin: number, docType: boolean, transparent?: boolean }={ images:'absolute', margin: 24, docType: true, dir: 'ltr' }) {
     if (format === 'text/plain') {
         return Promise.resolve(_textify(el).trim());
     }
     else if (format === 'image/png') {
-        return _imagify(el);
+        return _imagify(el, options.transparent);
     }
     else if (format === 'image/svg+xml') {
-        return _svgify(el);
+        return _svgify(el, options.transparent);
     }
     else {
 
@@ -301,7 +301,8 @@ function addWhiteBackground(svg: SVGElement) {
     svg.insertBefore(rect, svg.firstChild);
 }
 
-async function _svgify(el: HTMLElement) {
+// transparent: leave the white background out (jUPWR, 'copy without background')
+async function _svgify(el: HTMLElement, transparent = false) {
 
     // a vector Image element's svg is a file on the server, not markup in
     // the document, so it's fetched rather than harvested
@@ -315,7 +316,8 @@ async function _svgify(el: HTMLElement) {
         const text = await response.text();
         const doc = new DOMParser().parseFromString(text, 'image/svg+xml');
         const svg = doc.documentElement as unknown as SVGElement;
-        addWhiteBackground(svg);
+        if ( ! transparent)
+            addWhiteBackground(svg);
         return new XMLSerializer().serializeToString(svg);
     }
 
@@ -328,13 +330,13 @@ async function _svgify(el: HTMLElement) {
     if (source === null)
         return '';
 
-    return `<?xml version="1.0" encoding="UTF-8"?>\n${ _svgMarkup(source) }`;
+    return `<?xml version="1.0" encoding="UTF-8"?>\n${ _svgMarkup(source, transparent) }`;
 }
 
 // an svg as it appears in the results is not self-contained -- it takes its
 // namespaces, its size and its styling from the document around it. this
 // bakes those in, so the markup can stand on its own
-function _svgMarkup(source) {
+function _svgMarkup(source, transparent = false) {
 
     const svg = source.cloneNode(true);
 
@@ -352,7 +354,8 @@ function _svgMarkup(source) {
     svg.setAttribute('width', width);
     svg.setAttribute('height', height);
 
-    addWhiteBackground(svg);
+    if ( ! transparent)
+        addWhiteBackground(svg);
 
     // text properties are inherited from the document we're leaving behind
     const cs = getComputedStyle(source);
@@ -407,11 +410,11 @@ async function _svgToImgHtml(source: SVGElement): Promise<string> {
     return `<img src="${ canvas.toDataURL() }" style="width: ${ rect.width }px; height: ${ rect.height }px;">`;
 }
 
-async function _imagify(el) {
+async function _imagify(el, transparent = false) {
 
     // HACK!! :/
     if (el.classList.contains('jmv-results-image'))
-        return _imagifyImage(el.querySelector('.jmv-results-image-image'));
+        return _imagifyImage(el.querySelector('.jmv-results-image-image'), transparent);
     else if (el.classList.contains('jmv-results-svg'))
         // the .content wrapper, rather than the svg itself, because the svg
         // has no offsetWidth/offsetHeight to size the canvas by
@@ -446,8 +449,10 @@ async function _imagify(el) {
     canvas.height = destHeight + 2 * margin;
 
     let context = canvas.getContext('2d');
-    context.fillStyle = 'white';
-    context.fillRect(0, 0, canvas.width, canvas.height);
+    if ( ! transparent) {
+        context.fillStyle = 'white';
+        context.fillRect(0, 0, canvas.width, canvas.height);
+    }
     context.drawImage(image, 0, 0, sourceWidth, sourceHeight,
                              margin, margin, destWidth, destHeight);
     return canvas.toDataURL();
@@ -457,22 +462,23 @@ async function _imagify(el) {
 // canvas -- there's no need for the html -> <foreignObject> detour above.
 // and for a vector (svg) image there mustn't be: firefox won't render an svg
 // nested inside another svg-as-image, so it would come out blank
-function _imagifyImage(el: HTMLElement): Promise<string> {
+function _imagifyImage(el: HTMLElement, transparent = false): Promise<string> {
     const src = imageSrc(el);
     if (src === null)
         return Promise.resolve('');
-    return flattenImage(src, el.offsetWidth, el.offsetHeight);
+    return flattenImage(src, el.offsetWidth, el.offsetHeight, transparent);
 }
 
 // draws the picture at src onto a white canvas, and returns it as a png data
 // url. the engine renders result images with a transparent background (so
 // they sit on the results view's own), which looks fine there but not on a
 // dark page in whatever it's pasted into -- so everything that leaves as a
-// picture goes through here.
+// picture goes through here. transparent keeps the engine's background, for
+// when that's what the user asked for
 //
 // a raster is drawn at its own resolution (the engine's 2x); a vector at
 // VECTOR_RASTER_SCALE times the device pixel ratio of its displayed size
-async function flattenImage(src: string, displayWidth: number, displayHeight: number): Promise<string> {
+async function flattenImage(src: string, displayWidth: number, displayHeight: number, transparent = false): Promise<string> {
 
     const vector = isSvgUrl(src);
 
@@ -496,8 +502,10 @@ async function flattenImage(src: string, displayWidth: number, displayHeight: nu
         canvas.height = image.naturalHeight;
     }
     const context = canvas.getContext('2d')!;
-    context.fillStyle = 'white';
-    context.fillRect(0, 0, canvas.width, canvas.height);
+    if ( ! transparent) {
+        context.fillStyle = 'white';
+        context.fillRect(0, 0, canvas.width, canvas.height);
+    }
     context.drawImage(image, 0, 0, canvas.width, canvas.height);
     return canvas.toDataURL();
 }
