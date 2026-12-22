@@ -6,7 +6,7 @@ use std::{
     thread,
 };
 type Result<T> = std::result::Result<T, Box<dyn std::error::Error>>;
-#[path = "../examples/tabs/close.rs"]
+#[path = "../src/tabs/close.rs"]
 mod close;
 use close::{Plan, Scope};
 enum Event {

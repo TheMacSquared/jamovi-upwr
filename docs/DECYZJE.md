@@ -1598,3 +1598,28 @@ lab/tauri.conf.json używa platform/app-icon.ico z repozytorium. Przykłady
 transfer i tabs dobierają styl WebView2 na Windows. Zweryfikować na PC
 kompilację, transfer i rzeczywiste zachowanie okien oraz zapisu. Pomiary
 wydajności, instalator i modyfikacje kanałów wydań pozostają poza zakresem.
+
+### Zadanie 47 — połączenie dwóch linii Lab (2026-12-22)
+
+Karty z gałęzi lab/tauri (zadania 42–45) są teraz głównym programem Lab.
+Lab uruchamia własny serwer także na Windows. Przykład tabs przeniesiono do
+lab/src/tabs.rs i lab/src/tabs/, a adres serwera przekazuje main.rs.
+Pliki z wiersza poleceń otwierają się jako karty jednego okna. Usunięto
+lab/src/documents.js, które otwierało dokumenty w osobnych oknach.
+Tryb --docker nadal korzysta z localhost:41337.
+
+Z linii Windows pozostały wspólny katalog shared, silniki R uruchamiane na
+żądanie, puste pola notatek ładowane przy użyciu i odłożone importy numpy
+oraz scipy. Test transfer domyślnie używa własnego serwera Lab.
+
+Windows x64, 2026-12-22. Testy Rust 10/10, test_shared.py 4/4, PASS 40
+i 82 kontrole. Sterowany automatycznie program otworzył dwa pliki ze startu
+i trzeci z karty, zapisał dokument i zamknął kartę po pytaniu o zmiany.
+Po wyjściu nie zostały procesy Pythona ani silnika. Zmiana danych
+przeliczyła analizy. Próba puli z prawdziwymi procesami jamovi-engine
+i zastępczymi obliczeniami dała 1 silnik po starcie, 4 przy czterech
+analizach naraz, 1 po bezczynności i 0 po zamknięciu.
+
+Otwarte są przeciąganie kart myszą, Zapisz wszystkie, monitory o różnym DPI
+i cały test na macOS. Zmiany z 1.6.0 po commicie 3c231321 nie są jeszcze
+dołączone.

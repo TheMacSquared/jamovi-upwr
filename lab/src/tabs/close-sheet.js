@@ -1,6 +1,6 @@
 // The native coordinator polls this document. Never infer success from a click.
 (() => {
-    if (window !== top || location.origin !== 'http://localhost:41337') return;
+    if (window !== top || location.origin !== '__LAB_ORIGIN__') return;
     const model = () => document.querySelector('#spreadsheet')?.model;
     const backstage = () => document.querySelector('#backstage')?.model;
     let token, result, dialog, frozen = false;

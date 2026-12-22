@@ -38,8 +38,8 @@ W PowerShellu w katalogu lab można przekazać jedną lub kilka ścieżek.
 ```
 
 Ścieżki względne są liczone od bieżącego katalogu procesu. Każdy plik
-otwiera się w osobnym oknie. Wszystkie okna uruchomione w jednej instancji
-korzystają z jednego serwera. Sama flaga --docker nadal otwiera localhost:41337.
+otwiera się w osobnej karcie jednego okna. Wszystkie karty i okna jednej
+instancji korzystają z jednego serwera. Sama flaga --docker nadal otwiera localhost:41337.
 W trybie Docker pliki Windows wybiera się w oknie programu, ścieżki startowe
 nie są przekazywane do kontenera. Nie rejestrowano skojarzeń Windows.
 
@@ -48,14 +48,40 @@ Test regresji na kopiach danych
 1. Bez argumentów otwórz CSV przez Ctrl+O → Ten komputer → Przeglądaj.
    Pusty arkusz powinien zostać zastąpiony w tym samym oknie.
 2. Zmień komórkę. Otwórz OMV i XLSX bez zamykania CSV. Sprawdź trzy
-   oddzielne okna z nazwami dokumentów oraz zachowanie edycji w CSV.
-3. Zamknij pierwsze okno i zmień wartość w OMV ze statystykami.
+   karty z nazwami dokumentów oraz zachowanie edycji w CSV.
+3. Zamknij pierwszą kartę i zmień wartość w OMV ze statystykami.
    Sprawdź przeliczenie. Po zamknięciu ostatniego okna sprawdź zakończenie
    Pythona i procesów jamovi-engine z tego runtime.
 4. Przetestuj także ścieżkę ze spacjami, polskimi znakami, %, + i #,
-   dwie ścieżki naraz oraz otwarcie kolejnego pliku z drugiego okna.
+   dwie ścieżki naraz oraz otwarcie kolejnego pliku z drugiej karty.
 5. Powtórz otwarcie dwóch plików w trybie --docker. Zamknięcie okien
    nie powinno zatrzymać kontenera.
+
+## Karty dokumentów
+
+Kod kart jest w src/tabs.rs i src/tabs/. Kliknięcie wybiera kartę,
+przeciągnięcie wzdłuż paska zmienia kolejność, poza pasek tworzy nowe okno,
+a na pasek innego okna dołącza do niego. Przy zamykaniu Lab pyta o każdy
+niezapisany dokument.
+
+Test przenoszenia działa na własnym serwerze Lab. Opcja --docker po `--`
+wybiera serwer localhost:41337. Oczekiwany wynik to PASS 40 i 82 wiersze OK.
+Podczas próby nie edytuj arkuszy.
+
+```powershell
+cargo test --locked
+cargo run --release --locked --example transfer
+```
+
+Próby ręczne
+
+1. Otwórz dwa pliki z analizami. Przeciągnij kartę wzdłuż paska, wyciągnij
+   ją do nowego okna i upuść z powrotem. Dane, wyniki i cofanie mają zostać.
+2. Zmień szerokość okna, zminimalizuj je, zmaksymalizuj i przywróć. Sprawdź
+   podział danych i wyników oraz zwijanie nieaktywnych kart do numerów.
+3. Zmień dwa dokumenty i zamknij okno przyciskiem × oraz Alt+F4. Sprawdź
+   Odrzuć → Anuluj oraz Zapisz wszystkie z anulowaniem drugiej ścieżki.
+4. Powtórz przeciąganie na monitorach o różnym skalowaniu.
 
 ## Wspólny klient i serwer Lab
 

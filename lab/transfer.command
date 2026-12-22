@@ -7,5 +7,5 @@ curl -fsS --max-time 4 http://localhost:41337/version || { echo 'Brak serwera na
 echo
 log=$(mktemp "$PWD/target/transfer.XXXXXX")
 echo "Raport: $log"
-cargo run --offline --example transfer --features tauri/unstable 2>&1 | tee "$log"
+cargo run --offline --example transfer -- --docker 2>&1 | tee "$log"
 grep -qx 'PASS 40' "$log" || { echo 'Próba nieukończona'; exit 1; }

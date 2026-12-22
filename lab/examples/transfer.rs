@@ -1,3 +1,6 @@
+#[path = "../src/native.rs"]
+mod native;
+
 use std::{sync::mpsc, thread, time::Duration};
 use tauri::{webview::WebviewBuilder, window::WindowBuilder, LogicalPosition, WebviewUrl};
 #[cfg(target_os = "windows")]
@@ -6,14 +9,26 @@ const STYLE: &str = include_str!("../src/styles/webview2.css");
 const STYLE: &str = include_str!("../src/styles/webkit.css");
 
 fn main() -> Result<(), Box<dyn std::error::Error>> {
-    let url: tauri::Url = "http://localhost:41337/".parse()?;
+    // Runs against our own server; --docker uses the one on localhost:41337.
+    let mut server = None;
+    let url: tauri::Url = if std::env::args().any(|arg| arg == "--docker") {
+        "http://localhost:41337/".parse()?
+    } else {
+        let (child, address) = native::start()?;
+        server = Some(child);
+        address.parse()?
+    };
     let startup = include_str!("../src/startup.js")
         .replace("__LAB_ORIGIN__", &url.origin().ascii_serialization())
         .replace("__ENGINE_CSS__", &format!("{STYLE:?}"));
     let builder = tauri::Builder::default();
     let configured = builder.setup(move |app| setup_test(app, url, startup));
     let app = configured.build(tauri::generate_context!())?;
-    app.run(|_, _| {});
+    app.run(move |_, event| {
+        if matches!(event, tauri::RunEvent::Exit) {
+            drop(server.take());
+        }
+    });
     Ok(())
 }
 fn setup_test(

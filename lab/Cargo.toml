@@ -7,4 +7,5 @@ edition = "2021"
 tauri-build = "2"
 
 [dependencies]
-tauri = "2"
+# "unstable" allows several webviews in one window (document tabs).
+tauri = { version = "2", features = ["unstable"] }

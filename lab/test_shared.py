@@ -21,6 +21,7 @@ sys.path[:0] = [str(shared), str(payload / 'server')]
 import jamovi.server.server
 from jamovi.server import enginemanager as pool, jamovi_pb2
 from jamovi.server.compute import functions
+from jamovi.server.pool import Pool
 from jamovi import core
 
 
@@ -98,6 +99,43 @@ class IdleTests(unittest.IsolatedAsyncioTestCase):
             finally:
                 task.cancel()
                 await asyncio.gather(task, return_exceptions=True)
+
+    async def test_engines_on_demand(self):
+        workers = []
+        finish = asyncio.Event()
+
+        class Busy(Worker):
+            def __init__(self, **_):
+                super().__init__()
+                self.release.set()
+                workers.append(self)
+
+            async def run(self, request, stream):
+                self.events.append("run")
+                await finish.wait()
+                stream.set_result(True)
+
+        with patch.object(pool, "Engine", Busy), \
+                patch.object(pool, "req_str", return_value="test"), \
+                patch("jamovi.server.pool.req_str", return_value="test"):
+            queue = Pool(4)
+            manager = pool.EngineManager("", queue, {})
+            await manager.start()
+            try:
+                self.assertEqual([w.events for w in workers], [["start"], [], [], []])
+                jobs = [queue.add(SimpleNamespace(instanceId="test", analysisId=0))]
+                await asyncio.sleep(0.05)
+                # One analysis at a time needs only the first engine.
+                self.assertEqual([w.events for w in workers], [["start", "run"], [], [], []])
+                jobs += [queue.add(SimpleNamespace(instanceId="test", analysisId=n))
+                         for n in range(1, 4)]
+                await asyncio.sleep(0.05)
+                self.assertEqual([w.events for w in workers], [["start", "run"]] * 4)
+                finish.set()
+                self.assertEqual(await asyncio.wait_for(asyncio.gather(*jobs), 2), [True] * 4)
+            finally:
+                finish.set()
+                await manager.stop()
 
 
 if __name__ == "__main__":

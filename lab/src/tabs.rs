@@ -1,4 +1,4 @@
-#[path = "tabs/close.rs"]
+//! Documents as tabs: every tab is a live webview, moved between windows.
 mod close;
 use close::{Plan, Scope};
 use std::{
@@ -16,10 +16,9 @@ const HEIGHT: f64 = if cfg!(target_os = "macos") { 28. } else { 32. };
 const MIN_WIDTH: f64 = 560.;
 const MIN_HEIGHT: f64 = 380.;
 #[cfg(target_os = "windows")]
-const STYLE: &str = include_str!("../src/styles/webview2.css");
+const STYLE: &str = include_str!("styles/webview2.css");
 #[cfg(not(target_os = "windows"))]
-const STYLE: &str = include_str!("../src/styles/webkit.css");
-const HOME: &str = "http://localhost:41337/";
+const STYLE: &str = include_str!("styles/webkit.css");
 enum Event {
     Close(Scope),
     Tick(usize),
@@ -44,6 +43,7 @@ struct Group {
 }
 struct Lab {
     app: AppHandle,
+    home: Url,
     tx: Sender<Event>,
     groups: Vec<Group>,
     serial: usize,
@@ -128,6 +128,10 @@ impl Group {
             })
             .collect::<Vec<_>>()
             .join(",");
+        if let Some(t) = self.tabs.iter().find(|t| t.id == self.active) {
+            // The taskbar and window switcher show the active document.
+            self.win.set_title(&format!("LOS-stat Lab - {}", t.title))?;
+        }
         let tone = self
             .tabs
             .iter()
@@ -166,7 +170,7 @@ impl Lab {
         self.serial += 1;
         let id = self.serial;
         let win = WindowBuilder::new(&self.app, format!("lab{id}"))
-            .title("LOS-stat Lab · Karty")
+            .title("LOS-stat Lab")
             .inner_size(1080., 710. + HEIGHT)
             .min_inner_size(MIN_WIDTH, MIN_HEIGHT)
             .position(pos.x, pos.y);
@@ -216,8 +220,10 @@ impl Lab {
         let id = self.serial;
         let tx = self.tx.clone();
         let titles = tx.clone();
-        let script = include_str!("../src/startup.js")
-            .replace("__LAB_ORIGIN__", "http://localhost:41337")
+        let origin = self.home.origin();
+        let address = origin.ascii_serialization();
+        let script = include_str!("startup.js")
+            .replace("__LAB_ORIGIN__", &address)
             .replace("__ENGINE_CSS__", &format!("{STYLE:?}"));
         let group = &mut self.groups[g];
         let size = group.size()?;
@@ -225,13 +231,17 @@ impl Lab {
             WebviewBuilder::new(format!("sheet{id}"), WebviewUrl::External(url))
                 .disable_drag_drop_handler()
                 .initialization_script(script)
-                .initialization_script(include_str!("sheet-state.js"))
-                .initialization_script(include_str!("tabs/close-sheet.js"))
+                .initialization_script(
+                    include_str!("tabs/sheet-state.js").replace("__LAB_ORIGIN__", &address),
+                )
+                .initialization_script(
+                    include_str!("tabs/close-sheet.js").replace("__LAB_ORIGIN__", &address),
+                )
                 .on_document_title_changed(move |_, title| {
                     let _ = titles.send(Event::Title(id, title));
                 })
                 .on_new_window(move |url, _| {
-                    if url.origin() == Url::parse(HOME).unwrap().origin() {
+                    if url.origin() == origin {
                         let _ = tx.send(Event::Open(id, url));
                         NewWindowResponse::Deny
                     } else {
@@ -319,6 +329,10 @@ impl Lab {
             Event::Close(scope) => return self.start_close(scope),
             Event::Tick(token) => return self.advance(token),
             Event::Title(id, title) => {
+                if title.starts_with("[Lab]") {
+                    eprintln!("{}", title.escape_default());
+                    return Ok(());
+                }
                 for w in &mut self.groups {
                     if let Some(tab) = w.tabs.iter_mut().find(|t| t.id == id) {
                         if let Some((tone, dirty, name)) = metadata(&title) {
@@ -404,7 +418,7 @@ impl Lab {
                     return self.start_close(Scope::Window(w));
                 }
                 if op == "new" {
-                    return self.add(g, HOME.parse()?);
+                    return self.add(g, self.home.clone());
                 }
                 let Some(id) = parts.next().and_then(|s| s.parse::<usize>().ok()) else {
                     return Ok(());
@@ -428,7 +442,9 @@ impl Lab {
         Ok(())
     }
 }
-fn main() {
+/// `documents` are opened as tabs of one window. The server, when it is ours,
+/// stops after the last window has closed.
+pub fn run(home: Url, documents: Vec<Url>, mut server: Option<crate::native::Server>) {
     let (tx, rx) = channel();
     let quit = tx.clone();
     let builder = tauri::Builder::default();
@@ -464,20 +480,21 @@ fn main() {
         .register_uri_scheme_protocol("labtabs", |_, _| {
             tauri::http::Response::builder()
                 .header("Content-Type", "text/html; charset=utf-8")
-                .body(include_bytes!("tabs.html").as_slice())
+                .body(include_bytes!("tabs/bar.html").as_slice())
                 .unwrap()
         })
         .setup(move |app| {
             let mut lab = Lab {
                 app: app.handle().clone(),
+                home,
                 tx,
                 groups: vec![],
                 serial: 0,
                 plan: None,
             };
             let g = lab.group(Point::new(65., 70.))?;
-            for _ in 0..3 {
-                lab.add(g, HOME.parse()?)?;
+            for url in documents {
+                lab.add(g, url)?;
             }
             thread::spawn(move || {
                 for e in rx {
@@ -490,14 +507,15 @@ fn main() {
         })
         .build(tauri::generate_context!())
         .expect("LOS-stat Lab")
-        .run(move |_, event| {
-            if let tauri::RunEvent::ExitRequested {
+        .run(move |_, event| match event {
+            tauri::RunEvent::ExitRequested {
                 code: None, api, ..
-            } = event
-            {
+            } => {
                 api.prevent_exit();
                 let _ = quit.send(Event::Close(Scope::Quit));
             }
+            tauri::RunEvent::Exit => drop(server.take()),
+            _ => {}
         });
 }
 #[cfg(test)]

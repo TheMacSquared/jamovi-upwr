@@ -1,6 +1,6 @@
 // Only the top-level document interacts with Lab. No native commands are exposed.
 (() => {
-    if (window !== top || location.origin !== 'http://localhost:41337') return;
+    if (window !== top || location.origin !== '__LAB_ORIGIN__') return;
     // Only acknowledge the exact document opened by the Lab tab manager.
     // Other popup failures (including requests awaiting a Future) need the retry UI.
     window.labTabOpened = url => {
