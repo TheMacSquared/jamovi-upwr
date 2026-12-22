@@ -30,6 +30,7 @@ import { referenceAsHTML } from './references';
 import { datasetFinder, datasetReferences } from './datasetdocs';
 
 import { hydrate, measureTextImages, IElement } from './formatio/hydrate';
+import { INumberFormat } from '../common/formatting';
 
 // how an exported document refers to its figures (see _fillImages())
 type ImageMode = 'inline' | 'resources';
@@ -630,8 +631,10 @@ class ResultsPanel extends EventDistributor {
         resources.iframe.contentWindow.postMessage(event, this.iframeUrl);
     }
 
-    _sendResults(resources: AnalysisResource) {
-
+    // the number format chosen in the settings: the results view shows the
+    // tables' numbers in it (see _sendResults()), and the exports and copies
+    // have to as well (see hydrate()'s numberFormat)
+    private _getNumberFormat(): INumberFormat {
         let format;
         try {
             format = JSON.parse(this.model.settings().get('format'));
@@ -644,6 +647,11 @@ class ResultsPanel extends EventDistributor {
         }
 
         format.ds = this.model.settings().getSetting('decSymbol', '.');
+
+        return format;
+    }
+
+    _sendResults(resources: AnalysisResource) {
 
         let analysis = resources.analysis;
 
@@ -661,7 +669,7 @@ class ResultsPanel extends EventDistributor {
                 devMode: this.model.settings().get('devMode'),
                 fontSize: this.model.settings().getSetting('resultsFontSize', 100),
                 uiStyle: this.model.settings().getSetting('uiStyle', undefined),
-                format: format,
+                format: this._getNumberFormat(),
                 refs: this._refsTable.getNumbers(analysis.ns),
                 refsMode: this.model.settings().getSetting('refsMode', 'bottom'),
                 isEmpty: resources.isEmpty,
@@ -1001,6 +1009,7 @@ class ResultsPanel extends EventDistributor {
     private _hydrateAll(part?: string, verbatimHtml: boolean = false): { items: Array<IDocItem>, references: Array<IReference> } {
         const items: Array<IDocItem> = [];
         let references: Array<IReference> = [];
+        const numberFormat = this._getNumberFormat();
 
         if (part) {
             const address = unflatten(part);
@@ -1008,7 +1017,7 @@ class ResultsPanel extends EventDistributor {
             const analysis = this.model.analyses().get(analysisId);
             if (analysis === null)
                 throw new Error('Unable to access analysis');
-            const element = hydrate(analysis.results, { address, values: analysis.options.getValues(), analysisId: analysis.id, verbatimHtml });
+            const element = hydrate(analysis.results, { address, values: analysis.options.getValues(), analysisId: analysis.id, numberFormat, verbatimHtml });
             if (element !== null)
                 items.push({ element, level: 1 });
             references.push(...analysis.references);
@@ -1017,7 +1026,7 @@ class ResultsPanel extends EventDistributor {
             references.push(jupwr, jmv, R, ...this._refsTable.datasetRefs());
             let first = true;
             for (const analysis of this.model.analyses()) {
-                const element = hydrate(analysis.results, { values: analysis.options.getValues(), top: first, analysisId: analysis.id, verbatimHtml });
+                const element = hydrate(analysis.results, { values: analysis.options.getValues(), top: first, analysisId: analysis.id, numberFormat, verbatimHtml });
                 const level = first ? 1 : 2;
                 first = false;
                 if (element === null)
@@ -1292,8 +1301,9 @@ class ResultsPanel extends EventDistributor {
                 if (analysis === null)
                     throw new Error('Unable to access analysis');
                 const values = analysis.options.getValues();
-                const hydrated = hydrate(analysis.results, { address, values, analysisId: analysis.id, verbatimHtml: true });
-                const parsed = hydrate(analysis.results, { address, values, analysisId: analysis.id });
+                const numberFormat = this._getNumberFormat();
+                const hydrated = hydrate(analysis.results, { address, values, analysisId: analysis.id, numberFormat, verbatimHtml: true });
+                const parsed = hydrate(analysis.results, { address, values, analysisId: analysis.id, numberFormat });
 
                 // an image's picture is as the results view has rendered it
                 // -- which also tells us whether it's actually vector
@@ -1499,7 +1509,7 @@ class ResultsPanel extends EventDistributor {
             const analysis = this.model.analyses().get(analysisId);
             if (analysis === null)
                 throw new Error('Unable to access analysis');
-            const hydrated = hydrate(analysis.results, { address, values: analysis.options.getValues(), analysisId: analysis.id });
+            const hydrated = hydrate(analysis.results, { address, values: analysis.options.getValues(), analysisId: analysis.id, numberFormat: this._getNumberFormat() });
             const text = latexify(hydrated);
 
             await host.copyToClipboard({ text });
@@ -1521,7 +1531,7 @@ class ResultsPanel extends EventDistributor {
             const analysis = this.model.analyses().get(analysisId);
             if (analysis === null)
                 throw new Error('Unable to access analysis');
-            const hydrated = hydrate(analysis.results, { address, values: analysis.options.getValues(), analysisId: analysis.id });
+            const hydrated = hydrate(analysis.results, { address, values: analysis.options.getValues(), analysisId: analysis.id, numberFormat: this._getNumberFormat() });
             if (hydrated?.type !== 'table')
                 throw new Error('Only a table can be copied as an image');
 
