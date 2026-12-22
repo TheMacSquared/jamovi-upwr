@@ -46,7 +46,7 @@ właściciela wypchnij do GitHuba. Testuj wersję latest, nie Lab.
 1. Zbuduj wersję portable zgodnie z `packaging/20-build-windows.md`
    (`packaging/scripts/windows/build.ps1`). Jeżeli w `packaging/build/dist/LOS-stat`
    jest już build 1.6.0, wystarczy `cd client; npm run build` i w kroku 2
-   przełącznik `-Klient`.
+   przełącznik `-Klient`, a po zmianach w `server/` także `-Serwer`.
 2. Próba automatyczna, na kopii w `packaging/build/karty/LOS-stat`. Zamknij
    wcześniej LOS-stat. Wymaga zalogowanego pulpitu.
 

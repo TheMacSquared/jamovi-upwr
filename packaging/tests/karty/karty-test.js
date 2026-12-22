@@ -451,6 +451,8 @@ async function testClosing(first, second, home) {
         return text && text.includes(tabs._strings().staysOpen) && text;
     });
     fs.chmodSync(locked, usual);
+    const left = fs.readdirSync(FILES).filter((name) => name.endsWith('.tmp'));
+    check(left.length === 0, `nieudany zapis nie zostawia pliku tymczasowego ${ left.join(', ') }`);
     await answer(first, 'cancel');
     check(await closing === false && both(), `nieudany zapis istniejącego pliku: „${ failure.split('\n')[0] }”`);
     await page(first, COMMON + `await write('2', 0, 0);`);

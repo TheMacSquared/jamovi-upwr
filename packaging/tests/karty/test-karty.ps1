@@ -3,9 +3,11 @@
 # Dziala na kopii packaging\build\dist\LOS-stat (build.ps1) z biezacym electron\app.
 #   -Klient   podmienia tez klienta na client\dist (po: cd client; npm run build),
 #             gdy build.ps1 byl uruchomiony na starszym kodzie
+#   -Serwer   podmienia tez kod Pythona serwera na server\jamovi\server z repozytorium,
+#             gdy build.ps1 byl uruchomiony na starszym kodzie
 #   -Recznie  pomija probe automatyczna i otwiera program do prob recznych
 # Plik bez polskich znakow: PowerShell 5 czyta skrypty bez BOM jako ANSI.
-param([switch]$Klient, [switch]$Recznie)
+param([switch]$Klient, [switch]$Serwer, [switch]$Recznie)
 $ErrorActionPreference = 'Stop'
 
 $Repo = (Resolve-Path (Join-Path $PSScriptRoot '..\..\..')).Path
@@ -25,6 +27,26 @@ if ($Klient) {
     & robocopy "$Repo\client\dist" "$App\Resources\client" /MIR /NFL /NDL /NJH /NJS | Out-Null
     if ($LASTEXITCODE -ge 8) { throw "Kopiowanie klienta nieudane ($LASTEXITCODE)" }
     Copy-Item "$Repo\version" "$App\Resources\client\version" -Force
+}
+
+if ($Serwer) {
+    $Files = & git -C $Repo ls-files -- server/jamovi/server | Where-Object { $_ -like '*.py' }
+    if (-not $Files) { throw 'Brak kodu serwera w repozytorium' }
+    foreach ($File in $Files) {
+        $Target = Join-Path "$App\Resources" $File
+        New-Item -ItemType Directory -Force -Path (Split-Path $Target) | Out-Null
+        Copy-Item (Join-Path $Repo $File) $Target -Force
+    }
+    # ta sama latka co w build.ps1: na Windows nie ma wtyczek readstat i librdata
+    $Formats = "$App\Resources\server\jamovi\server\formatio\__init__.py"
+    $Text = [System.IO.File]::ReadAllText($Formats)
+    if ($Text -notmatch 'except ImportError') {
+        $Text = $Text -replace "(for plugin in plugins:\r?\n)(\s+)module = importlib\.import_module\(plugin, 'jamovi\.server\.formatio'\)", "`$1`$2try:`r`n`$2    module = importlib.import_module(plugin, 'jamovi.server.formatio')`r`n`$2except ImportError:`r`n`$2    continue"
+        if ($Text -notmatch 'except ImportError') { throw 'Latka formatio nie pasuje do kodu serwera' }
+        [System.IO.File]::WriteAllText($Formats, $Text)
+    }
+    if (-not (Select-String -Path "$App\Resources\server\jamovi\server\analyses\analysis.py" -Pattern 'def unfinished' -Quiet)) { throw 'Kod serwera nie zostal podmieniony' }
+    Write-Host "Podmieniono kod serwera ($(@($Files).Count) plikow)"
 }
 
 $Asar = Join-Path $Work 'asar'
