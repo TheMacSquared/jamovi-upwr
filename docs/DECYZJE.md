@@ -1489,3 +1489,112 @@ Stan wdrożenia (2026-11-29, 1.5.0):
   liczbę wierszy. Dopiero potem zastępuj dane i czyść historię cofania.
 - Odczyt kolejnego pliku nie zamyka poprzedniego bufora przed kopiowaniem;
   anulowanie czeka na wątek czytający, zanim zamknie bufory i usunie pliki.
+
+### Zadanie 41 — LOS-stat Lab w Tauri
+
+W worktree jamovi-upwr-lab skrypt lab/start.command uruchamia okno Tauri 2
+z lab/tauri.conf.json na serwerze latest (localhost:41337). Wymaga Rust
+i działającego kontenera jamovi z obrazem wskazanym w Compose.
+Lab ma osobny identyfikator i nie udostępnia stronie poleceń natywnych.
+Dokumenty i odzyskiwanie pozostają wspólne z Dockerem latest.
+Do sprawdzenia na macOS pozostają kompilacja, arkusz, panel opcji i wyniki.
+
+Aktualizacja 41 — macOS. Domyślne lab/start.command i cargo run uruchamiają
+Python z /Applications/LOS-stat.app 1.6.0 przez src/native.rs, na portach
+przydzielonych przez system. Zamknięcie Lab zamyka stdin serwera.
+Ustawienia sesji są tymczasowe, odzyskiwanie ma osobny katalog,
+moduły użytkownika pozostają wspólne. Poprzedni tryb obsługuje
+lab/docker.command lub cargo run -- --docker. Do testu poza piaskownicą
+pozostaje połączenie z silnikiem i analiza w oknie WebKit.
+
+Test macOS potwierdził uruchomienie bez Dockera. W lab/src/startup.js
+przyciski zastępcze WebKit we wstążce kart A mają box-sizing: border-box,
+aby padding mieścił się w wysokości 24 px. Sprawdzić oba rzędy w Edytuj,
+Dane i Zmienne po ponownym uruchomieniu.
+
+Lab wybiera podczas kompilacji arkusz lab/src/styles/webkit.css dla macOS
+lub webview2.css dla Windows. W WebKit małe przyciski tekstowe w Edytuj
+centrują SVG bez ujemnego marginesu. WebView2 zachowuje style klienta.
+
+### Zadanie 42 — przenoszenie dokumentu w Lab
+
+lab/transfer.command uruchamia na macOS osobny przykład Cargo z tauri/unstable
+i serwerem localhost:41337. Dwa nowe arkusze, jeden widok przenoszony
+40 razy między oknami, drugi kontrolny. lab/examples/transfer.rs i transfer.js
+sprawdzają obiekt arkusza, model, połączenie, identyfikator, stan edycji,
+historię i odczyt A1 z serwera, na końcu cofnięcie i ponowienie.
+Oczekiwany wynik PASS 40. To próba reparent, bez gestów i paska kart.
+Kompilacja macOS działa. Sesja agenta bez dostępu do GUI, wynik otwarty.
+
+Wynik zadania 42 na macOS z serwerem Docker: PASS 40, 82 kontrole OK.
+
+### Zadanie 43 — prototyp kart Lab na macOS
+
+lab/tabs.command uruchamia osobny przykład Cargo (tauri/unstable) z trzema
+pustymi dokumentami na localhost:41337. lab/examples/tabs.html obsługuje
+pasek, a lab/examples/tabs.rs zarządza oknami i przenosi WebView przez
+reparent. Kliknięcie wybiera kartę, przeciąganie wzdłuż paska zmienia
+kolejność, poza paskiem odłącza kartę z grupy, na pasek innego okna
+przenosi do tej grupy. Puste okno znika. Plus dodaje arkusz.
+Krzyżyk i zamknięcie okna proszą o odrzucenie aktywnej karty.
+Tylko dane testowe. Zakończenie aplikacji nie sprawdza zapisu dokumentów.
+Test ręczny: wpisać odmienne wartości w A1, przełączyć karty, odłączyć,
+połączyć przez upuszczenie na widocznym pasku, sprawdzić A1 i cofanie.
+Do sprawdzenia w sesji graficznej także otwieranie plików i różne monitory.
+
+### Zadanie 44 — karty dokumentów na pasku tytułowym Lab
+
+W lab/tabs.command działa przykład Cargo tabs. lab/examples/tabs.rs używa
+nakładki na macOS (28 punktów) i własnych kontrolek na Windows (32 jednostki
+logiczne). lab/examples/sheet-state.js przekazuje przez tytuł nazwę, stan
+edycji i motyw dokumentu. lab/examples/tabs.html numeruje dokumenty według
+kolejności w oknie. Gdy po odliczeniu przycisków i miejsca do chwytania
+okna zostaje mniej niż 145 px na kartę, rozwinięta pozostaje tylko aktywna.
+Przy przepełnieniu pasek przewija się w poziomie. Miejsce upuszczenia
+wyznaczają pozycje kart w oknie docelowym. Raport target/tabs.* zawiera
+tryb, motyw, rozmiary, liczby kart oraz identyfikatory przeniesień.
+
+Testy Rust i kompilacja macOS oraz symulacja DOM dla pięciu motywów
+przeszły. Do weryfikacji graficznej na macOS i Windows pozostają przyciski,
+chwytanie okna, wysokość arkusza, zmiana szerokości i motywu oraz przesuwanie
+kart między oknami o różnych szerokościach. Testować na danych roboczych.
+Zakończenie aplikacji nadal nie chroni wszystkich niezapisanych zmian.
+
+Zadanie 44 — otwarcie dokumentu w karcie powodowało fałszywy alarm
+o zablokowanym oknie. Po udanym dodaniu karty tabs.rs potwierdza adres
+w źródłowym WebView. sheet-state.js zamyka tylko odpowiadający mu alert
+bez oczekującego Future. Sprawdzić powrót do karty źródłowej po otwarciu.
+
+### Zadanie 45 — niezapisane zmiany przy zamykaniu w Lab
+
+lab/examples/tabs.rs oraz tabs/close.rs obsługują zamykanie karty, okna
+i polecenie Zakończ w menu aplikacji macOS. W lab/examples/tabs.html krzyżyk
+karty dotyczy jednego dokumentu, kontrolka okna wszystkich jego kart.
+tabs/close-sheet.js odczytuje stan arkusza i wywołuje zapis klienta przez
+model #backstage. Zapisz dotyczy bieżącej karty. Zapisz wszystkie pojawia się
+od dwóch dokumentów do rozpatrzenia i zapisuje po kolei pozostałe zmienione
+dokumenty w zakresie polecenia. Odrzuć dotyczy jednej karty. Anuluj wycofuje
+zamknięcie, także poprzednie decyzje o odrzuceniu, ale nie cofa zapisu na dysk.
+Przy braku ścieżki wymagany jest wybór miejsca zapisu. Niepotwierdzone
+pobranie pliku nie pozwala zamknąć karty przez zapis.
+
+Testy lab/tests/close_tabs.rs symulują decyzje i odpowiedzi WebView.
+Test ręczny z dwiema zmienionymi kartami i drugim oknem: Odrzuć, Anuluj,
+sprawdzić zawartość obu. Następnie Zapisz wszystkie, wybrać dwa różne pliki
+.omv przez Ten komputer, otworzyć ponownie i sprawdzić dane. Drugie okno
+ma pozostać otwarte. Osobno sprawdzić anulowanie Zapisz jako i ⌘Q.
+
+### Zadanie 46 — przekazanie kart Lab do testu Windows WebView2
+
+Stan macOS po zadaniach 41–45. Test transfer zakończył się PASS 40.
+Użytkownik potwierdził odłączanie i ponowne łączenie karty z analizami,
+zachowanie wyników, zniknięcie fałszywego alertu, zamykanie okna i skrótem,
+zapis pojedynczy i zbiorczy, odrzucanie kolejnych zmian i oba warianty
+anulowania. W logach tryb Papier przełączał się przy 5/6 kartach na szerokości
+1080. Pełny przegląd wizualny pięciu motywów pozostaje otwarty.
+
+Instrukcja lab/WINDOWS.md zastępuje dla tego testu wcześniejszy ZIP.
+lab/tauri.conf.json używa platform/app-icon.ico z repozytorium. Przykłady
+transfer i tabs dobierają styl WebView2 na Windows. Zweryfikować na PC
+kompilację, transfer i rzeczywiste zachowanie okien oraz zapisu. Pomiary
+wydajności, instalator i modyfikacje kanałów wydań pozostają poza zakresem.

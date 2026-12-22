@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="pl">
+<meta charset="utf-8">
+<style>
+*{box-sizing:border-box}
+:root{--accent:#832034;--bg:#eae6e4;--square:#d6cfcc;--radius:6px;--left:88px;--ink:#494442}
+:root[data-tone=classic]{--bg:#e6e6e6;--square:#ccc;--radius:2px}
+:root[data-tone=dim]{--bg:#726e6b;--square:#e6e4e1;--ink:white}
+:root[data-tone=steinhaus]{--bg:#ede9e6;--square:#dcd2ce;--radius:5px}
+:root[data-tone=academia]{--bg:#f1eada;--square:#e1d9cb;--radius:12px}
+:root[data-os=windows]{--left:8px}
+html,body{height:100%;margin:0;overflow:hidden}
+body{background:var(--bg);color:var(--ink);font:12px system-ui;user-select:none;-webkit-user-select:none;display:flex;align-items:center;padding-left:var(--left)}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;padding:0;border-radius:var(--radius)}
+button:hover{background:#ffffff50}
+button:focus-visible{outline:2px solid #e6ac41;outline-offset:-2px}
+nav{display:flex;align-items:center;min-width:0;height:100%;overflow-x:auto;scrollbar-width:none;overscroll-behavior:none}
+nav::-webkit-scrollbar{display:none}
+.tab{display:flex;align-items:center;position:relative;flex:none;height:calc(100% - 4px);border-radius:var(--radius);margin-right:3px}
+.tab[aria-selected=true]{background:white;color:var(--accent);font-weight:600}
+[data-tone=steinhaus] .tab[aria-selected=true]::after{content:'';position:absolute;bottom:-2px;left:6px;right:6px;height:2px;background:#e6ac41}
+.pick{display:flex;cursor:grab;height:100%;align-items:center;touch-action:none;padding:0 4px;min-width:0;flex:1}
+.pick>*{pointer-events:none}
+.num{position:relative;flex:none;width:19px;height:19px;line-height:19px;background:var(--square);color:#403937;border-radius:5px;font-weight:650;font-size:11px}
+[data-tone=classic] .num{border-radius:2px}
+[aria-selected=true] .num{background:var(--accent);color:white}
+.dirty .num::after{content:'';position:absolute;top:-2px;right:-2px;width:6px;height:6px;border-radius:50%;border:1.5px solid white;background:var(--accent)}
+.name{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin:0 5px 0 7px}
+.compact .tab[aria-selected=false] .name{display:none}
+#close{flex:none;width:22px;height:21px;font-size:16px;margin-right:3px}
+#close:hover{background:#ece0e3}
+#add{flex:none;width:30px;font-size:20px}
+#grip{height:100%;min-width:58px;flex:1;display:flex;align-items:center;justify-content:flex-end;padding:0 12px;font-weight:650;white-space:nowrap}
+[data-tone=academia] #grip,[data-tone=steinhaus] #grip{font-size:0}
+#controls{display:none;height:100%}
+[data-os=windows] #controls{display:flex}
+#controls button{width:44px;font-size:15px;border-radius:0}
+#quit:hover{background:#c42b1c;color:white}
+.drag{opacity:.6;background:white;color:#832034}
+#hint,#ask{position:fixed;inset:0;display:none;align-items:center;justify-content:center;z-index:3;white-space:nowrap;padding-left:var(--left)}
+#hint{pointer-events:none;background:#76203d;color:white}
+#ask{background:white;color:#333}
+#ask button{padding:3px 10px;margin-left:8px;background:#eee}
+</style>
+<nav role="tablist" aria-label="Dokumenty"></nav>
+<button id="add" title="Nowy arkusz">+</button>
+<div id="grip">LOS-stat Lab</div>
+<div id="controls"><button id="min" title="Minimalizuj">−</button><button id="max" title="Maksymalizuj lub przywróć">□</button><button id="quit" title="Zamknij kartę">×</button></div>
+<div id="hint">Upuść na pasku innego okna lub poza paskiem</div>
+<div id="ask">Nie można sprawdzić stanu karty. Spróbuj ponownie.<button id="cancel">OK</button></div>
+<script>
+const $ = s=>document.querySelector(s);
+const nav=$('nav'),root=document.documentElement;
+let seq=0,active,drag,last;
+function send(...parts){document.title=[++seq,...parts].join('/')}
+function widths(space,count){
+    // Full tabs fit down to 145px. Compact mode keeps a single wide tab.
+    const compact=count>1 && space<count*145;
+    const wide=compact ? Math.min(205,Math.max(145,space-30*(count-1))) : Math.min(200,Math.floor(space/count));
+    return {compact,wide};
+}
+function fit(){
+    if(!last||drag||!nav.children.length)return;
+    const space=innerWidth-nav.offsetLeft-$('#controls').offsetWidth-$('#add').offsetWidth-110;
+    const {compact,wide}=widths(space,nav.children.length);
+    nav.classList.toggle('compact',compact);
+    for(const tab of nav.children){
+        const selected=tab.getAttribute('aria-selected')==='true';
+        tab.style.width=((compact&&!selected?30:wide)-3)+'px';
+    }
+    const current=nav.querySelector('[aria-selected=true]');
+    if(current)current.scrollIntoView({block:'nearest',inline:'nearest'});
+}
+let previousReport;
+function layoutReport(){
+    const report=['layout',root.dataset.tone,nav.classList.contains('compact')?'compact':'full',
+                  'tabs='+nav.children.length,'height='+innerHeight].join(' ');
+    if(!active||previousReport===report)return '';
+    previousReport=report;
+    return report+' width='+innerWidth;
+}
+function insertion(x){
+    const tabs=[...nav.children];
+    const index=tabs.findIndex(tab=>{
+        const r=tab.getBoundingClientRect();
+        return x<r.left+r.width/2;
+    });
+    return index<0?tabs.length:index;
+}
+function render(id,items,tone,os){
+ last=[id,items,tone,os];
+ if(drag)return;
+ root.dataset.tone=tone;root.dataset.os=os;
+
+ active=id;
+ nav.replaceChildren(...items.map(([key,name,dirty],i)=>{
+    const tab=document.createElement('div'),b=document.createElement('button');
+    tab.className='tab'+(dirty?' dirty':'');
+    tab.setAttribute('role','tab');tab.setAttribute('aria-selected',key===id);
+    b.className='pick';b.title=name+(dirty?' • Niezapisane zmiany':'');
+    b.setAttribute('aria-label',b.title);
+    const num=document.createElement('span'),label=document.createElement('span');
+    num.className='num';num.textContent=i+1;
+    label.className='name';label.textContent=name;
+    b.append(num,label);tab.append(b);
+    if(key===id){
+        const close=document.createElement('button');
+        close.id='close';close.title='Zamknij kartę';close.textContent='×';
+        close.onclick=ask;tab.append(close);
+    }
+    b.onpointerdown=e=>{
+        if(e.button!==0||drag)return;
+        b.setPointerCapture(e.pointerId);
+        drag={key,x:e.clientX,y:e.clientY};
+    };
+    b.onpointermove=e=>{
+        if(drag?.key!==key||Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<7)return;
+        drag.moved=true;
+        const dx=e.clientX-drag.x;
+        b.style.transform='translateX('+dx+'px)';
+        b.style.zIndex=1;b.classList.add('drag');
+        $('#hint').style.display=e.clientY>=innerHeight||e.clientY<0?'flex':'none';
+    };
+    b.onpointerup=e=>{
+        if(drag?.key!==key)return;
+        if(drag.moved||Math.hypot(e.clientX-drag.x,e.clientY-drag.y)>=7)send('drop',key,e.clientX,e.clientY);
+        else send('select',key);
+        reset();
+    };
+    b.onpointercancel=b.onlostpointercapture=()=>{if(drag?.key===key)reset()};
+    b.onclick=e=>{if(!e.detail)send('select',key)};
+    return tab;
+ }));
+ fit();
+}
+function reset(){drag=null;$('#hint').style.display='none';render(...last)}
+function ask(){if(active)send('close',active)}
+function closeUnavailable(){$('#ask').style.display='flex'}
+$('#add').onclick=()=>send('new');
+$('#cancel').onclick=()=>$('#ask').style.display='none';
+$('#min').onclick=()=>send('min');
+$('#max').onclick=()=>send('max');
+$('#quit').title='Zamknij okno';$('#quit').onclick=()=>send('window');
+$('#grip').onmousedown=e=>{if(e.button===0)send(e.detail===2?'max':'move')};
+window.onkeydown=e=>{if(e.key==='Escape'){if(drag)reset();$('#cancel').click()}};
+window.onresize=fit;
+nav.onwheel=e=>{if(Math.abs(e.deltaY)>Math.abs(e.deltaX))nav.scrollLeft+=e.deltaY};
+send('ready');
+</script>
+</html>

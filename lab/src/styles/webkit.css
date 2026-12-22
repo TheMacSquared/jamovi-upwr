@@ -1,0 +1,24 @@
+/* WebKit uses autonomous elements instead of native border-box buttons. */
+[data-ui-style="a"] .jmv-ribbon-body jmv-ribbon-button {
+    box-sizing: border-box;
+}
+
+/* Edit has two 24px rows. Center both background images and inline SVGs. */
+[data-ui-style="a"] .jmv-ribbon-body jmv-ribbon-button.jmv-ribbon-button-size-small[data-name^="text"] {
+    height: 24px;
+    align-items: center;
+    justify-content: center;
+}
+
+[data-ui-style="a"] .jmv-ribbon-body jmv-ribbon-button.jmv-ribbon-button-size-small[data-name^="text"] > .jmv-ribbon-button-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background-position: center;
+}
+
+[data-ui-style="a"] .jmv-ribbon-body jmv-ribbon-button.jmv-ribbon-button-size-small[data-name^="text"] > .jmv-ribbon-button-icon svg {
+    display: block;
+    margin: 0;
+    flex-shrink: 0;
+}
