@@ -29,7 +29,8 @@ pytanie Autorecenzji o niezależność pomiarów w ANOVA.
   kolejność, wyciągnąć do nowego okna albo dołączyć do innego. Dane, wyniki
   i historia cofania zostają. Przy zamykaniu program pyta o każdy
   niezapisany dokument (Zapisz, Zapisz wszystkie, Odrzuć, Anuluj). Próby
-  automatyczne na obu systemach przeszły, próby ręczne trwają.
+  automatyczne na obu systemach i ręczne na Windows przeszły. Na macOS
+  ostatnie poprawki czekają jeszcze na próbę.
 - Granica między danymi a wynikami zachowuje stałą proporcję przy zmianie
   szerokości okna. Wcześniej panel danych miał stałą szerokość.
 - Dokument zapisany w trakcie obliczeń po otwarciu przelicza niedokończone
