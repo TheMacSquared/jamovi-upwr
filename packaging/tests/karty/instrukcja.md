@@ -54,7 +54,7 @@ właściciela wypchnij do GitHuba. Testuj wersję latest, nie Lab.
    powershell -ExecutionPolicy Bypass -File packaging\tests\karty\test-karty.ps1
    ```
 
-   Sukces: `KONTROLE 82/82`, `0 BŁĘDÓW` i kod wyjścia 0. Wyniki jak na macOS,
+   Sukces: `KONTROLE 82/82`, `0 BŁĘDÓW` i kod wyjścia testu 0. Wyniki jak na macOS,
    w `packaging/build/karty/wyniki-<data>/`. Na Windows serwer używa zwykłych
    ustawień użytkownika, więc lista ostatnich plików się zmieni. Program do prób
    ręcznych otwiera przełącznik `-Recznie`.

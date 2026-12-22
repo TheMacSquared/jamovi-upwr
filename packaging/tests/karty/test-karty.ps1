@@ -56,6 +56,12 @@ $Process = Start-Process $Exe -PassThru -RedirectStandardOutput "$Out\program.lo
 $null = $Process.Handle    # bez tego ExitCode bywa pusty
 $Process.WaitForExit()
 Remove-Item Env:LOS_KARTY_WYNIKI
-Write-Host "Kod wyjscia: $($Process.ExitCode)"
+Write-Host "Kod wyjscia programu: $($Process.ExitCode)"
 if (Test-Path "$Out\wynik.log") { Get-Content "$Out\wynik.log" -Encoding UTF8 }
-exit $Process.ExitCode
+# program konczy sie kodem 0 takze przy nieudanych sprawdzeniach
+$Code = $Process.ExitCode
+$Failed = 1
+if (Test-Path "$Out\wynik.json") { $Failed = ([System.IO.File]::ReadAllText("$Out\wynik.json") | ConvertFrom-Json).failed }
+if ($Code -eq 0 -and $Failed -ne 0) { $Code = 1 }
+Write-Host "Kod wyjscia testu: $Code"
+exit $Code

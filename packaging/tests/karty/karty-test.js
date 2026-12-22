@@ -6,7 +6,7 @@
 // gesture: the mouse button held across windows, the native window buttons and
 // the native menu (instrukcja.md lists what to try by hand).
 
-const { app, BaseWindow } = require('electron');
+const { app, BaseWindow, screen } = require('electron');
 const fs = require('fs');
 const path = require('path');
 
@@ -211,7 +211,33 @@ const snapshot = (id) => page(id, COMMON + `
         scroll: Math.max(0, ...[ ...table.querySelectorAll('*') ].map((x) => x.scrollTop)),
         split: getComputedStyle(document.querySelector('#main-view')).gridTemplateColumns,
         analyses: [ ...instance._analyses ].length,
+        page: [ innerWidth, innerHeight, devicePixelRatio ],
     });`);
+
+const geometry = (id) => {
+    const { win } = tabs._locate(id).group;
+    const { scaleFactor, workArea } = screen.getDisplayMatching(win.getBounds());
+    return { bounds: win.getBounds(), normal: win.getNormalBounds(), content: win.getContentSize(), scaleFactor, workArea };
+};
+
+// The document must be the same in everything. Only the panes may differ, by the
+// rounding of a window's size to whole pixels (windows, scales such as 125%):
+// up to 2 units each, and only if the page itself is that close in size and
+// 'rounding' is given. Whatever differs is logged
+const ROUNDING = 2;
+async function same(id, before, name, { rounding = false } = {}) {
+    const a = JSON.parse(before);
+    const b = JSON.parse(await snapshot(id));
+    const differing = Object.keys(a).filter((key) => JSON.stringify(a[key]) !== JSON.stringify(b[key]));
+    for (const key of differing)
+        log(`      różnica: ${ key } ${ JSON.stringify(a[key]) } → ${ JSON.stringify(b[key]) }`);
+    if (differing.length > 0)
+        log(`      okno: ${ JSON.stringify(geometry(id)) }`);
+    const near = (x, y) => x.length === y.length && x.every((v, i) => Math.abs(v - y[i]) <= ROUNDING);
+    const columns = (state) => state.split.split(' ').map(parseFloat);
+    const excused = rounding && near(a.page, b.page) && near(columns(a), columns(b)) ? [ 'split', 'page' ] : [ 'page' ];
+    check(differing.every((key) => excused.includes(key)), name);
+}
 
 // clicks and drags go through the page of the bar, as from a mouse. Only the
 // position on the screen, which electron takes from the system, is supplied
@@ -260,6 +286,7 @@ async function testDocuments(first, second, home) {
     tabs._select(home, second);
     check(await hasMean(second, 25), 'średnia drugiego dokumentu 25');
     const before = await snapshot(second);
+    log(`      okno przed: ${ JSON.stringify(geometry(second)) }`);
 
     await gesture(home, first);
     check(home.active === first, 'kliknięcie przełącza kartę');
@@ -275,14 +302,14 @@ async function testDocuments(first, second, home) {
     await gesture(home, second, { x: bounds.x + 400, y: bounds.y + 400 });
     const own = tabs._locate(second).group;
     check(own !== home && own.tabs.length === 1, 'wyciągnięcie poza pasek tworzy okno');
-    check(await snapshot(second) === before, 'dane, zaznaczenie, przewinięcie i podział bez zmian po wyciągnięciu');
+    await same(second, before, 'dane, zaznaczenie, przewinięcie i podział bez zmian po wyciągnięciu', { rounding: true });
     check(contents(second).isFocused(), 'dokument w nowym oknie ma fokus klawiatury');
     const focused = BaseWindow.getFocusedWindow();
     console.log(`[fokus] okno ${ focused === own.win ? 'nowe' : focused ? 'inne' : 'żadne' }, pasek ${ own.bar.webContents.isFocused() }, dokument ${ contents(second).isFocused() }`);
 
     await gesture(own, second, { x: bounds.x + 300, y: bounds.y + 12 });
     check(tabs._locate(second).group === home && ! tabs.groups.includes(own), 'upuszczenie na pasku łączy i zamyka puste okno');
-    check(await snapshot(second) === before, 'dane, zaznaczenie, przewinięcie i podział bez zmian po powrocie');
+    await same(second, before, 'dane, zaznaczenie, przewinięcie i podział bez zmian po powrocie');
     check(await hasMean(first, 5) && await hasMean(second, 25), 'obie średnie zachowane');
 
     await page(first, COMMON + `await write('100', 0, 0);`);
@@ -479,12 +506,14 @@ async function testReopening({ control, files }) {
         analysis.setOptions({ vars: [ model.attributes.columns[0].name ] });`);
     await delay(3000);
     const before = await snapshot(source);
+    log(`      okno przed: ${ JSON.stringify(geometry(source)) }`);
     const own = tabs.detach(source, { x: 500, y: 400 });
     await delay(300);
-    check(await snapshot(source) === before, 'plik .omv z dodaną analizą przeniesiony bez zmian');
+    await same(source, before, 'plik .omv z dodaną analizą przeniesiony bez zmian', { rounding: true });
     tabs.move(source, group, 0);
     await delay(300);
-    check(await snapshot(source) === before && ! tabs.groups.includes(own), 'plik .omv wraca bez zmian');
+    await same(source, before, 'plik .omv wraca bez zmian');
+    check( ! tabs.groups.includes(own), 'okno po przeniesionym pliku zamknięte');
     return source;
 }
 
@@ -506,6 +535,9 @@ async function testQuit(source) {
 
 (async () => {
     log(`Electron ${ process.versions.electron }, ${ process.platform } ${ process.arch }, ${ new Date().toISOString() }`);
+    await app.whenReady();
+    for (const { bounds, workArea, scaleFactor } of screen.getAllDisplays())
+        log(`      ekran: ${ JSON.stringify({ bounds, workArea, scaleFactor }) }`);
     const deadline = setTimeout(() => { log('BŁĄD  przekroczony czas 10 minut'); app.exit(3); }, 600000);
     deadline.unref();
     try {

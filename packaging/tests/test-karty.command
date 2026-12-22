@@ -17,10 +17,13 @@ if [ "${1:-}" != --recznie ]; then
     cp "$work/wersja" "$LOS_KARTY_WYNIKI/"
     echo "Nie używaj klawiatury ani myszy w oknach testu. Wyniki: $LOS_KARTY_WYNIKI"
     "$app/Contents/MacOS/LOS-stat" > "$LOS_KARTY_WYNIKI/program.log" 2>&1
-    echo "Kod wyjścia: $?" | tee -a "$LOS_KARTY_WYNIKI/wynik.log"
+    code=$?
+    # program kończy się kodem 0 także przy nieudanych sprawdzeniach
+    if [ $code = 0 ] && ! grep -q '"failed":0}' "$LOS_KARTY_WYNIKI/wynik.json" 2>/dev/null; then code=1; fi
+    echo "Kod wyjścia testu: $code" | tee -a "$LOS_KARTY_WYNIKI/wynik.log"
     cat "$LOS_KARTY_WYNIKI/wynik.log"
     unset LOS_KARTY_WYNIKI
     read -r -p "Otworzyć program do prób ręcznych? [t/N] " reply
-    [ "$reply" = t ] || exit 0
+    [ "$reply" = t ] || exit $code
 fi
 "$app/Contents/MacOS/LOS-stat" > "$work/recznie.log" 2>&1
