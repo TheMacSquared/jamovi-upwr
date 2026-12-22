@@ -1561,6 +1561,11 @@ do latest.
 - Nieudany zapis na plik „tylko do odczytu” usuwa plik tymczasowy także na
   Windows, a błąd sprzątania trafia do logu i nie zastępuje przyczyny błędu
   zapisu (2026-12-22, zgoda właściciela na zmianę w `server/`).
+- Zapis nie czeka na trwające obliczenia. Niedokończona analiza dostaje w `.omv`
+  status `INITED` i przelicza się po otwarciu (`Analysis.unfinished`), bo
+  wcześniej stary albo pusty wynik wyglądał na gotowy. Otwarcie nie oznacza
+  dokumentu jako zmienionego. Analizy z dowolnym kodem nie uruchamiają się same
+  (2026-12-22, zgoda właściciela; `test_save_unfinished_analysis.py`).
 - Kopie zmienionych i nowych dokumentów domyślnie co 5 minut oraz przy kończeniu
   sesji, oddzielne od zwykłego zapisu, dostępne przez `{{Recovery}}`.
 - Wolumen `jupwr-recovery` przechowuje kopie Dockera; nie umieszczaj w nim danych
