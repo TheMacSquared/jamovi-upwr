@@ -556,7 +556,7 @@ class TabManager {
     // Sends a request to a document. Resolves undefined when there's no answer
     _request(tab, type, args, timeout) {
         const { webContents } = tab.view;
-        if (webContents.isDestroyed() || webContents.isCrashed())
+        if ( ! webContents || webContents.isDestroyed() || webContents.isCrashed())
             return Promise.resolve(undefined);
         const requestId = ++this._serial;
         return new Promise((resolve) => {
@@ -603,8 +603,9 @@ class TabManager {
 
             release: (id) => {
                 const found = this._locate(id);
-                if (found && ! found.tab.view.webContents.isDestroyed())
-                    found.tab.view.webContents.send('document-request', { type: 'close-release' });
+                const webContents = found && found.tab.view.webContents;  // undefined once destroyed
+                if (webContents && ! webContents.isDestroyed())
+                    webContents.send('document-request', { type: 'close-release' });
             },
 
             state: async (id) => {

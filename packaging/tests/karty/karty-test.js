@@ -223,17 +223,32 @@ async function gesture(group, id, to) {
     const { x, y } = group.win.getContentBounds();
     const point = to ? { x: to.x - x, y: to.y - y } : from;
     tabs._cursor = () => to || { x: x + from.x, y: y + from.y };
-    const send = (type, p) => webContents.sendInputEvent({ type, x: Math.round(p.x), y: Math.round(p.y), button: 'left', clickCount: 1 });
+    // a move without the button held ends the drag, as if the mouse had been
+    // released outside the window
+    const send = (type, p, held = false) => webContents.sendInputEvent({
+        type, x: Math.round(p.x), y: Math.round(p.y), button: 'left', clickCount: 1,
+        modifiers: held ? [ 'leftButtonDown' ] : [],
+    });
+    await webContents.executeJavaScript(`(() => {
+        window.testEvents = [];
+        if ( ! window.testListening) {
+            window.testListening = true;
+            for (const type of [ 'pointerdown', 'pointermove', 'pointerup', 'lostpointercapture', 'pointercancel' ])
+                document.addEventListener(type, (e) => testEvents.push(type + ':' + e.buttons + '@' + e.clientX + ',' + e.clientY), true);
+        }
+    })()`);
     send('mouseMove', from);
-    send('mouseDown', from);
+    send('mouseDown', from, true);
     if (to) {
-        send('mouseMove', { x: (from.x + point.x) / 2, y: (from.y + point.y) / 2 });
+        send('mouseMove', { x: (from.x + point.x) / 2, y: (from.y + point.y) / 2 }, true);
         await delay(60);
-        send('mouseMove', point);
+        send('mouseMove', point, true);
         await delay(60);
     }
     send('mouseUp', point);
     await delay(500);
+    if ( ! webContents.isDestroyed())
+        console.log(`[gest] ${ await withTimeout(webContents.executeJavaScript('testEvents.join(" ")'), 2000).catch(String) }`);
 }
 
 async function testDocuments(first, second, home) {
@@ -362,6 +377,7 @@ async function testClosing(first, second, home) {
     check(JSON.parse(await snapshot(first)).cells[0] === 2, 'odrzucona wcześniej karta ma swoje dane');
     check( ! await page(first, 'return document.body.inert'), 'odrzucona wcześniej karta daje się edytować');
 
+    tabs._select(home, first);  // the active tab is asked about first
     home.win.close();
     await question(first);
     await answer(first, 'all');
