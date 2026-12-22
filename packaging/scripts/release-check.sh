@@ -104,6 +104,20 @@ for key in $(git config -f .gitmodules --name-only --get-regexp '^submodule\..*\
         || bad "submoduł $path: ${ptr:0:8} nie leży na origin/$sbranch"
 done
 
+# A larger main commit may include the whole stable addition but have a
+# different patch-id. Check the reverse patch against HEAD, never local edits.
+addition_in_head() (
+    local c="$1" tmp
+    git diff --numstat --no-renames "$c^" "$c" |
+        awk '$1 !~ /^[1-9][0-9]*$/ || $2 != "0" {exit 1} END {if (!NR) exit 1}' || return 1
+    tmp=$(mktemp -d) || return 1
+    trap 'rm -f "$tmp/index" "$tmp/index.lock"; rmdir "$tmp"' EXIT
+    export GIT_INDEX_FILE="$tmp/index"
+    git read-tree HEAD || return 1
+    git diff --no-ext-diff --no-textconv --no-renames "$c^" "$c" |
+        git apply --cached --reverse --check 2>/dev/null
+)
+
 # na main: commity z najnowszej release/* bez odpowiednika (ten sam patch albo cherry-pick -x)
 # i bez linii „Tylko-stable:” (commity zmieniające tylko pliki wydania linii pomijane)
 if [ "$BRANCH" = main ] && [ -n "$RELEASES" ]; then
@@ -125,6 +139,10 @@ if [ "$BRANCH" = main ] && [ -n "$RELEASES" ]; then
         # (patch-id się różni, gdy przy przenoszeniu rozwiązano konflikt)
         src="$(echo "$body" | grep -oE 'cherry picked from commit [0-9a-f]{7,40}' | awk '{print $5}' | tail -1)"
         [ -n "$src" ] && git merge-base --is-ancestor "$src" HEAD 2>/dev/null && continue
+        if addition_in_head "$c"; then
+            ok "pełna treść poprawki ${c:0:8} obecna w HEAD"
+            continue
+        fi
         missing="$missing ${c:0:8}"
     done
     [ -z "$missing" ] && ok "poprawki z $rel przeniesione na main" \

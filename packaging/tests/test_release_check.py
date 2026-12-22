@@ -60,6 +60,35 @@ class ReleaseCheckTests(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
         self.assertNotEqual(self.run_check().returncode, 0)
 
+    def test_stable_addition_in_larger_commit_requires_complete_head(self):
+        def git(*args):
+            subprocess.run(["git", "-c", "user.name=test", "-c", "user.email=test@example.com",
+                            *args], cwd=self.root, check=True, capture_output=True)
+
+        path = self.root / "example.txt"
+        path.write_text("before\nafter\n")
+        git("add", ".")
+        git("commit", "-m", "base")
+        git("checkout", "-b", "stable")
+        full = "before\nfirst\nsecond\nafter\n"
+        path.write_text(full)
+        git("commit", "-am", "stable addition")
+        git("update-ref", "refs/remotes/origin/release/1.0", "HEAD")
+        git("checkout", "main")
+        path.write_text(full.replace("second\n", ""))
+        git("commit", "-am", "partial")
+        path.write_text(full)
+        git("add", ".")
+        result = self.run_check("--metadata-only")
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("bez odpowiednika", result.stdout)
+        (self.root / "extra.txt").write_text("extra")
+        git("add", ".")
+        git("commit", "-m", "complete and unrelated change")
+        result = self.run_check("--metadata-only")
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn("obecna w HEAD", result.stdout)
+
     def test_docker_version_is_mandatory(self):
         self.replace("docker-compose.yaml", "image: los-stat/los-stat:", "image: jupwr/wrong:")
         self.assertNotEqual(self.run_check("--metadata-only").returncode, 0)

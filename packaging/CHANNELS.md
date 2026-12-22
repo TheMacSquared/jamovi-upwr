@@ -143,6 +143,9 @@ Obraz latest to `los-stat/los-stat:<wersja>`. Dokumenty testowe są w `~/Develop
   (utrata lub zepsucie danych, awaria aplikacji, błędne wyniki). Poprawka zrobiona
   na stable idzie na `main` tak samo. `-x` zostawia w opisie
   „(cherry picked from commit …)”, po którym `release-check.sh` rozpoznaje przeniesienie.
+  Jeśli stable wyłącznie dodaje linie, a na main te same linie weszły w większym
+  commicie, skrypt sprawdza też, czy całą łatkę można odwrócić w tymczasowym
+  indeksie z HEAD. Zmiany lokalne i częściowe przeniesienie nie wystarczą.
 - Commit, który z założenia dotyczy tylko stable (np. `.gitmodules`), dostaje
   w opisie linię `Tylko-stable: <powód>`. Commity zmieniające wyłącznie pliki
   wydania (CHANGELOG.md, wersja jUPWR w `jupwr.ts`/`docker-compose.yaml`/`LOS-stat.nsi`,
