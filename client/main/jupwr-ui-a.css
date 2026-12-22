@@ -825,16 +825,6 @@
     height: 0;
 }
 
-[data-ui-style="a"] .jupwr-write-button {
-    border-color: var(--jupwr-bordo);
-    color: var(--jupwr-bordo);
-}
-
-[data-ui-style="a"] .jupwr-write-button.active {
-    background-color: var(--jupwr-bordo);
-    color: white;
-}
-
 /* dimmed tone (uistyle.ts 'a-dim', tokens in common/jupwr-colors.css): the
    ribbon in light grey, the cards outlined against the warm grey ground */
 

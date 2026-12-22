@@ -25,10 +25,6 @@
         color: var(--jupwr-bordo);
     }
 
-    & .jupwr-write-button.active {
-        color: white;
-    }
-
     & .jmv-column-header:not(.highlighted):not(:hover),
     & .jmv-row-header-cell:not(.highlighted):not(:hover) {
         background-color: var(--jupwr-warm-surface);

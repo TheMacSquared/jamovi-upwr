@@ -13,6 +13,9 @@ zgodności modułów opcjonalnych: [`packaging/MODULES.md`](packaging/MODULES.md
   całego spisu, aby dopisać wniosek.
 - Notatnik: pod tytułem w spisie widać zmienne użyte w analizie, co pozwala
   odróżnić analizy tego samego typu.
+- Z nagłówka Wyników usunięto przycisk „Pisz w wynikach”. Wnioski dopisuje
+  się w Notatniku, a pisanie i formatowanie bezpośrednio w wynikach
+  pozostaje w zakładce Edytuj oraz po kliknięciu pola pod analizą.
 
 ## 1.6.0 — 2026-12-21 (linia latest, jamovi 28.17 z poprawkami z 28.18–28.19)
 

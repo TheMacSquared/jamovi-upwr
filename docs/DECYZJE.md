@@ -1358,6 +1358,8 @@ Stan wdrożenia (2026-11-29, 1.5.0):
   Przeniesienie innej analizy zwija opcje, szkic zostaje.
   Pod tytułem są zmienne z opcji analizy (`getAssignedColumns` bez kolumn
   wynikowych), w jednym wierszu; pełna lista w podpowiedzi.
+- 2026-12-22: przycisk „Pisz w wynikach” usunięty jako powielający Notatnik
+  i zakładkę Edytuj. Pole „+ dopisz tekst” pod analizą i tryb Edytuj zostają.
   Tworzenie analiz i zmiana ich ustawień pozostają w widoku standardowym.
   Przewodnik wycofano.
 - Dane symulowane i instrukcja testu w `packaging/tests/manual/los-demo*`.

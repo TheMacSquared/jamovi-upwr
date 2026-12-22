@@ -9,14 +9,14 @@ import './panel.css';
 
 export function installReview(instance: Instance, ribbon: RibbonView, results: ResultsView) {
     const reviewButton = h('button', { type: 'button', class: 'jupwr-card-button los-review-toggle' }, 'Autorecenzja');
-    const write = document.querySelector('#results .jupwr-write-button')!;
+    const firstAction = document.querySelector('#results .jupwr-card-header .jupwr-card-button')!;
     const showReview = setupReview(instance, results, reviewButton);
     // Classic has no results header, so keep the action next to Help.
     const placeReview = () => {
         if (document.documentElement.dataset.uiStyle === 'classic')
             ribbon.$header.querySelector('.jmv-ribbon-help')!.before(reviewButton);
         else
-            write.before(reviewButton);
+            firstAction.before(reviewButton);
     };
     placeReview();
     new MutationObserver(placeReview).observe(document.documentElement, { attributeFilter: ['data-ui-style'] });
