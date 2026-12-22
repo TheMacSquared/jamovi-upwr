@@ -2,7 +2,7 @@
 
 ## Dla agenta na PC
 
-Uruchom i przetestuj **przykład tabs** z gałęzi `codex/lab` w interaktywnej sesji Windows x64. Użyj natywnego PowerShella i WebView2. WSL może obsługiwać serwer. Nie uruchamiaj w nim klienta Tauri. Zwykłe `cargo run` uruchamia inny program. Pomiń poprzedni ZIP, benchmarki, instalator i backend natywny Windows. Nie zmieniaj latest, stable, serwera ani silnika. Testuj wyłącznie na fikcyjnych danych i nowych plikach.
+Uruchom i przetestuj **przykład tabs** z gałęzi `lab/tauri` w interaktywnej sesji Windows x64. Użyj natywnego PowerShella i WebView2. WSL może obsługiwać serwer. Nie uruchamiaj w nim klienta Tauri. Zwykłe `cargo run` uruchamia inny program. Pomiń poprzedni ZIP, benchmarki, instalator i backend natywny Windows. Nie zmieniaj latest, stable, serwera ani silnika. Testuj wyłącznie na fikcyjnych danych i nowych plikach.
 
 Sam sprawdź narzędzia, przygotuj brakujące zależności w granicach uprawnień i wykonaj dostępne testy. Jeśli potrzebna jest zgoda administratora, restart albo ręczne kliknięcie, zapisz stan i podaj użytkownikowi dokładnie ten krok. Nie wyłączaj zabezpieczeń. Po każdym błędzie polecenia zewnętrznego przerwij zależny etap i ustal przyczynę. Nie raportuj sukcesu na podstawie samego uruchomienia procesu.
 
@@ -14,12 +14,12 @@ Wykonaj w jednym oknie PowerShell. Poniższe polecenia tworzą nowy katalog test
 $run = Join-Path $env:USERPROFILE ("los-lab-" + (Get-Date -Format yyyyMMdd-HHmmss))
 New-Item -ItemType Directory -Path $run -ErrorAction Stop | Out-Null
 $repo = Join-Path $run 'repo'
-git clone -c core.autocrlf=false --single-branch --branch codex/lab https://github.com/TheMacSquared/jamovi-upwr.git $repo
+git clone -c core.autocrlf=false --single-branch --branch lab/tauri https://github.com/TheMacSquared/jamovi-upwr.git $repo
 if ($LASTEXITCODE) { throw 'Nie udało się pobrać Lab' }
 Set-Location $repo
 git status -sb
 git rev-parse HEAD
-git rev-parse origin/codex/lab
+git rev-parse origin/lab/tauri
 Get-Content AGENTS.md -Encoding UTF8
 rustc -vV
 cargo --version
