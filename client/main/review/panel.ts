@@ -26,11 +26,12 @@ export function installReview(instance: Instance, ribbon: RibbonView, results: R
 function setupReview(instance: Instance, results: ResultsView, launcher: HTMLButtonElement) {
     const analyses = instance.analyses();
     const panel = h('aside', { id: 'los-review', 'aria-label': 'Autorecenzja' });
-    const close = h('button', { type: 'button', 'aria-label': 'Zamknij autorecenzję' }, '×');
+    const close = h('button', { type: 'button', class: 'los-panel-close', 'aria-label': 'Zamknij autorecenzję' }, '×');
     const select = h('select', { 'aria-label': 'Recenzowana analiza' });
     const content = h('div');
     const status = h('p', { role: 'status' });
-    panel.append(close, h('h2', {}, 'Autorecenzja'), select, content, status);
+    panel.append(h('div', { class: 'los-panel-header' }, h('h2', {}, 'Autorecenzja'), close),
+        h('div', { class: 'los-panel-body' }, select, content, status));
     document.getElementById('main')!.append(panel);
     launcher.setAttribute('aria-controls', panel.id);
     let current: Analysis | undefined;
@@ -71,7 +72,7 @@ function setupReview(instance: Instance, results: ResultsView, launcher: HTMLBut
             return;
         const answers = drafts.get(a) || new Map<string, string>();
         drafts.set(a, answers);
-        const save = h('button', { type: 'button', class: 'save' }, 'Dopisz odpowiedzi do raportu');
+        const save = h('button', { type: 'button', class: 'primary' }, 'Dopisz odpowiedzi do raportu');
         const entries = review.questions.map((question, i) => {
             const key = JSON.stringify([review.subject, question]);
             const input = h('textarea', { rows: '2', placeholder: 'Twoje uzasadnienie…' });

@@ -17,7 +17,9 @@ function button(text: string, action: () => void, style = '') {
 export function setupWorkflows(instance: Instance, ribbon: RibbonView, split: SplitPanel, results: ResultsView,
         reviewButton: HTMLButtonElement, showReview: (open: boolean) => void) {
     const analyses = instance.analyses();
-    const panel = h('aside', { id: 'los-workflow', 'aria-label': 'Tryb pracy' });
+    const body = h('div', { class: 'los-panel-body' });
+    const panel = h('aside', { id: 'los-workflow', 'aria-label': 'Tryb pracy' },
+        h('div', { class: 'los-panel-header' }, h('h2', {}, 'Notatnik')), body);
     split.before(panel);
     const launcher = h('div', { class: 'los-launch', role: 'group', 'aria-label': 'Tryb pracy' });
     const modes = ['', 'Notatnik'];
@@ -62,13 +64,13 @@ export function setupWorkflows(instance: Instance, ribbon: RibbonView, split: Sp
         if (!item)
             return;
         if (top !== undefined)
-            panel.scrollTop += item.getBoundingClientRect().top - top;
-        const view = panel.getBoundingClientRect();
+            body.scrollTop += item.getBoundingClientRect().top - top;
+        const view = body.getBoundingClientRect();
         const box = item.getBoundingClientRect();
         if (box.top < view.top)
-            panel.scrollTop += box.top - view.top;
+            body.scrollTop += box.top - view.top;
         else if (box.bottom > view.bottom)
-            panel.scrollTop += Math.min(box.bottom - view.bottom, box.top - view.top);
+            body.scrollTop += Math.min(box.bottom - view.bottom, box.top - view.top);
     }
 
     function switchMode(next: string) {
@@ -83,7 +85,7 @@ export function setupWorkflows(instance: Instance, ribbon: RibbonView, split: Sp
         items.forEach((item, index) => item.setAttribute('aria-pressed', String(modes[index] === mode)));
         document.body.classList.toggle('los-working', !!mode);
         if (!mode) {
-            panel.replaceChildren();
+            body.replaceChildren();
             split.setMode(previous);
             return;
         }
@@ -155,11 +157,11 @@ export function setupWorkflows(instance: Instance, ribbon: RibbonView, split: Sp
                 if (!select.hasPointerCapture(event.pointerId) || Math.abs(event.clientY - startY) < 4 && !moved)
                     return;
                 moved = true;
-                const bounds = panel.getBoundingClientRect();
+                const bounds = body.getBoundingClientRect();
                 if (event.clientY < bounds.top + 32)
-                    panel.scrollTop -= 14;
+                    body.scrollTop -= 14;
                 if (event.clientY > bounds.bottom - 32)
-                    panel.scrollTop += 14;
+                    body.scrollTop += 14;
                 target?.classList.remove('drop-target');
                 target = document.elementFromPoint(event.clientX, event.clientY)?.closest<HTMLElement>('.los-toc-item') || null;
                 if (target !== item)
@@ -182,7 +184,7 @@ export function setupWorkflows(instance: Instance, ribbon: RibbonView, split: Sp
         row.append(select, move(-1, '↑', 'Przenieś wyżej'), move(1, '↓', 'Przenieś niżej'));
         if (open)
             item.append(details(a));
-        panel.append(item);
+        body.append(item);
     }
 
     function details(a: Analysis) {
@@ -254,7 +256,7 @@ export function setupWorkflows(instance: Instance, ribbon: RibbonView, split: Sp
         if (!mode)
             return;
         updateMarks = [];
-        panel.replaceChildren(h('h2', {}, 'Notatnik'));
+        body.replaceChildren();
         const list = blocks();
         if (current && !list.includes(current)) {
             current = undefined;
@@ -262,12 +264,12 @@ export function setupWorkflows(instance: Instance, ribbon: RibbonView, split: Sp
         }
         current ||= list[0];
         if (!current)
-            panel.append(h('p', {}, 'Wróć do analiz, aby utworzyć pierwszy wynik.'));
+            body.append(h('p', {}, 'Wróć do analiz, aby utworzyć pierwszy wynik.'));
         else {
-            panel.append(h('h3', {}, 'Spis treści'));
+            body.append(h('h3', {}, 'Spis treści'));
             list.forEach((a, i) => entry(a, i, list.length));
         }
-        panel.append(h('hr'), button('Wróć do analiz', () => switchMode('')));
+        body.append(h('hr'), button('Wróć do analiz', () => switchMode('')));
     }
 
     analyses.on('analysisCreated analysisDeleted analysisHeadingChanged', render);

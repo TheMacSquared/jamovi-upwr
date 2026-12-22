@@ -47,6 +47,11 @@ pytanie Autorecenzji o niezależność pomiarów w ANOVA.
 - Notatnik: znak ✎ przy tytule wskazuje analizę ze szkicem, którego nie
   dopisano jeszcze do raportu. Znak ✓ odświeża się od razu po zapisaniu
   tekstu w wynikach.
+- Notatnik i Autorecenzja mają wygląd zgodny z resztą interfejsu w każdej
+  z pięciu skórek: nagłówek jak na kartach opcji i wyników, te same przyciski
+  i pola, a przełącznik **Standardowy / Notatnik** w stylu zakładek. W Akademii
+  napisy przełącznika są teraz czytelne. Tytuł panelu pozostaje widoczny
+  podczas przewijania.
 - Z nagłówka Wyników usunięto przycisk „Pisz w wynikach”. Wnioski dopisuje
   się w Notatniku, a pisanie i formatowanie bezpośrednio w wynikach
   pozostaje w zakładce Edytuj oraz po kliknięciu pola pod analizą.

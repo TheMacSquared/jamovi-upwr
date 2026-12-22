@@ -1363,6 +1363,12 @@ Stan wdrożenia (2026-11-29, 1.5.0):
   Przewodnik wycofano.
 - 2026-12-22: przycisk „Pisz w wynikach” usunięty jako powielający Notatnik
   i zakładkę Edytuj. Pole „+ dopisz tekst” pod analizą i tryb Edytuj zostają.
+- 2026-12-22: wspólny wygląd Notatnika i Autorecenzji w `client/main/workflows.css`.
+  Panel ma stały nagłówek (`.los-panel-header`) i przewijaną treść
+  (`.los-panel-body`). Kolory pochodzą z tokenów `--jupwr-*`. Przełącznik trybu
+  naśladuje zakładki skórki przez zmienne `--los-launch-*`; nowa skórka z innym
+  paskiem zakładek ustawia tylko te zmienne. Aktywny przycisk Autorecenzji ma
+  tło `--jupwr-bordo-tint`, a w skórce Kamień wygląda jak wybrana zakładka.
 - Dane symulowane i instrukcja testu w `packaging/tests/manual/los-demo*`.
   Przykłady otwiera się z Dokumentów. Przełącznik obok Pomocy pozwala jednym kliknięciem
   wybrać tryb Standardowy lub Notatnik. Panele korzystają z kolorów i typografii aktywnej skórki.
