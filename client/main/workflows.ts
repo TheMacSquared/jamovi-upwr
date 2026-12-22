@@ -36,6 +36,11 @@ export function setupWorkflows(instance: Instance, ribbon: RibbonView, split: Sp
     const drafts = new WeakMap<Analysis, string>();
     const blocks = () => analyses.movable();
     const title = (a: Analysis) => a.options?.getHeading() || a.results?.title || a.name;
+    // Tells apart analyses of the same type. Columns created by the analysis are left out.
+    const variables = (a: Analysis): string[] => {
+        const outputs = new Set(a.options?.getAssignedOutputs());
+        return (a.options?.getAssignedColumns() || []).filter(name => name && !outputs.has(name));
+    };
     const note = (a: Analysis) => a.dependents.find(child => child.name === 'empty');
     const hasNote = (a: Analysis) => [a, note(a)].some(item =>
         Object.entries(item?.options?.getValues() || {}).some(([key, value]) =>
@@ -118,6 +123,9 @@ export function setupWorkflows(instance: Instance, ribbon: RibbonView, split: Sp
             const mark = h('span', { title: 'Analiza ma komentarz', 'aria-label': 'Analiza ma komentarz' }, ' ✓');
             select.append(mark);
         }
+        const names = variables(a).join(', ');
+        if (names)
+            select.append(h('span', { class: 'los-toc-variables', title: names }, names));
         const move = (offset: number, icon: string, label: string) => {
             const control = button(icon, () => instance.moveAnalysis(a.id, index + offset));
             control.title = label;

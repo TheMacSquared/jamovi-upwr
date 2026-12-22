@@ -126,9 +126,19 @@ body.los-working #los-workflow {
     content: '▸';
     position: absolute;
     inset-inline-end: 5px;
+    top: 8px;
     color: var(--jupwr-text-muted);
 }
 #los-workflow .los-toc-title[aria-expanded="true"]::after { content: '▾'; }
+#los-workflow .los-toc-variables {
+    display: block;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 0.87em;
+    font-weight: 400;
+    color: var(--jupwr-text-muted);
+}
 #los-workflow .los-toc-details {
     margin: 4px 0 14px;
     padding: 4px 0 4px 12px;

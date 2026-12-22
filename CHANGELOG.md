@@ -11,6 +11,8 @@ zgodności modułów opcjonalnych: [`packaging/MODULES.md`](packaging/MODULES.md
   (zmiana tytułu, wniosek, ustawienia) bezpośrednio pod nim, a ponowne
   kliknięcie je zwija. Przy długim raporcie nie trzeba już przewijać
   całego spisu, aby dopisać wniosek.
+- Notatnik: pod tytułem w spisie widać zmienne użyte w analizie, co pozwala
+  odróżnić analizy tego samego typu.
 
 ## 1.6.0 — 2026-12-21 (linia latest, jamovi 28.17 z poprawkami z 28.18–28.19)
 

@@ -6,8 +6,10 @@ import { setupWorkflows } from '../workflows';
 function analysis(id: number, name: string) {
     const values: Record<string, any> = {};
     return {
-        id, name, isReady: true, dependents: [],
-        options: { getHeading: () => values['results//heading'] || name, getValues: () => values },
+        id, name, isReady: true, dependents: [], columns: [] as string[], outputs: [] as string[],
+        options: { getHeading: () => values['results//heading'] || name, getValues: () => values,
+            getAssignedColumns(): string[] { return list.find(a => a.id === id)!.columns; },
+            getAssignedOutputs(): string[] { return list.find(a => a.id === id)!.outputs; } },
         setOptions: (changes: object) => Object.assign(values, changes),
         annotationChanged: vi.fn(),
         updateHeading: vi.fn(),
@@ -104,6 +106,13 @@ describe('notebook table of contents', () => {
         panel().querySelectorAll<HTMLButtonElement>('[aria-label^="Przenieś wyżej"]')[2].click();
         expect(list.map(a => a.name)).toEqual(['B', 'C', 'A']);
         expect(openItems()).toEqual([]);
+    });
+
+    it('lists the variables of an analysis, without the columns it creates', () => {
+        list[1].columns = ['Plon', 'Odmiana', 'Reszty'];
+        list[1].outputs = ['Reszty'];
+        titles()[1].click();
+        expect(items().map(item => item.querySelector('.los-toc-variables')?.textContent)).toEqual([undefined, 'Plon, Odmiana', undefined]);
     });
 
     it('does not open another analysis when the expanded one is deleted', () => {

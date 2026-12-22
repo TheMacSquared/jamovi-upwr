@@ -37,7 +37,7 @@ na początek lub koniec. Zapisz dokument **.omv**, aby zachować kolejność.
 Wybierz **Notatnik** obok Pomocy. Kliknij tytuł w spisie treści, aby
 przejść do wyniku i rozwinąć pod tytułem pole na wniosek oraz pozostałe
 opcje. Ponowne kliknięcie je zwija. Analizy możesz przeciągać lub przesuwać strzałkami.
-Znak ✓ oznacza, że analiza ma komentarz.
+Pod tytułem widać zmienne użyte w analizie. Znak ✓ oznacza, że analiza ma komentarz.
 
 Aby zachować wniosek, kliknij **Dopisz do raportu** i zapisz dokument.
 Szkic pozostaje w otwartej karcie. Wybierz **Standardowy**, aby wrócić

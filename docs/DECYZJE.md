@@ -1356,6 +1356,8 @@ Stan wdrożenia (2026-11-29, 1.5.0):
   tytułem, najwyżej dla jednej analizy naraz; ponowne kliknięcie je zwija.
   Panel przewija się tak, aby kliknięty tytuł pozostał widoczny.
   Przeniesienie innej analizy zwija opcje, szkic zostaje.
+  Pod tytułem są zmienne z opcji analizy (`getAssignedColumns` bez kolumn
+  wynikowych), w jednym wierszu; pełna lista w podpowiedzi.
   Tworzenie analiz i zmiana ich ustawień pozostają w widoku standardowym.
   Przewodnik wycofano.
 - Dane symulowane i instrukcja testu w `packaging/tests/manual/los-demo*`.
