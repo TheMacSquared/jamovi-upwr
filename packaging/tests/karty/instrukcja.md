@@ -63,7 +63,7 @@ właściciela wypchnij do GitHuba. Testuj wersję latest, nie Lab.
    - [ ] Minimalizacja, maksymalizacja, przywracanie i zmiana rozmiaru za krawędzie, także górną.
    - [ ] Pozycja separatora wyników po minimalizacji, zwężeniu poniżej 850 px i powrocie oraz po przeniesieniu.
    - [ ] Skale 100%, 125%, 150% i dwa monitory o różnym DPI.
-   - [ ] Ekran startowy znika, dwuklik na pliku `.omv` otwiera kartę w działającym programie.
+   - [ ] Ekran startowy znika, plik `.omv` podany programowi testowemu otwiera kartę w działającym oknie (dwuklik otwiera wersję zainstalowaną).
 
 ## Zgłaszanie błędu
 

@@ -1,6 +1,6 @@
 #!/bin/bash
-# Kopia zbudowanego LOS-stat.app z bieżącym electron/app i klientem, do prób
-# kart dokumentów. Nie zmienia programu w /Applications ani w dist/.
+# Kopia zbudowanego LOS-stat.app z bieżącym electron/app, klientem i kodem
+# serwera, do prób kart dokumentów. Nie zmienia programu w /Applications ani w dist/.
 # Dane programu (ustawienia, Dokumenty, odzyskiwanie) są w osobnym katalogu.
 set -euo pipefail
 cd "$(dirname "$0")/../../.."
@@ -20,6 +20,13 @@ cp -Rc "$base" "$app"
 rm -rf "$res/jamovi/client"
 cp -R client/dist "$res/jamovi/client"
 cp version "$res/jamovi/client/version"
+
+# kod Pythona serwera z repozytorium; jamovi_pb2.py zostaje z builda
+git ls-files -- server/jamovi/server | grep '\.py$' | while read -r file; do
+    mkdir -p "$res/jamovi/$(dirname "$file")"
+    cp "$file" "$res/jamovi/$file"
+done
+cmp server/jamovi/server/instance.py "$res/jamovi/server/jamovi/server/instance.py"
 
 cp -R electron/app "$work/asar"
 cp packaging/tests/karty/karty-main.js packaging/tests/karty/karty-test.js "$work/asar/"
