@@ -323,7 +323,10 @@ async function testDocuments(first, second, home) {
     await same(second, before, 'dane, zaznaczenie, przewinięcie i podział bez zmian po powrocie');
     check(await hasMean(first, 5) && await hasMean(second, 25), 'obie średnie zachowane');
 
-    // the results keep their share of the width as the window changes size
+    // the results keep their share of the width as the window changes size. With
+    // the options open, a narrow window has no room for it and the results give way
+    await page(second, COMMON + `instance.set('selectedAnalysis', null);`);
+    await delay(1500);
     const share = async () => {
         const columns = JSON.parse(await snapshot(second)).split.split(' ').map(parseFloat);
         return columns.at(-1) / columns.reduce((sum, x) => sum + x, 0);

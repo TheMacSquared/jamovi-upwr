@@ -378,7 +378,7 @@ wskazane dla niego w spisie. Nowe zadania i zmiany statusu wpisuj w
 | 39 | Dodatkowe poziomy autorecenzji | klient | TODO, poza 1.6.0 |
 | 40 | Kolejność analiz w raporcie | klient, serwer | zrobione w 1.6.0 |
 | 41 | Kopiowanie i eksport wykresu bez tła | klient, jmvcore | zrobione w 1.6.0 |
-| 42 | Karty dokumentów na pasku tytułowym | Electron, klient | OTWARTE: w 1.6.0, Windows zaliczony (automat i ręcznie); na macOS do powtórzenia na bieżącym kodzie |
+| 42 | Karty dokumentów na pasku tytułowym | Electron, klient | zrobione w 1.6.0 |
 
 ### Spis zadań technicznych
 
