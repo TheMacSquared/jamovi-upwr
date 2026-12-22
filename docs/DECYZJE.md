@@ -1424,7 +1424,7 @@ Stan wdrożenia (2026-11-29, 1.5.0):
   uruchamiania obliczeń. Zapis i odczyt OMV sprawdza `test_instance.py`.
 - Po zmianie protokołu trzeba przebudować klienta i serwer razem.
 
-### Zadanie 41 — Kopiowanie wykresu bez tła (1.6.0)
+### Zadanie 41 — Kopiowanie i eksport wykresu bez tła (1.6.0)
 - `copyTransparent` („Kopiuj bez tła”) w menu elementów Image i Svg
   (`client/resultsview/element.ts`); `resultspanel.ts` przekazuje
   `transparent` do `exportElem` (`client/common/utils/formatio.ts`), które
@@ -1433,7 +1433,12 @@ Stan wdrożenia (2026-11-29, 1.5.0):
   w `jmvcore/R/themes.R` wariant `jasny` ma `bg` i `ground` równe `NA`
   (`panel` zostaje biały, bo analizy wypełniają nim puste punkty).
 - Świadomie bez zmian: motyw ciemny zachowuje tło (jasne napisy bez niego
-  znikają na białej stronie), eksport do pliku ma białe tło.
+  znikają na białej stronie), zwykły eksport ma białe tło.
+- `exportTransparent` („Eksportuj bez tła…”): dla Image klient dopisuje do
+  adresu segment `?transparent`, a `Analysis$.savePart` (jmvcore) zdejmuje go
+  i woła `Image$saveAs(transparent=TRUE)`. Dzięki temu serwer, silnik
+  i protokół są bez zmian. Element Svg zapisuje klient, jak przy zwykłym
+  eksporcie.
 
 ## Zadania techniczne
 

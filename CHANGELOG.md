@@ -63,7 +63,8 @@ pytanie Autorecenzji o niezależność pomiarów w ANOVA.
 - Przycisk zamykania opcji analizy ma równy, okrągły obrys zaznaczenia.
 - Wykresy: obok **Kopiuj** w menu kontekstowym wykresu jest **Kopiuj bez
   tła**. Wykres trafia do schowka z przezroczystym tłem, np. na kolorowy
-  slajd. Zwykłe kopiowanie i eksport do PDF, PNG, SVG i EPS nadal dają białe
+  slajd. **Eksportuj bez tła…** zapisuje taki wykres do pliku PDF, PNG, SVG,
+  EPS lub PPTX. Zwykłe kopiowanie i eksport do PDF, PNG, SVG i EPS nadal dają białe
   tło. Motyw LOS-stat — jasny nie rysuje już własnego białego tła, więc
   w eksporcie do PPTX jego wykresy też są bez tła, jak w pozostałych jasnych
   motywach.

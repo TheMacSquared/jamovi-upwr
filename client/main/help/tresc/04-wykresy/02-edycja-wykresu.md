@@ -110,14 +110,18 @@ Menu kontekstowe wykresu (prawy przycisk myszy):
   z przezroczystym tłem, np. na kolorowy slajd,
 - **Eksportuj…** – zapis do pliku: PNG (grafika rastrowa), SVG, EPS, PDF
   (grafika wektorowa, bez utraty jakości przy powiększaniu),
+- **Eksportuj bez tła…** – zapis do pliku w tych samych formatach,
+  z przezroczystym tłem,
 - **Ustaw rozmiar** – jak wyżej,
 - **Dodaj notatkę** – komentarz pod wykresem.
 
-**Kopiuj bez tła** pomija białe tło pod wykresem; kolory napisów, osi
-i danych się nie zmieniają, więc czarny tekst na ciemnym slajdzie będzie
-słabo widoczny. Motyw LOS-stat — ciemny zachowuje swoje ciemne tło. Wykres
-z pliku `.omv` zapisanego we wcześniejszej wersji programu trzeba najpierw
-przeliczyć, np. zmieniając dowolną opcję.
+**Kopiuj bez tła** i **Eksportuj bez tła…** pomijają białe tło pod
+wykresem. Kolory napisów, osi i danych się nie zmieniają, więc czarny tekst
+na ciemnym slajdzie będzie słabo widoczny. Motyw LOS-stat — ciemny zachowuje
+swoje ciemne tło. Zapis do pliku jest pewniejszy niż schowek, bo nie zależy
+od tego, jaki format przyjmie program docelowy. Przed skopiowaniem wykres
+z pliku `.omv` zapisanego we wcześniejszej wersji programu trzeba przeliczyć,
+np. zmieniając dowolną opcję; eksport tego nie wymaga.
 
 Wszystkie wyniki razem z wykresami zapisuje **Menu → Eksportuj**
 (np. PDF, HTML, DOCX).

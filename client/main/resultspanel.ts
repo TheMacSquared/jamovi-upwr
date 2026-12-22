@@ -1239,9 +1239,14 @@ class ResultsPanel extends EventDistributor {
             };
             iframeWindow.postMessage({ type: 'addNote', data: { address, options } }, '*');
         }
-        else if (event.op === 'export') {
+        else if (event.op === 'export' || event.op === 'exportTransparent') {
 
+            // (exportTransparent is offered on plots only)
+            const transparent = event.op === 'exportTransparent';
             let part = flatten(event.address);
+            // see Analysis$.savePart() in jmvcore
+            if (transparent && event.target.type === 'Image')
+                part += '/?transparent';
 
             let saveOptions = {
                 path: undefined, // TBD
@@ -1291,11 +1296,11 @@ class ResultsPanel extends EventDistributor {
                 // the results view -- so we pull it and send it as content
                 let content;
                 if (result.file.toLowerCase().endsWith('.png')) {
-                    let pulled = await this._getContent(event.address, { format: 'image/png' });
+                    let pulled = await this._getContent(event.address, { format: 'image/png', transparent });
                     content = await (await fetch(pulled.image)).arrayBuffer();
                 }
                 else {
-                    let pulled = await this._getContent(event.address, { format: 'image/svg+xml' });
+                    let pulled = await this._getContent(event.address, { format: 'image/svg+xml', transparent });
                     content = pulled.svg;
                 }
 
