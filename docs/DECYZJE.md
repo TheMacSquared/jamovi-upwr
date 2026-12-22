@@ -1451,7 +1451,7 @@ Stan wdrożenia (2026-11-29, 1.5.0):
   i protokół są bez zmian. Element Svg zapisuje klient, jak przy zwykłym
   eksporcie.
 
-### Zadanie 42 — Karty dokumentów na pasku tytułowym (OTWARTE: próby natywne)
+### Zadanie 42 — Karty dokumentów na pasku tytułowym (OTWARTE: próby ręczne)
 
 Numer 42 w gałęzi lab/tauri oznacza inne zadanie. Wzorcem zachowania
 i wyglądu był przykład `tabs` z Lab (commit 03566a92); Tauri nie wchodzi
@@ -1503,10 +1503,12 @@ do latest.
   0 błędów, w tym 40 przeniesień i 82/82 kontrole ciągłości dokumentu.
   Położenie wskaźnika było podstawione, więc przeciąganie prawdziwą myszą,
   przyciski okna i drugi monitor zostają do prób ręcznych.
-- Windows x64, skala 150%, dwie próby 2026-12-22: przeniesienia 82/82, stan po
+- Włączone do main dla 1.6.0 decyzją właściciela 2026-12-22, przed próbami
+  ręcznymi.
+- Windows x64, skala 150%, cztery próby 2026-12-22: przeniesienia 82/82, stan po
   powrocie karty zgodny. Nowe okno rosło o 2–3 jednostki przez zaokrąglenie
-  systemu; `TabManager._matchSize()` mierzy różnicę i ją odejmuje. Poprawka
-  sprawdzona na atrapie Electrona, próba natywna do powtórzenia.
+  systemu; `TabManager._matchSize()` mierzy różnicę i ją odejmuje. Ostatnia
+  próba (commit 1765ed9d): 0 błędów według właściciela.
 - Próba wykryła, że edycja komórki przerwana utratą fokusu (np. zamykaniem
   karty) zapisywała się dwa razy i wymagała dwóch cofnięć.
   `TableView._endEditing()` zwraca teraz trwającą obietnicę. Dotyczy też

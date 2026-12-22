@@ -7,8 +7,8 @@ zgodności modułów opcjonalnych: [`packaging/MODULES.md`](packaging/MODULES.md
 
 ## 1.6.0 — 2026-12-22 (linia latest, jamovi 28.17 z poprawkami z 28.18–28.19)
 
-Stan buildów: 2026-12-22 dołączono zmiany Notatnika, więc paczki dla macOS
-i Windows trzeba zbudować ponownie. Poniższe buildy z 2026-12-21 ich nie
+Stan buildów: 2026-12-22 dołączono zmiany Notatnika, karty dokumentów
+i poprawki zapisu, więc paczki dla macOS i Windows trzeba zbudować ponownie. Poniższe buildy z 2026-12-21 ich nie
 zawierają i nie są przeznaczone do dystrybucji.
 
 2026-12-21 z commita `eee2ca97` zbudowano obraz Dockera, aplikację macOS arm64,
@@ -24,6 +24,17 @@ testowego serwera Python ani silnika jamovi. Na Windows sprawdzono również
 arkusz, statystyki opisowe, histogram i zapis pliku OMV. Potwierdzono też
 pytanie Autorecenzji o niezależność pomiarów w ANOVA.
 
+- Karty dokumentów w aplikacji na macOS i Windows: dokumenty otwierają się
+  w kartach na pasku tytułowym. Kartę można przeciągnąć, aby zmienić
+  kolejność, wyciągnąć do nowego okna albo dołączyć do innego. Dane, wyniki
+  i historia cofania zostają. Przy zamykaniu program pyta o każdy
+  niezapisany dokument (Zapisz, Zapisz wszystkie, Odrzuć, Anuluj). Próby
+  automatyczne na obu systemach przeszły, próby ręczne trwają.
+- Dokument zapisany w trakcie obliczeń po otwarciu przelicza niedokończone
+  analizy. Wcześniej mógł pokazać nieaktualne albo puste wyniki.
+- Edycja komórki przerwana kliknięciem poza arkuszem zapisuje się raz,
+  więc wystarcza jedno cofnięcie.
+- Nieudany zapis na plik tylko do odczytu nie zostawia w Windows pliku `.tmp`.
 - Na macOS zamknięcie aplikacji przez ⌘Q kończy pracę lokalnego serwera
   i jego silników R. Wcześniej mogły one pozostawać w pamięci po wyjściu.
 - Tekst panelu Autorecenzji skaluje się z interfejsem. Pytanie w ANOVA
