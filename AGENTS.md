@@ -333,6 +333,12 @@ wskazane dla niego w spisie. Nowe zadania i zmiany statusu wpisuj w
 | 38 | [Edycja pytań Autorecenzji](client/main/review/PYTANIA.md) | klient | zrobione w 1.6.0 |
 | 39 | Dodatkowe poziomy autorecenzji | klient | TODO, poza 1.6.0 |
 | 40 | Kolejność analiz w raporcie | klient, serwer | zrobione w 1.6.0 |
+| 41 | LOS-stat Lab w Tauri z lokalnym serwerem i Dockerem | lab/ | macOS przetestowany w zakresie opisanym w decyzjach, Windows otwarte |
+| 42 | Przenoszenie WebView między oknami Tauri | lab/examples/transfer.* | macOS przetestowany w zakresie opisanym w decyzjach, Windows otwarte |
+| 43 | Interaktywne karty Lab | lab/examples/tabs.* | macOS przetestowany w zakresie opisanym w decyzjach, Windows otwarte |
+| 44 | Adaptacyjne karty na pasku tytułowym w pięciu motywach | lab/examples/tabs.*, sheet-state.js | macOS przetestowany w zakresie opisanym w decyzjach, Windows otwarte |
+| 45 | Zapis przy zamykaniu kart, okien i Lab | lab/examples/tabs/ | macOS przetestowany w zakresie opisanym w decyzjach, Windows otwarte |
+| 46 | [Test kart w Windows WebView2](lab/WINDOWS.md) | lab | instrukcja gotowa, test Windows otwarty |
 
 ### Spis zadań technicznych
 

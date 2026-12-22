@@ -1,0 +1,532 @@
+#[path = "tabs/close.rs"]
+mod close;
+use close::{Plan, Scope};
+use std::{
+    sync::mpsc::{channel, Sender},
+    thread,
+};
+use tauri::{
+    webview::{NewWindowResponse, WebviewBuilder},
+    window::WindowBuilder,
+    AppHandle, LogicalPosition as Point, LogicalSize, Url, Webview, WebviewUrl, Window,
+    WindowEvent,
+};
+type Result<T> = std::result::Result<T, Box<dyn std::error::Error>>;
+const HEIGHT: f64 = if cfg!(target_os = "macos") { 28. } else { 32. };
+const MIN_WIDTH: f64 = 560.;
+const MIN_HEIGHT: f64 = 380.;
+#[cfg(target_os = "windows")]
+const STYLE: &str = include_str!("../src/styles/webview2.css");
+#[cfg(not(target_os = "windows"))]
+const STYLE: &str = include_str!("../src/styles/webkit.css");
+const HOME: &str = "http://localhost:41337/";
+enum Event {
+    Close(Scope),
+    Tick(usize),
+    Bar(usize, String),
+    Resize(usize),
+    Title(usize, String),
+    Open(usize, Url),
+}
+struct Tab {
+    id: usize,
+    view: Webview,
+    title: String,
+    tone: String,
+    dirty: bool,
+}
+struct Group {
+    id: usize,
+    win: Window,
+    bar: Webview,
+    tabs: Vec<Tab>,
+    active: usize,
+}
+struct Lab {
+    app: AppHandle,
+    tx: Sender<Event>,
+    groups: Vec<Group>,
+    serial: usize,
+    plan: Option<Plan>,
+}
+
+fn metadata(title: &str) -> Option<(&str, bool, &str)> {
+    let mut pieces = title.strip_prefix("lab/")?.splitn(3, '/');
+    let tone = pieces.next()?;
+    if !matches!(tone, "classic" | "paper" | "dim" | "steinhaus" | "academia") {
+        return None;
+    }
+    Some((tone, pieces.next()? == "1", pieces.next()?))
+}
+fn reorder(from: usize, slot: usize) -> usize {
+    slot - usize::from(slot > from)
+}
+
+#[cfg(target_os = "windows")]
+fn can_layout(size: LogicalSize<f64>, minimized: bool) -> bool {
+    // Windows can report an iconic size during minimize/restore, even between
+    // state changes. Passing it to the sheet permanently moves its splitter.
+    !minimized && size.width.round() >= MIN_WIDTH && size.height.round() >= MIN_HEIGHT
+}
+
+impl Group {
+    fn size(&self) -> Result<LogicalSize<f64>> {
+        Ok(self.win.inner_size()?.to_logical(self.win.scale_factor()?))
+    }
+    fn origin(&self) -> Result<Point<f64>> {
+        Ok(self
+            .win
+            .outer_position()?
+            .to_logical(self.win.scale_factor()?))
+    }
+    // The event worker asks the destination bar, including its current scroll offset.
+    fn insertion(&self, x: f64) -> Result<usize> {
+        let (tx, rx) = channel();
+        self.bar
+            .eval_with_callback(format!("insertion({x})"), move |value| {
+                let _ = tx.send(value);
+            })?;
+        let raw = rx.recv_timeout(std::time::Duration::from_secs(2))?;
+        Ok(raw.parse::<usize>()?.min(self.tabs.len()))
+    }
+    fn layout(&self) -> Result<()> {
+        let size = self.size()?;
+        #[cfg(target_os = "windows")]
+        if !can_layout(size, self.win.is_minimized()?) {
+            return Ok(());
+        }
+        self.bar.set_size(LogicalSize::new(size.width, HEIGHT))?;
+        self.bar.set_position(Point::new(0., 0.))?;
+        if let Some(t) = self.tabs.iter().find(|t| t.id == self.active) {
+            t.view
+                .set_size(LogicalSize::new(size.width, (size.height - HEIGHT).max(1.)))?;
+            t.view.set_position(Point::new(0., HEIGHT))?;
+        }
+        Ok(())
+    }
+    fn report_layout(&self) -> Result<()> {
+        let id = self.id;
+        self.bar
+            .eval_with_callback("window.layoutReport?.() ?? ''", move |data| {
+                if data.starts_with("\"layout ")
+                    && data
+                        .chars()
+                        .all(|c| c.is_ascii_alphanumeric() || matches!(c, ' ' | '=' | '"'))
+                {
+                    eprintln!("Lab UI {id} {data}");
+                }
+            })?;
+        Ok(())
+    }
+    fn draw(&self) -> Result<()> {
+        let items = self
+            .tabs
+            .iter()
+            .map(|t| {
+                let units: Vec<_> = t.title.encode_utf16().take(180).collect();
+                format!("[{},String.fromCharCode(...{:?}),{}]", t.id, units, t.dirty)
+            })
+            .collect::<Vec<_>>()
+            .join(",");
+        let tone = self
+            .tabs
+            .iter()
+            .find(|t| t.id == self.active)
+            .map(|t| t.tone.as_str())
+            .unwrap_or("paper");
+        self.bar.eval(format!(
+            "window.render?.({},[{}],{:?},{:?})",
+            self.active,
+            items,
+            tone,
+            std::env::consts::OS
+        ))?;
+        self.report_layout()
+    }
+    fn select(&mut self, id: usize) -> Result<()> {
+        let Some(tab) = self.tabs.iter().find(|t| t.id == id) else {
+            return Ok(());
+        };
+        self.active = id;
+        self.layout()?;
+        tab.view.show()?;
+        for other in &self.tabs {
+            if other.id != id {
+                other.view.hide()?;
+            }
+        }
+        self.draw()?;
+        self.win.set_focus()?;
+        tab.view.set_focus()?;
+        Ok(())
+    }
+}
+impl Lab {
+    fn group(&mut self, pos: Point<f64>) -> Result<usize> {
+        self.serial += 1;
+        let id = self.serial;
+        let win = WindowBuilder::new(&self.app, format!("lab{id}"))
+            .title("LOS-stat Lab · Karty")
+            .inner_size(1080., 710. + HEIGHT)
+            .min_inner_size(MIN_WIDTH, MIN_HEIGHT)
+            .position(pos.x, pos.y);
+        #[cfg(target_os = "macos")]
+        let win = win
+            .title_bar_style(tauri::TitleBarStyle::Overlay)
+            .hidden_title(true);
+        #[cfg(target_os = "windows")]
+        let win = win.decorations(false);
+        let win = win.build()?;
+        let tx = self.tx.clone();
+        let bar = win.add_child(
+            WebviewBuilder::new(
+                format!("bar{id}"),
+                WebviewUrl::CustomProtocol("labtabs://localhost/".parse()?),
+            )
+            .disable_drag_drop_handler()
+            .on_document_title_changed(move |_, s| {
+                let _ = tx.send(Event::Bar(id, s));
+            }),
+            Point::new(0., 0.),
+            LogicalSize::new(1080., HEIGHT),
+        )?;
+        let tx = self.tx.clone();
+
+        win.on_window_event(move |event| match event {
+            WindowEvent::Resized(_) | WindowEvent::ScaleFactorChanged { .. } => {
+                let _ = tx.send(Event::Resize(id));
+            }
+            WindowEvent::CloseRequested { api, .. } => {
+                api.prevent_close();
+                let _ = tx.send(Event::Close(Scope::Window(id)));
+            }
+            _ => {}
+        });
+        self.groups.push(Group {
+            id,
+            win,
+            bar,
+            tabs: vec![],
+            active: 0,
+        });
+        Ok(self.groups.len() - 1)
+    }
+    fn add(&mut self, g: usize, url: Url) -> Result<()> {
+        self.serial += 1;
+        let id = self.serial;
+        let tx = self.tx.clone();
+        let titles = tx.clone();
+        let script = include_str!("../src/startup.js")
+            .replace("__LAB_ORIGIN__", "http://localhost:41337")
+            .replace("__ENGINE_CSS__", &format!("{STYLE:?}"));
+        let group = &mut self.groups[g];
+        let size = group.size()?;
+        let view = group.win.add_child(
+            WebviewBuilder::new(format!("sheet{id}"), WebviewUrl::External(url))
+                .disable_drag_drop_handler()
+                .initialization_script(script)
+                .initialization_script(include_str!("sheet-state.js"))
+                .initialization_script(include_str!("tabs/close-sheet.js"))
+                .on_document_title_changed(move |_, title| {
+                    let _ = titles.send(Event::Title(id, title));
+                })
+                .on_new_window(move |url, _| {
+                    if url.origin() == Url::parse(HOME).unwrap().origin() {
+                        let _ = tx.send(Event::Open(id, url));
+                        NewWindowResponse::Deny
+                    } else {
+                        NewWindowResponse::Allow
+                    }
+                }),
+            Point::new(0., HEIGHT),
+            LogicalSize::new(size.width, size.height - HEIGHT),
+        )?;
+        group.tabs.push(Tab {
+            id,
+            view,
+            title: "Bez nazwy".into(),
+            tone: "paper".into(),
+            dirty: false,
+        });
+        group.select(id)
+    }
+    fn cleanup(&mut self, g: usize, index: usize) -> Result<()> {
+        let group = &mut self.groups[g];
+        if group.tabs.is_empty() {
+            self.groups.remove(g).win.destroy()?;
+        } else {
+            let id = if group.tabs.iter().any(|t| t.id == group.active) {
+                group.active
+            } else {
+                group.tabs[index.min(group.tabs.len() - 1)].id
+            };
+            group.select(id)?;
+        }
+        Ok(())
+    }
+    fn drop_tab(&mut self, g: usize, index: usize, x: f64, y: f64) -> Result<()> {
+        let origin = self.groups[g].origin()?;
+        let point = Point::new(origin.x + x, origin.y + y);
+        let id = self.groups[g].tabs[index].id;
+        let mut target = None;
+        for i in std::iter::once(g).chain((0..self.groups.len()).rev().filter(|i| *i != g)) {
+            let dest = &self.groups[i];
+            if dest.win.is_minimized()? {
+                continue;
+            }
+            let p = dest.origin()?;
+            let width = dest.size()?.width;
+            if (0.0..width).contains(&(point.x - p.x)) && (0.0..HEIGHT).contains(&(point.y - p.y)) {
+                target = Some((i, dest.insertion(point.x - p.x)?));
+                break;
+            }
+        }
+        let (to, slot) = match target {
+            Some(pair) => pair,
+            None if self.groups[g].tabs.len() == 1 => return Ok(()),
+            None => (
+                self.group(Point::new(point.x - 100., (point.y - 48.).max(24.)))?,
+                0,
+            ),
+        };
+        if to == g {
+            let group = &mut self.groups[g];
+            let tab = group.tabs.remove(index);
+            group.tabs.insert(reorder(index, slot), tab);
+            return group.select(id);
+        }
+        let view = &self.groups[g].tabs[index].view;
+        if let Err(err) = view.reparent(&self.groups[to].win) {
+            let _ = view.reparent(&self.groups[g].win);
+            if self.groups[to].tabs.is_empty() {
+                self.groups.remove(to).win.destroy()?;
+            }
+            return Err(err.into());
+        }
+        let tab = self.groups[g].tabs.remove(index);
+        self.groups[to].tabs.insert(slot, tab);
+        let dest = self.groups[to].id;
+        eprintln!("Lab: karta {id}, okno {} -> {dest}", self.groups[g].id);
+        self.cleanup(g, index)?;
+        self.groups
+            .iter_mut()
+            .find(|w| w.id == dest)
+            .unwrap()
+            .select(id)
+    }
+    fn event(&mut self, e: Event) -> Result<()> {
+        match e {
+            Event::Close(scope) => return self.start_close(scope),
+            Event::Tick(token) => return self.advance(token),
+            Event::Title(id, title) => {
+                for w in &mut self.groups {
+                    if let Some(tab) = w.tabs.iter_mut().find(|t| t.id == id) {
+                        if let Some((tone, dirty, name)) = metadata(&title) {
+                            tab.tone = tone.into();
+                            tab.dirty = dirty;
+                            tab.title = if name.trim().is_empty() {
+                                "Bez nazwy"
+                            } else {
+                                name
+                            }
+                            .into();
+                            w.draw()?;
+                        } else if let Some(name) = title.strip_prefix("LOS-stat - ") {
+                            tab.title = name.into();
+                            w.draw()?;
+                        }
+                        break;
+                    }
+                }
+            }
+            Event::Open(id, url) => {
+                self.cancel_close();
+                if let Some(g) = self
+                    .groups
+                    .iter()
+                    .position(|w| w.tabs.iter().any(|t| t.id == id))
+                {
+                    // A denied browser popup is expected once the native tab exists.
+                    let source = self.groups[g]
+                        .tabs
+                        .iter()
+                        .find(|t| t.id == id)
+                        .unwrap()
+                        .view
+                        .clone();
+                    let address: Vec<_> = url.as_str().encode_utf16().collect();
+                    self.add(g, url)?;
+                    source.eval(format!(
+                        "window.labTabOpened?.(String.fromCharCode(...{address:?}))"
+                    ))?;
+                }
+            }
+            Event::Resize(w) => {
+                if let Some(group) = self.groups.iter().find(|a| a.id == w) {
+                    group.layout()?;
+                    group.report_layout()?;
+                }
+            }
+            Event::Bar(w, msg) => {
+                let Some(g) = self.groups.iter().position(|a| a.id == w) else {
+                    return Ok(());
+                };
+                let mut parts = msg.split('/').skip(1);
+                let op = parts.next().unwrap_or("");
+                let win = &self.groups[g].win;
+                match op {
+                    "move" => {
+                        win.start_dragging()?;
+                        return Ok(());
+                    }
+                    "min" => {
+                        win.minimize()?;
+                        return Ok(());
+                    }
+                    "max" => {
+                        if win.is_maximized()? {
+                            win.unmaximize()?
+                        } else {
+                            win.maximize()?
+                        }
+                        return Ok(());
+                    }
+                    _ => {}
+                }
+                if op == "ready" {
+                    eprintln!("Lab: pasek okna {w} gotowy");
+                    return self.groups[g].draw();
+                }
+                if self.plan.is_some() {
+                    return Ok(());
+                }
+                if op == "window" {
+                    return self.start_close(Scope::Window(w));
+                }
+                if op == "new" {
+                    return self.add(g, HOME.parse()?);
+                }
+                let Some(id) = parts.next().and_then(|s| s.parse::<usize>().ok()) else {
+                    return Ok(());
+                };
+                let Some(index) = self.groups[g].tabs.iter().position(|t| t.id == id) else {
+                    return Ok(());
+                };
+                match op {
+                    "select" => self.groups[g].select(id)?,
+                    "drop" => self.drop_tab(
+                        g,
+                        index,
+                        parts.next().ok_or("x")?.parse()?,
+                        parts.next().ok_or("y")?.parse()?,
+                    )?,
+                    "close" => return self.start_close(Scope::Tab(id)),
+                    _ => {}
+                }
+            }
+        }
+        Ok(())
+    }
+}
+fn main() {
+    let (tx, rx) = channel();
+    let quit = tx.clone();
+    let builder = tauri::Builder::default();
+    // The standard macOS Quit item sends terminate: directly to NSApplication.
+    // Replace only that item; preserve the native Edit and Window menus.
+    #[cfg(target_os = "macos")]
+    let builder = {
+        let requests = tx.clone();
+        builder
+            .menu(|app| {
+                use tauri::menu::{Menu, MenuItem, MenuItemKind};
+                let menu = Menu::default(app)?;
+                if let Some(MenuItemKind::Submenu(application)) = menu.items()?.first() {
+                    let count = application.items()?.len();
+                    application.remove_at(count - 1)?;
+                    application.append(&MenuItem::with_id(
+                        app,
+                        "lab-quit",
+                        "Zakończ LOS-stat Lab",
+                        true,
+                        Some("Cmd+Q"),
+                    )?)?;
+                }
+                Ok(menu)
+            })
+            .on_menu_event(move |_, event| {
+                if event.id().as_ref() == "lab-quit" {
+                    let _ = requests.send(Event::Close(Scope::Quit));
+                }
+            })
+    };
+    builder
+        .register_uri_scheme_protocol("labtabs", |_, _| {
+            tauri::http::Response::builder()
+                .header("Content-Type", "text/html; charset=utf-8")
+                .body(include_bytes!("tabs.html").as_slice())
+                .unwrap()
+        })
+        .setup(move |app| {
+            let mut lab = Lab {
+                app: app.handle().clone(),
+                tx,
+                groups: vec![],
+                serial: 0,
+                plan: None,
+            };
+            let g = lab.group(Point::new(65., 70.))?;
+            for _ in 0..3 {
+                lab.add(g, HOME.parse()?)?;
+            }
+            thread::spawn(move || {
+                for e in rx {
+                    if let Err(err) = lab.event(e) {
+                        eprintln!("Lab: {err}");
+                    }
+                }
+            });
+            Ok(())
+        })
+        .build(tauri::generate_context!())
+        .expect("LOS-stat Lab")
+        .run(move |_, event| {
+            if let tauri::RunEvent::ExitRequested {
+                code: None, api, ..
+            } = event
+            {
+                api.prevent_exit();
+                let _ = quit.send(Event::Close(Scope::Quit));
+            }
+        });
+}
+#[cfg(test)]
+mod tests {
+    use super::*;
+    #[cfg(target_os = "windows")]
+    #[test]
+    fn minimize_restore_keeps_last_sheet_size() {
+        let normal = LogicalSize::new(1080., 742.);
+        assert!(can_layout(normal, false));
+        assert!(!can_layout(normal, true));
+        assert!(!can_layout(LogicalSize::new(144., 32.), false));
+        assert!(!can_layout(LogicalSize::new(1080., 0.), false));
+        assert!(can_layout(LogicalSize::new(560., 380.), false));
+        assert!(can_layout(normal, false));
+    }
+    #[test]
+    fn theme_and_document() {
+        for tone in ["classic", "paper", "dim", "steinhaus", "academia"] {
+            let value = format!("lab/{tone}/1/a/b.omv");
+            assert_eq!(metadata(&value), Some((tone, true, "a/b.omv")));
+        }
+        assert_eq!(metadata("lab/paper/0/"), Some(("paper", false, "")));
+        assert!(metadata("lab/unknown/1/a").is_none());
+    }
+    #[test]
+    fn moving() {
+        assert_eq!(reorder(0, 3), 2);
+        assert_eq!(reorder(2, 0), 0);
+        assert_eq!(reorder(1, 2), 1);
+    }
+}
