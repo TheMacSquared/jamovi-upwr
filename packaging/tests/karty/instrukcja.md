@@ -37,25 +37,27 @@ Gesty są wysyłane do strony paska, a położenie wskaźnika jest podstawione.
 Gałąź nie jest opublikowana. Przenieś ją przez `git bundle` albo po zgodzie
 właściciela wypchnij do GitHuba. Testuj wersję latest, nie Lab.
 
-1. Zbuduj wersję portable zgodnie z `packaging/20-build-windows.md`
-   (`packaging/scripts/windows/build.ps1`). Zapisz SHA i `git status --short`.
-2. Próba automatyczna na kopii katalogu z `LOS-stat.exe`. Zamknij wcześniej
-   LOS-stat. W PowerShell, z katalogu repozytorium, po ustawieniu `$app` na
-   podkatalog `bin` kopii:
-
    ```powershell
-   $t = Join-Path $env:TEMP ('karty-' + (Get-Date -Format yyyyMMdd-HHmmss))
-   Copy-Item electron\app "$t\asar" -Recurse
-   Copy-Item packaging\tests\karty\karty-*.js "$t\asar"
-   (Get-Content "$t\asar\package.json") -replace '"main.js"', '"karty-main.js"' | Set-Content "$t\asar\package.json"
-   npx --yes @electron/asar pack "$t\asar" "$app\resources\app.asar"
-   $env:LOS_KARTY_DOM = "$t\dom"; $env:LOS_KARTY_WYNIKI = "$t\wyniki"
-   $p = Start-Process "$app\LOS-stat.exe" -PassThru -Wait
-   $p.ExitCode; Get-Content "$t\wyniki\wynik.log" -Encoding UTF8
+   git fetch <plik>.bundle claude/project-thread-brstnn
+   git checkout -B claude/project-thread-brstnn FETCH_HEAD
+   git submodule update --init --recursive
    ```
 
-   Na Windows serwer używa zwykłych ustawień użytkownika (lista ostatnich
-   plików się zmieni). Usuń `LOS_KARTY_WYNIKI` ze zmiennych przed próbą ręczną.
+1. Zbuduj wersję portable zgodnie z `packaging/20-build-windows.md`
+   (`packaging/scripts/windows/build.ps1`). Jeżeli w `packaging/build/dist/LOS-stat`
+   jest już build 1.6.0, wystarczy `cd client; npm run build` i w kroku 2
+   przełącznik `-Klient`.
+2. Próba automatyczna, na kopii w `packaging/build/karty/LOS-stat`. Zamknij
+   wcześniej LOS-stat. Wymaga zalogowanego pulpitu.
+
+   ```powershell
+   powershell -ExecutionPolicy Bypass -File packaging\tests\karty\test-karty.ps1
+   ```
+
+   Sukces: `KONTROLE 82/82`, `0 BŁĘDÓW` i kod wyjścia 0. Wyniki jak na macOS,
+   w `packaging/build/karty/wyniki-<data>/`. Na Windows serwer używa zwykłych
+   ustawień użytkownika, więc lista ostatnich plików się zmieni. Program do prób
+   ręcznych otwiera przełącznik `-Recznie`.
 3. Ręcznie, oprócz listy dla macOS (Ctrl+F4 zamyka kartę, Alt+F4 okno):
    - [ ] Jeden pasek, 32 jednostki logiczne, nie zasłania wstążki.
    - [ ] Minimalizacja, maksymalizacja, przywracanie i zmiana rozmiaru za krawędzie, także górną.

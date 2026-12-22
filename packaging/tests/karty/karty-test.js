@@ -369,7 +369,7 @@ async function testClosing(first, second, home) {
 
     home.win.close();
     const text = await question(first);
-    check(/Zapisz wszystkie/.test(text) && /Odrzuć/.test(text) && /Anuluj/.test(text), 'pytanie z czterema decyzjami');
+    check([ 'saveAll', 'save', 'discard', 'cancel' ].every((name) => text.includes(tabs._strings()[name])), 'pytanie z czterema decyzjami');
     await save(contents(first), 'pytanie');
     await answer(first, 'discard');
     await question(second);
@@ -410,7 +410,7 @@ async function testClosing(first, second, home) {
     await answer(first, 'save');
     const failure = await until('komunikat o błędzie', async () => {
         const text = await contents(first).executeJavaScript(`document.querySelector('.los-question')?.innerText`);
-        return /pozostaje otwarty/.test(text) && text;
+        return text && text.includes(tabs._strings().staysOpen) && text;
     });
     fs.chmodSync(locked, usual);
     await answer(first, 'cancel');
