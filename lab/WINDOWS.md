@@ -8,17 +8,15 @@ z istniejącego serwera http://localhost:41337/ i pomija start Pythona.
 
 Program szuka runtime obok pliku EXE, następnie w katalogu lab użytym przy
 kompilacji. Katalog runtime jest ignorowany przez Git. Na tym komputerze
-pochodzi z LOS-stat-1.6.0-portable-win64.zip (729c28bb, jamovi 28.17.0.0).
-Z katalogu LOS-stat w ZIP potrzebne są Frameworks, Resources oraz z bin
-pliki env.conf, version, libnanomsg.dll i biblioteki R*.dll.
+pochodzi z paczki Windows LOS-stat 1.6.0 zbudowanej z 744032bd
+(packaging/build/dist/LOS-stat, jamovi 28.17.0.0). Z katalogu LOS-stat
+potrzebne są Frameworks, Resources oraz z bin pliki env.conf, version,
+jamovi-engine.exe, libnanomsg.dll i biblioteki R*.dll.
 
-Do runtime/bin wstaw jamovi-engine.exe z czystej kompilacji dla tego
-samego protokołu. W teście użyto źródeł 3c231321 i fazy 6 skryptu
-packaging/scripts/windows/build.ps1 w osobnym katalogu z kopiami engine,
-server/jamovi/common i server/jamovi/server/jamovi.proto. Ustaw R_HOME na
-runtime/Frameworks/R, BASE_MODULE_PATH na runtime/Resources/modules/base/R.
-Wymagane są Rtools45, Boost 1.84 i nanomsg z procesu budowania Windows.
-Silnik z testowanego ZIP ulegał awarii w protobuf Reflection::Swap.
+Nie używaj wcześniejszego ZIP 1.6.0 z commita 729c28bb. Jego silnik ulegał
+awarii w protobuf Reflection::Swap. Po dołączeniu zmian serwera, modułów R
+lub jmvcore odśwież runtime z nowej paczki, bo shared zawiera tylko klienta
+i dwa pliki serwera.
 
 ## Kontrola działania
 

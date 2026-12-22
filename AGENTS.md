@@ -386,6 +386,7 @@ wskazane dla niego w spisie. Nowe zadania i zmiany statusu wpisuj w
 | Lab 45 | Zapis przy zamykaniu kart, okien i Lab | lab/src/tabs/ | macOS przetestowany w zakresie opisanym w decyzjach, Windows otwarte |
 | Lab 46 | [Test kart w Windows WebView2](lab/WINDOWS.md) | lab | zastąpione zadaniem Lab 47 |
 | Lab 47 | Połączenie kart z samodzielnym Lab na Windows | lab/ | zrobione na Windows, macOS otwarte |
+| Lab 48 | Dołączenie wydania 1.6.0 do Lab | lab/, klient, serwer | zrobione na Windows, macOS otwarte |
 
 ### Spis zadań technicznych
 

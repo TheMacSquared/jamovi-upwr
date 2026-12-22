@@ -374,7 +374,6 @@ class ResultsPanel extends EventDistributor {
                 if (!iframe.isConnected)
                     return;
                 this._resultsClicked(event, analysis);
-                let iframe = resources.iframe;
                 let clickEvent = {
                     type: 'click',
                     button: event.button,

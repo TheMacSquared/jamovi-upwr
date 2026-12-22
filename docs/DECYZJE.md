@@ -1764,6 +1764,25 @@ przeliczyła analizy. Próba puli z prawdziwymi procesami jamovi-engine
 i zastępczymi obliczeniami dała 1 silnik po starcie, 4 przy czterech
 analizach naraz, 1 po bezczynności i 0 po zamknięciu.
 
-Otwarte są przeciąganie kart myszą, Zapisz wszystkie, monitory o różnym DPI
-i cały test na macOS. Zmiany z 1.6.0 po commicie 3c231321 nie są jeszcze
-dołączone.
+Użytkownik potwierdził ręcznie przeciąganie kart, zamykanie z zapisem
+i zmianę rozmiaru okna. Otwarte są monitory o różnym DPI i macOS.
+
+### Zadanie Lab 48 — wydanie 1.6.0 w Lab (2026-12-22)
+
+Do Lab dołączono main 744032bd. Klient, serwer i moduły R pochodzą z tego
+wydania. Zostały karty z zadania Lab 47 oraz optymalizacje w resultspanel.ts,
+enginemanager.py i compute/functions.py. Proporcję danych i wyników pilnuje
+splitpanel.ts z 1.6.0, dlatego z lab/src/tabs/sheet-state.js usunięto
+rememberSplit. Karty z zadania 42 działają tylko w Electronie, Lab ma własne.
+Katalog runtime powstał z paczki Windows 744032bd, razem z jej silnikiem.
+
+Poprawiono błąd optymalizacji Lab w resultspanel.ts. Druga deklaracja iframe
+w obsłudze kliknięcia powodowała, że kliknięcie pola notatki kończyło się
+wyjątkiem.
+
+Windows x64: testy klienta 452/452, Rust 10/10, test_shared.py 4/4, transfer
+PASS 40 i 82 kontrole, pula silników 1, 4, 1, 0. Na serwerze i kliencie Lab
+otwartych w przeglądarce sprawdzono przeliczenie po zmianie danych, notatkę,
+eksport wykresu z tłem i bez tła, zapis .omv oraz proporcję paneli po zwężeniu
+do 800 i poszerzeniu do 1400 px. Samego okna programu po dołączeniu 1.6.0
+nie sprawdzano ręcznie. macOS nie był testowany.
