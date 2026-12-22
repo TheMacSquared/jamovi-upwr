@@ -1171,9 +1171,9 @@ ready(async() => {
         resultsView.hidePlaceHolder();
 
     const { installReview } = await import('./review/panel');
-    const { reviewButton, showReview } = installReview(instance, ribbon, resultsView);
+    const review = installReview(instance, ribbon, resultsView);
     const { setupWorkflows } = await import('./workflows');
-    setupWorkflows(instance, ribbon, splitPanel, resultsView, reviewButton, showReview);
+    setupWorkflows(instance, ribbon, splitPanel, resultsView, review);
 
 });
 

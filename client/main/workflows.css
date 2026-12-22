@@ -93,7 +93,6 @@
 }
 
 .los-review-toggle { cursor: pointer; }
-.los-review-toggle[hidden] { display: none; }
 #results .los-review-toggle[aria-expanded="true"] {
     background: var(--jupwr-bordo-tint);
     border-color: var(--jupwr-bordo);
@@ -237,6 +236,14 @@ body.los-working #los-workflow {
     grid-area: 3 / 1;
     border-inline-end: 1px solid var(--jupwr-line);
 }
+
+/* the notebook and the self-review side by side, with the results between them */
+body.los-working.los-reviewing #main {
+    grid-template-columns: clamp(230px, 21vw, 370px) minmax(0, 1fr) clamp(260px, 23vw, 410px);
+}
+body.los-working.los-reviewing #main-view { grid-area: 3 / 2; }
+body.los-working.los-reviewing #los-review { grid-area: 3 / 3; }
+
 #los-workflow h3 { margin: 0 0 10px; font-size: inherit; font-weight: 600; color: var(--los-panel-title); }
 
 /* an analysis: its row and, below, its options in one frame */

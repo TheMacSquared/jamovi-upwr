@@ -1374,8 +1374,8 @@ Stan wdrożenia (2026-11-29, 1.5.0):
   wybrać tryb Standardowy lub Notatnik. Panele korzystają z kolorów i typografii aktywnej skórki.
 
 ### Zadanie 37 — Autorecenzja (od 1.6.0)
-- Panel w `client/main/review/panel.ts` działa w trybie standardowym, niezależnie
-  od skórki. Reaguje na wybór, dodanie,
+- Panel w `client/main/review/panel.ts` działa w trybie standardowym i w Notatniku,
+  niezależnie od skórki. Reaguje na wybór, dodanie,
   usunięcie i zmianę ustawień analizy. Przełącznik obok Pomocy pokazuje
   bieżący tryb. Autorecenzja bez licznika jest w nagłówku Wyników, a w skórce Kamień
   obok Pomocy. Otwarcie panelu wyróżnia przycisk.
@@ -1391,6 +1391,14 @@ Stan wdrożenia (2026-11-29, 1.5.0):
 - Szkice żyją w karcie. Świadome dopisanie odpowiedzi w obsługiwanej analizie
   rozszerza jej adnotację `results//topText`. Wpisy pozostają w raporcie
   po zmianie opcji. Przykłady i test w `packaging/tests/manual/los-review*`.
+
+- 2026-12-22: panel dostępny także w Notatniku (wcześniej przejście do Notatnika
+  zamykało go i ukrywało przycisk). Spis treści jest wtedy po lewej, wyniki
+  w środku, Autorecenzja po prawej. Zmiana trybu nie zamyka panelu.
+  Oba panele wskazują tę samą analizę: `workflows.ts` przekazuje wybór przez
+  `ReviewPanel.follow`, a wybór z listy w panelu wraca przez `onPick`. W Notatniku
+  lista nie ustawia `selectedAnalysis`, bo to otwiera opcje i zamyka Notatnik.
+  Odpowiedzi trafiają pod tytuł analizy, a wniosek z Notatnika pod jej wynik.
 
 ### Zadanie 38 — Edycja pytań Autorecenzji w Markdown
 - Źródłem pytań jest [PYTANIA.md](../client/main/review/PYTANIA.md).

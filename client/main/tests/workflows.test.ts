@@ -19,6 +19,7 @@ function analysis(id: number, name: string) {
 let list: ReturnType<typeof analysis>[];
 let handlers: Record<string, (...args: any[]) => void>;
 let selected: unknown;
+let review: { follow: ReturnType<typeof vi.fn>, onPick?: (a: any) => boolean };
 
 const panel = () => document.getElementById('los-workflow')!;
 const titles = () => Array.from(panel().querySelectorAll<HTMLButtonElement>('.los-toc-title'));
@@ -56,8 +57,9 @@ beforeEach(() => {
     };
     const ribbon = { $header: document.querySelector('header'), model: { set: vi.fn() }, addEventListener: vi.fn() };
     const split = Object.assign(document.getElementById('split')!, { mode: 'mixed', setMode: vi.fn() });
+    review = { follow: vi.fn() };
     setupWorkflows(instance as any, ribbon as any, split as any, { richView: { resources: {} } } as any,
-        document.createElement('button'), vi.fn());
+        review as any);
     action('Notatnik').click();
 });
 
@@ -143,5 +145,26 @@ describe('notebook table of contents', () => {
         list.splice(1, 1);
         handlers.analysisDeleted();
         expect(openItems()).toEqual([]);
+    });
+
+    it('keeps the self-review on the analysis chosen in the table of contents', () => {
+        expect(review.follow).toHaveBeenLastCalledWith(list[0]);
+        titles()[2].click();
+        expect(review.follow).toHaveBeenLastCalledWith(list[2]);
+    });
+
+    it('expands the analysis picked in the self-review and stays open', () => {
+        write('Szkic A');
+        expect(review.onPick!(list[1])).toBe(true);
+        expect(openItems()).toEqual([1]);
+        expect(selected).toBeNull();
+        titles()[0].click();
+        expect(panel().querySelector('textarea')!.value).toBe('Szkic A');
+    });
+
+    it('leaves the choice to the self-review once the notebook is closed', () => {
+        action('Standardowy').click();
+        expect(review.onPick!(list[1])).toBe(false);
+        expect(panel().querySelector('.los-toc-item')).toBeNull();
     });
 });

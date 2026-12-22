@@ -51,6 +51,9 @@ przycisk jest obok **Pomocy**. Wybierz analizę z listy lub kliknij jej
 wynik. Pytania dotyczą wybranej analizy i mogą się zmienić po zmianie opcji.
 Program nie ocenia odpowiedzi.
 
+Autorecenzja jest dostępna także w **Notatniku**. Pytania dotyczą wtedy
+analizy wybranej w spisie treści.
+
 Odpowiedzi są szkicami w bieżącym oknie. Aby je zachować, wybierz
 **Dopisz odpowiedzi do raportu** i zapisz dokument w formacie **.omv**.
 Tekst pojawi się pod tytułem analizy. Jeśli później zmienisz metodę,
