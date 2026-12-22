@@ -6,7 +6,7 @@
 // gesture: the mouse button held across windows, the native window buttons and
 // the native menu (instrukcja.md lists what to try by hand).
 
-const { app } = require('electron');
+const { app, BaseWindow } = require('electron');
 const fs = require('fs');
 const path = require('path');
 
@@ -277,6 +277,8 @@ async function testDocuments(first, second, home) {
     check(own !== home && own.tabs.length === 1, 'wyciągnięcie poza pasek tworzy okno');
     check(await snapshot(second) === before, 'dane, zaznaczenie, przewinięcie i podział bez zmian po wyciągnięciu');
     check(contents(second).isFocused(), 'dokument w nowym oknie ma fokus klawiatury');
+    const focused = BaseWindow.getFocusedWindow();
+    console.log(`[fokus] okno ${ focused === own.win ? 'nowe' : focused ? 'inne' : 'żadne' }, pasek ${ own.bar.webContents.isFocused() }, dokument ${ contents(second).isFocused() }`);
 
     await gesture(own, second, { x: bounds.x + 300, y: bounds.y + 12 });
     check(tabs._locate(second).group === home && ! tabs.groups.includes(own), 'upuszczenie na pasku łączy i zamyka puste okno');
@@ -430,6 +432,7 @@ async function testClosing(first, second, home) {
     await interrupted;
     check(await page(first, COMMON + `return ! table._editing && await read(0, 5) === 77`), 'rozpoczęta edycja komórki trafia do dokumentu przed pytaniem');
     await page(first, COMMON + `await model.undo();`);
+    check(await page(first, COMMON + `return model.get('rowCount')`) === 4, 'jedno cofnięcie usuwa tę edycję');
 
     home.win.close();
     await question(first);

@@ -110,6 +110,7 @@ class TabManager {
                 contextIsolation: true,
                 sandbox: true,
                 preload: path.join(__dirname, 'barpreload.js'),
+                focusOnNavigation: false,  // the keyboard belongs to the document
             },
         });
         const group = { id: ++this._serial, win, bar, tabs: [], active: null, closing: false };

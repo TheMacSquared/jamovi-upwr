@@ -103,6 +103,7 @@ class TableView extends HTMLElement implements DataSetView {
     _rowHeight: number;
     _selectionTransitionActive: boolean;
     _editing: boolean = false;
+    _endingEdit: Promise<void> | null = null;
     _active: boolean = true;
     _edited: boolean = false;
     _modifyingCellContents: boolean = false;
@@ -1807,6 +1808,12 @@ class TableView extends HTMLElement implements DataSetView {
         if (this._editing === false)
             return Promise.resolve();
 
+        // LOS-stat: the edit is applied asynchronously, and the cell can be
+        // blurred (e.g. by closing the document) meanwhile. applying it twice
+        // would take two undos to take back
+        if (this._endingEdit)
+            return this._endingEdit;
+
         let finaliseEdit = () => {
             this._editing = false;
             this.statusbar.updateInfoLabel('editStatus', _('Ready'));
@@ -1820,7 +1827,7 @@ class TableView extends HTMLElement implements DataSetView {
             }
         };
 
-        return Promise.resolve().then(() => {
+        this._endingEdit = Promise.resolve().then(() => {
             return this._applyEdit();
         }).then(() => {
             finaliseEdit();
@@ -1835,7 +1842,11 @@ class TableView extends HTMLElement implements DataSetView {
                 this._focusCell.select();
 
             throw 'cancelled';
+        }).finally(() => {
+            this._endingEdit = null;
         });
+
+        return this._endingEdit;
     }
 
     _notifyEditProblem(details: Partial<NotifyData>) {
