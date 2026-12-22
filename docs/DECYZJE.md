@@ -1499,6 +1499,16 @@ do latest.
 - Testy: `node --test electron/tests/*.test.js` (reguły i rejestr na atrapie
   Electrona). Próba natywna: `packaging/tests/test-karty.command`, opis
   i kroki dla Windows w `packaging/tests/karty/instrukcja.md`.
+- Wynik na macOS arm64, Electron 43.4.1, 2026-12-22, commit a4ae5517: 40 OK,
+  0 błędów, w tym 40 przeniesień i 82/82 kontrole ciągłości dokumentu.
+  Położenie wskaźnika było podstawione, więc przeciąganie prawdziwą myszą,
+  przyciski okna i drugi monitor zostają do prób ręcznych. Windows bez prób.
+- Próba wykryła, że edycja komórki przerwana utratą fokusu (np. zamykaniem
+  karty) zapisywała się dwa razy i wymagała dwóch cofnięć.
+  `TableView._endEditing()` zwraca teraz trwającą obietnicę. Dotyczy też
+  przeglądarki.
+- Pasek ma `focusOnNavigation: false`. Bez tego po wczytaniu w nowym oknie
+  przejmował fokus klawiatury od dokumentu.
 
 ## Zadania techniczne
 
