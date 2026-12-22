@@ -35,6 +35,8 @@ pytanie Autorecenzji o niezależność pomiarów w ANOVA.
   pojedynczej analizy. Pytania zależą od metody i jej ustawień. Student
   może dopisać własne odpowiedzi do raportu i zapisać je w dokumencie .omv.
   Panel jest dostępny przy Wynikach, a w skórce Kamień obok Pomocy.
+- Autorecenzja działa także w Notatniku. Spis treści i pytania są po obu
+  stronach wyników i dotyczą tej samej analizy, a zmiana trybu nie zamyka panelu.
 - Przełącznik **Standardowy / Notatnik** obok Pomocy pozwala przejść
   do spisu treści raportu. W Notatniku można zmieniać tytuły, przeciągać
   analizy i dopisywać wnioski do wyników.

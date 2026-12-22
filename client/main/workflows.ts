@@ -5,6 +5,7 @@ import type { Analysis } from './analyses';
 import type { RibbonView } from './ribbon';
 import type { SplitPanel } from './splitpanel';
 import type { ResultsView } from './results';
+import type { ReviewPanel } from './review/panel';
 
 const noteKey = 'results//topText';
 
@@ -15,7 +16,7 @@ function button(text: string, action: () => void, style = '') {
 }
 
 export function setupWorkflows(instance: Instance, ribbon: RibbonView, split: SplitPanel, results: ResultsView,
-        reviewButton: HTMLButtonElement, showReview: (open: boolean) => void) {
+        review: ReviewPanel) {
     const analyses = instance.analyses();
     const body = h('div', { class: 'los-panel-body' });
     const panel = h('aside', { id: 'los-workflow', 'aria-label': 'Tryb pracy' },
@@ -78,9 +79,6 @@ export function setupWorkflows(instance: Instance, ribbon: RibbonView, split: Sp
             return;
         if (!mode)
             previous = split.mode;
-        if (next)
-            showReview(false);
-        reviewButton.hidden = !!next;
         mode = next;
         items.forEach((item, index) => item.setAttribute('aria-pressed', String(modes[index] === mode)));
         document.body.classList.toggle('los-working', !!mode);
@@ -268,9 +266,24 @@ export function setupWorkflows(instance: Instance, ribbon: RibbonView, split: Sp
         else {
             body.append(h('h3', {}, 'Spis treści'));
             list.forEach((a, i) => entry(a, i, list.length));
+            review.follow(current);
         }
         body.append(h('hr'), button('Wróć do analiz', () => switchMode('')));
     }
+
+    // The review and the table of contents show the same analysis.
+    review.onPick = a => {
+        if (!mode)
+            return false;
+        if (blocks().includes(a)) {
+            current = a;
+            expanded = true;
+            render();
+            reveal();
+        }
+        locate(a);
+        return true;
+    };
 
     analyses.on('analysisCreated analysisDeleted analysisHeadingChanged', render);
     // Text written in the results can arrive after the notebook has been opened.

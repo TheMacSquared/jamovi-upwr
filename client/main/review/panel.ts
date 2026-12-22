@@ -7,10 +7,18 @@ import type { RibbonView } from '../ribbon';
 import '../workflows.css';
 import './panel.css';
 
-export function installReview(instance: Instance, ribbon: RibbonView, results: ResultsView) {
+export interface ReviewPanel {
+    // Shows the questions for an analysis chosen elsewhere, without selecting it.
+    follow: (a: Analysis) => void;
+    // Set by the notebook, where selecting an analysis would open its options.
+    // Returns false when the notebook is closed.
+    onPick?: (a: Analysis) => boolean;
+}
+
+export function installReview(instance: Instance, ribbon: RibbonView, results: ResultsView): ReviewPanel {
     const reviewButton = h('button', { type: 'button', class: 'jupwr-card-button los-review-toggle' }, 'Autorecenzja');
     const firstAction = document.querySelector('#results .jupwr-card-header .jupwr-card-button')!;
-    const showReview = setupReview(instance, results, reviewButton);
+    const review = setupReview(instance, results, reviewButton);
     // Classic has no results header, so keep the action next to Help.
     const placeReview = () => {
         if (document.documentElement.dataset.uiStyle === 'classic')
@@ -20,10 +28,10 @@ export function installReview(instance: Instance, ribbon: RibbonView, results: R
     };
     placeReview();
     new MutationObserver(placeReview).observe(document.documentElement, { attributeFilter: ['data-ui-style'] });
-    return { reviewButton, showReview };
+    return review;
 }
 
-function setupReview(instance: Instance, results: ResultsView, launcher: HTMLButtonElement) {
+function setupReview(instance: Instance, results: ResultsView, launcher: HTMLButtonElement): ReviewPanel {
     const analyses = instance.analyses();
     const panel = h('aside', { id: 'los-review', 'aria-label': 'Autorecenzja' });
     const close = h('button', { type: 'button', class: 'los-panel-close', 'aria-label': 'Zamknij autorecenzję' }, '×');
@@ -116,9 +124,15 @@ function setupReview(instance: Instance, results: ResultsView, launcher: HTMLBut
         render();
         window.dispatchEvent(new Event('resize'));
     }
+    const review: ReviewPanel = {
+        follow: a => {
+            current = a;
+            render();
+        },
+    };
     select.onchange = () => {
         current = analyses.get(Number(select.value)) || undefined;
-        if (current) {
+        if (current && !review.onPick?.(current)) {
             instance.set('selectedAnalysis', current);
             results.richView.resources[current.id]?.$container.scrollIntoView({ block: 'start' });
         }
@@ -145,5 +159,5 @@ function setupReview(instance: Instance, results: ResultsView, launcher: HTMLBut
     panel.hidden = true;
     launcher.setAttribute('aria-expanded', 'false');
     render();
-    return show;
+    return review;
 }
