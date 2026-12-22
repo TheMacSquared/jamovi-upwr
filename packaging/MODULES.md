@@ -9,8 +9,14 @@ Automatyczna kontrola spójności: `packaging/scripts/release-check.sh`.
 
 2026-12-21 z commita `263cec44` zbudowano obraz Dockera, aplikację macOS arm64,
 DMG oraz pakiety jRISK 0.4.1 i jSpace 0.3.2.1 dla macOS. Sprawdzono integralność
-DMG i obu plików `.jmo` oraz sumy SHA-256. Wersja Windows i jej moduły
-pozostają do zbudowania.
+DMG i obu plików `.jmo` oraz sumy SHA-256. Na Windows x64 z commita
+`25a413cc` zbudowano 2026-12-21 instalator NSIS, wersję portable i oba moduły
+w wersjach zgodnych z macOS. Sprawdzono integralność ZIP i obu plików
+`.jmo` oraz zgodność sześciu plików instalatora z ZIP. Instalatora nie uruchamiano.
+
+Finalne paczki Windows powstały z ustawieniami LC_ALL, LC_CTYPE i LANG
+równymi `en_US.UTF-8`. Pierwszy build z `C.UTF-8` odrzucono. Późniejszy
+commit `9e11dca2` utrwala ustawienia i kontrolę UTF-8 w skrypcie Windows.
 
 ## Moduły
 
@@ -87,7 +93,7 @@ nie zmienił. Ta tabela mówi, czy to zrobiono.
 | jUPWR | jamovi | jRISK | `.jmo` macOS | `.jmo` Windows |
 |---|---|---|---|---|
 | 1.0.9 | 28.2 | 0.4.4 | ⬜ do zbudowania | ✅ 2026-10-24 (ze źródeł main) |
-| 1.0.12 | 28.2 | 0.4.1 | ✅ 2026-12-21 | ⬜ do zbudowania |
+| 1.0.12 | 28.2 | 0.4.1 | ✅ 2026-12-21 | ✅ 2026-12-21 |
 | 1.0.11 | 28.2 | 0.4.1 | ✅ 2026-11-11 | ✅ 2026-11-10 |
 | 1.0.10 | 28.2 | 0.4.1 | ✅ 2026-11-05 (odnotowane 2026-11-10) | ✅ 2026-11-05 (odnotowane 2026-11-10) |
 | 1.0.9 | 28.2 | 0.4.1 | ✅ 2026-10-18 | ⬜ do zbudowania |
@@ -123,7 +129,7 @@ nie zmienił. Ta tabela mówi, czy to zrobiono.
 
 | jUPWR | jamovi | jSpace | `.jmo` macOS | `.jmo` Windows |
 |---|---|---|---|---|
-| 1.0.12 | 28.2 | 0.3.2.1 | ✅ 2026-12-21 | ⬜ do zbudowania |
+| 1.0.12 | 28.2 | 0.3.2.1 | ✅ 2026-12-21 | ✅ 2026-12-21 |
 | 1.0.11 | 28.2 | 0.3.2.1 | ✅ 2026-11-11 | ✅ 2026-11-10 |
 | 1.0.10 | 28.2 | 0.3.2.1 | ✅ 2026-11-05 (odnotowane 2026-11-10) | ✅ 2026-11-05 (odnotowane 2026-11-10) |
 | 1.0.9 | 28.2 | 0.3.2 | ✅ 2026-10-18 | ⬜ do zbudowania |

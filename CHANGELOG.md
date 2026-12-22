@@ -9,8 +9,15 @@ zgodności modułów opcjonalnych: [`packaging/MODULES.md`](packaging/MODULES.md
 
 2026-12-21 z commita `263cec44` zbudowano obraz Dockera, aplikację macOS arm64,
 DMG oraz pakiety jRISK 0.4.1 i jSpace 0.3.2.1 dla macOS. Sprawdzono integralność
-DMG i obu plików `.jmo` oraz sumy SHA-256. Wersja Windows i jej moduły
-pozostają do zbudowania.
+DMG i obu plików `.jmo` oraz sumy SHA-256. Na Windows x64 z commita
+`25a413cc` zbudowano 2026-12-21 instalator NSIS, wersję portable i oba moduły
+w wersjach zgodnych z macOS. Sprawdzono integralność ZIP i obu plików
+`.jmo` oraz zgodność sześciu plików instalatora z ZIP. Instalatora nie uruchamiano.
+
+Na macOS arm64 i Windows x64 (portable) wykonano po pięć prób zamknięcia.
+W każdej próbie po 20 sekundach od wyjścia nie pozostał żaden proces
+testowego serwera Python ani silnika jamovi. Na Windows sprawdzono również
+arkusz, statystyki opisowe, histogram i zapis pliku OMV.
 
 - Na macOS zamknięcie aplikacji przez ⌘Q kończy pracę lokalnego serwera
   i jego silników R. Wcześniej mogły one pozostawać w pamięci po wyjściu.
