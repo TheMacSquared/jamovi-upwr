@@ -1,0 +1,95 @@
+# LOS-stat Lab na Windows x64
+
+Uruchom target/debug/los-stat-lab.exe lub wykonaj w katalogu lab polecenie
+`cargo run --locked`. Tryb `cargo run --locked -- --docker` korzysta
+z istniejącego serwera http://localhost:41337/ i pomija start Pythona.
+
+## Lokalne pliki środowiska
+
+Program szuka runtime obok pliku EXE, następnie w katalogu lab użytym przy
+kompilacji. Katalog runtime jest ignorowany przez Git. Na tym komputerze
+pochodzi z LOS-stat-1.6.0-portable-win64.zip (729c28bb, jamovi 28.17.0.0).
+Z katalogu LOS-stat w ZIP potrzebne są Frameworks, Resources oraz z bin
+pliki env.conf, version, libnanomsg.dll i biblioteki R*.dll.
+
+Do runtime/bin wstaw jamovi-engine.exe z czystej kompilacji dla tego
+samego protokołu. W teście użyto źródeł 3c231321 i fazy 6 skryptu
+packaging/scripts/windows/build.ps1 w osobnym katalogu z kopiami engine,
+server/jamovi/common i server/jamovi/server/jamovi.proto. Ustaw R_HOME na
+runtime/Frameworks/R, BASE_MODULE_PATH na runtime/Resources/modules/base/R.
+Wymagane są Rtools45, Boost 1.84 i nanomsg z procesu budowania Windows.
+Silnik z testowanego ZIP ulegał awarii w protobuf Reflection::Swap.
+
+## Kontrola działania
+
+Serwer nasłuchuje na 127.0.0.1 na portach przydzielonych przy starcie.
+Windows uruchamia skrypt windows_server.py osadzony w EXE. Zachowuje on
+kanał sterujący dla Pythona i odłącza go od wejścia procesów potomnych,
+aby Rlapack nie czekał na odczyt z tego samego potoku.
+Po zamknięciu ostatniego okna sprawdź, czy zakończyły się procesy python.exe
+i jamovi-engine.exe pochodzące z tego runtime.
+
+## Etap 3b — dokumenty na Windows
+
+W PowerShellu w katalogu lab można przekazać jedną lub kilka ścieżek.
+
+```powershell
+.\target\debug\los-stat-lab.exe "..\packaging\tests\manual\los-demo-Woda.omv" "..\packaging\tests\manual\test-znakow.csv"
+```
+
+Ścieżki względne są liczone od bieżącego katalogu procesu. Każdy plik
+otwiera się w osobnym oknie. Wszystkie okna uruchomione w jednej instancji
+korzystają z jednego serwera. Sama flaga --docker nadal otwiera localhost:41337.
+W trybie Docker pliki Windows wybiera się w oknie programu, ścieżki startowe
+nie są przekazywane do kontenera. Nie rejestrowano skojarzeń Windows.
+
+Test regresji na kopiach danych
+
+1. Bez argumentów otwórz CSV przez Ctrl+O → Ten komputer → Przeglądaj.
+   Pusty arkusz powinien zostać zastąpiony w tym samym oknie.
+2. Zmień komórkę. Otwórz OMV i XLSX bez zamykania CSV. Sprawdź trzy
+   oddzielne okna z nazwami dokumentów oraz zachowanie edycji w CSV.
+3. Zamknij pierwsze okno i zmień wartość w OMV ze statystykami.
+   Sprawdź przeliczenie. Po zamknięciu ostatniego okna sprawdź zakończenie
+   Pythona i procesów jamovi-engine z tego runtime.
+4. Przetestuj także ścieżkę ze spacjami, polskimi znakami, %, + i #,
+   dwie ścieżki naraz oraz otwarcie kolejnego pliku z drugiego okna.
+5. Powtórz otwarcie dwóch plików w trybie --docker. Zamknięcie okien
+   nie powinno zatrzymać kontenera.
+
+## Wspólny klient i serwer Lab
+
+Z katalogu lab wykonaj w PowerShell
+
+```powershell
+Push-Location ../client
+npm ci
+npm run build
+Pop-Location
+.\runtime\Frameworks\python\python.exe -B .\prepare_shared.py
+.\runtime\Frameworks\python\python.exe -B .\test_shared.py -v
+cargo run --release --locked
+```
+
+Powtórz budowanie klienta po zmianach w client i przygotowanie shared po
+zmianach klienta lub serwera. prepare_windows.py przekazuje wywołanie do
+prepare_shared.py. Skrypt nie modyfikuje runtime. Przy przenoszeniu EXE
+umieść obok niego foldery shared i runtime. W drzewie źródeł program
+korzysta z katalogów w lab. Tryb --docker pomija oba foldery.
+
+Źródła optymalizacji to client/main/resultspanel.ts oraz moduły
+enginemanager.py i compute/functions.py w server/jamovi/server. Wspólne
+moduły są pierwsze na ścieżce Pythona. Pozostałe moduły, w tym obsługa
+formatów danych, jamovi.core i protobuf, pochodzą z natywnej dystrybucji.
+Serwer dostępny w trybie --docker używa źródeł z obrazu kontenera.
+
+Lab utrzymuje pierwszy silnik R i uruchamia kolejne na żądanie.
+Co trzy sekundy sprawdza, czy dodatkowy silnik był wolny przez 30 sekund.
+Pierwsze obliczenie kwartylów, rang i parametru Boxa–Coxa może potrwać
+dłużej ze względu na import bibliotek. Przy dużych raportach pełny
+eksport HTML i tryb edycji mogą załadować także edytory pustych pól.
+
+Pakiet testowy dla Maca przygotuj po zbudowaniu shared. Podaj katalog
+zawierający Raport100.omv i pomiar.csv jako argument skryptu
+package_macos.py. Archiwum i suma SHA-256 powstaną w tym katalogu.
+Instrukcje dla testera znajdują się w MACOS.md.

@@ -8,11 +8,6 @@ from datetime import datetime
 from datetime import timedelta
 from datetime import timezone
 
-from numpy import quantile
-from scipy.stats import boxcox
-# numpy, scipy return numpy.float64's, so need to convert back to float
-from scipy.stats import rankdata
-
 from jamovi.core import DataType
 from jamovi.core import MeasureType
 from jamovi.server.compute import is_missing
@@ -196,12 +191,14 @@ def NOTROW(index, arg0, *args):
 @column_wise
 def Q1(values: float):
     values = filter(lambda x: not math.isnan(x), values)
+    from numpy import quantile
     return float(quantile(list(values), 0.25))
 
 
 @column_wise
 def Q3(values: float):
     values = filter(lambda x: not math.isnan(x), values)
+    from numpy import quantile
     return float(quantile(list(values), 0.75))
 
 
@@ -309,6 +306,7 @@ def VBOXCOXLAMBDA(values: float):
     values = filter(lambda x: not math.isnan(x), values)
     values = list(values)
     # numpy returns numpy.float64, so need to convert back to float
+    from scipy.stats import boxcox
     return float(boxcox(values)[1])
 
 
@@ -644,6 +642,7 @@ def CONTAINS(index, item1: str, in1: str, *args: str, in2: str = '', in3: str = 
 @column_wise
 @returns(DataType.DECIMAL, MeasureType.CONTINUOUS)
 def RANK(var: float):
+    from scipy.stats import rankdata
     return rankdata(list(var), nan_policy='omit').tolist()
 
 

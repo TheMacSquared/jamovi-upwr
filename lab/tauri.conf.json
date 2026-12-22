@@ -1,0 +1,15 @@
+{
+  "productName": "LOS-stat Lab",
+  "identifier": "pl.upwr.losstat.lab",
+  "app": {
+    "windows": [{
+      "create": false,
+      "title": "LOS-stat Lab",
+      "url": "http://localhost:41337/",
+      "width": 1200,
+      "height": 780,
+      "dragDropEnabled": false
+    }]
+  },
+  "bundle": { "active": false, "icon": ["icons/icon.png", "icons/icon.ico"] }
+}

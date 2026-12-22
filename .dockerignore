@@ -20,3 +20,6 @@ readstat/jamovi/libs/zlib-win
 
 # git
 .git
+
+# Local Tauri builds and private runtimes
+/lab/

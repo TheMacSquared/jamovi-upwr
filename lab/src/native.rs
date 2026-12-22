@@ -1,0 +1,198 @@
+use std::{
+    io::{self, BufRead, BufReader},
+    path::Path,
+    process::{Child, Command, Stdio},
+    sync::mpsc,
+    thread,
+    time::Duration,
+};
+
+pub struct Server(Child);
+
+impl Drop for Server {
+    fn drop(&mut self) {
+        drop(self.0.stdin.take());
+        for _ in 0..100 {
+            if let Ok(Some(_)) = self.0.try_wait() {
+                return;
+            }
+            thread::sleep(Duration::from_millis(100));
+        }
+        let _ = self.0.kill();
+        let _ = self.0.wait();
+    }
+}
+
+#[cfg(not(windows))]
+fn command() -> io::Result<(Command, std::path::PathBuf)> {
+    let root = Path::new("/Applications/LOS-stat.app/Contents");
+    let bin = root.join("MacOS");
+    let home = std::env::var_os("HOME").ok_or(io::Error::other("Brak HOME"))?;
+    let recovery =
+        Path::new(&home).join("Library/Application Support/pl.upwr.losstat.lab/recovery");
+    std::fs::create_dir_all(&recovery)?;
+    let mut cmd = Command::new(root.join("Resources/jamovi/python/bin/python3"));
+    cmd.current_dir(&bin).env_clear().env("HOME", home);
+    for line in std::fs::read_to_string(root.join("Resources/env.conf"))?.lines() {
+        let Some((key, value)) = line.split_once('=') else {
+            continue;
+        };
+        if key.ends_with("PATH") || key.ends_with("HOME") || key.ends_with("LIBS") {
+            cmd.env(key, bin.join(value).canonicalize()?);
+        } else if key == "JAMOVI_R_VERSION" {
+            cmd.env(key, value);
+        }
+    }
+    Ok((cmd, recovery))
+}
+
+#[cfg(windows)]
+fn command() -> io::Result<(Command, std::path::PathBuf)> {
+    use std::os::windows::process::CommandExt;
+    use std::path::PathBuf;
+
+    let exe = std::env::current_exe()?;
+    let adjacent = exe.with_file_name("runtime");
+    let root = if adjacent.is_dir() {
+        adjacent
+    } else {
+        Path::new(env!("CARGO_MANIFEST_DIR")).join("runtime")
+    };
+    let bin = root.join("bin");
+    let python = root.join("Frameworks/python/python.exe");
+    for file in [
+        &python,
+        &bin.join("jamovi-engine.exe"),
+        &bin.join("env.conf"),
+    ] {
+        if !file.is_file() {
+            return Err(io::Error::new(
+                io::ErrorKind::NotFound,
+                format!("Brak pliku backendu LOS-stat: {}", file.display()),
+            ));
+        }
+    }
+    let local = std::env::var_os("LOCALAPPDATA").ok_or(io::Error::other("Brak LOCALAPPDATA"))?;
+    let recovery = PathBuf::from(local).join("pl.upwr.losstat.lab/recovery");
+    std::fs::create_dir_all(&recovery)?;
+    let mut cmd = Command::new(python);
+    cmd.current_dir(&bin)
+        .creation_flags(0x08000000) // CREATE_NO_WINDOW
+        .arg("-Xutf8")
+        .env("PYTHONNOUSERSITE", "1")
+        .env("PYTHONDONTWRITEBYTECODE", "1")
+        .env_remove("PYTHONHOME");
+    for (key, _) in std::env::vars_os() {
+        if key
+            .to_string_lossy()
+            .to_ascii_uppercase()
+            .starts_with("JAMOVI_")
+        {
+            cmd.env_remove(key);
+        }
+    }
+    for line in std::fs::read_to_string(bin.join("env.conf"))?.lines() {
+        let Some((key, raw)) = line.split_once('=') else {
+            continue;
+        };
+        let value = raw.trim().replace(r"\\", r"\");
+        match key.trim() {
+            "PATH" => {
+                let paths = value.split(';').map(|part| bin.join(part));
+                cmd.env(
+                    "PATH",
+                    std::env::join_paths(paths).map_err(io::Error::other)?,
+                );
+            }
+            "R_HOME"
+            | "R_LIBS"
+            | "JAMOVI_HOME"
+            | "JAMOVI_MODULES_PATH"
+            | "JAMOVI_CLIENT_PATH"
+            | "JAMOVI_I18N_PATH"
+            | "JAMOVI_VERSION_PATH"
+            | "PYTHONPATH" => {
+                cmd.env(key.trim(), std::path::absolute(bin.join(value))?);
+            }
+            "JAMOVI_R_VERSION" => {
+                cmd.env(key.trim(), value);
+            }
+            _ => {}
+        }
+    }
+    Ok((cmd, recovery))
+}
+
+// The runtime supplies the platform-specific core, R and generated protobuf.
+fn use_shared_sources(cmd: &mut Command) -> io::Result<()> {
+    let adjacent = std::env::current_exe()?.with_file_name("shared");
+    let shared = if adjacent.is_dir() {
+        adjacent
+    } else {
+        Path::new(env!("CARGO_MANIFEST_DIR")).join("shared")
+    };
+    for file in ["client/index.html", "server/jamovi/server/enginemanager.py"] {
+        if !shared.join(file).is_file() {
+            return Err(io::Error::new(
+                io::ErrorKind::NotFound,
+                format!("Brak {file}. Uruchom prepare_shared.py w katalogu lab."),
+            ));
+        }
+    }
+    let base = cmd
+        .get_envs()
+        .find_map(|(name, value)| (name == "PYTHONPATH").then_some(value).flatten())
+        .ok_or_else(|| io::Error::other("Brak PYTHONPATH w env.conf"))?;
+    let paths = std::iter::once(shared.join("server")).chain(std::env::split_paths(base));
+    let python_path = std::env::join_paths(paths).map_err(io::Error::other)?;
+    cmd.env("PYTHONPATH", python_path)
+        .env("JAMOVI_CLIENT_PATH", shared.join("client"))
+        .env("PYTHONDONTWRITEBYTECODE", "1");
+    Ok(())
+}
+
+pub fn start() -> io::Result<(Server, String)> {
+    let (mut cmd, recovery) = command()?;
+    use_shared_sources(&mut cmd)?;
+    #[cfg(windows)]
+    cmd.args(["-u", "-c", include_str!("windows_server.py")]);
+    #[cfg(not(windows))]
+    cmd.args(["-u", "-m", "jamovi.server"]);
+    cmd.env("JAMOVI_LANG", "pl")
+        .env("JAMOVI_BACKEND", "none")
+        .env("JAMOVI_RECOVERY_PATH", recovery)
+        .args(["0", "--stdin-slave"])
+        .stdin(Stdio::piped())
+        .stdout(Stdio::piped())
+        .stderr(Stdio::piped());
+    let mut server = Server(cmd.spawn()?);
+    let out = server.0.stdout.take().unwrap();
+    let err = server.0.stderr.take().unwrap();
+    let (tx, rx) = mpsc::channel();
+    thread::spawn(move || {
+        for line in BufReader::new(err).lines().map_while(Result::ok) {
+            if !line.contains("access_key") {
+                eprintln!("{line}");
+            }
+        }
+    });
+    thread::spawn(move || {
+        for line in BufReader::new(out).lines().map_while(Result::ok) {
+            if let Some((ports, key)) = line
+                .strip_prefix("ports: ")
+                .and_then(|s| s.split_once(", access_key: "))
+            {
+                if let Ok(port) = ports.split(',').next().unwrap().parse::<u16>() {
+                    if key.len() == 32 && key.bytes().all(|b| b.is_ascii_hexdigit()) {
+                        eprintln!("[Lab] Serwer lokalny 127.0.0.1:{port}");
+                        let _ = tx.send(format!("http://127.0.0.1:{port}/?access_key={key}"));
+                    }
+                }
+            }
+        }
+    });
+    let url = rx
+        .recv_timeout(Duration::from_secs(30))
+        .map_err(|e| io::Error::other(format!("Start serwera: {e}")))?;
+    Ok((server, url))
+}

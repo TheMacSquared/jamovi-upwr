@@ -55,7 +55,8 @@ interface AnalysisResource {
     loaded : boolean,
     isEmpty: boolean,
     hasTitle: boolean,
-    sized: boolean
+    sized: boolean,
+    mountNote?: () => Promise<void>
 }
 
 class ResultsPanel extends EventDistributor {
@@ -287,7 +288,6 @@ class ResultsPanel extends EventDistributor {
             scrolling: 'no',
             style: 'border: 0 ; height : 0 ;'
         });
-        $container.append(iframe);
 
         $container.addEventListener('keydown', (event) => {
             if (event.keyCode === 13) { //enter
@@ -319,6 +319,33 @@ class ResultsPanel extends EventDistributor {
             sized: false
         };
 
+        // A blank spacer does not need its own editor until it is used.
+        const blank = isEmptyAnalysis && !resources.hasTitle && !this.model.get('editState')
+            && analysis.options && Object.keys(analysis.options.getValues()).length === 0
+            && !analysis.results.group?.elements?.length;
+        if (blank) {
+            $container.style.height = '24px';
+            $container.style.width = '100%';
+            resources.sized = true;
+            let pending: Promise<void>;
+            resources.mountNote = () => {
+                if (!pending) {
+                    pending = new Promise<void>(resolve => {
+                        iframe.addEventListener('load', () => {
+                            delete resources.mountNote;
+                            resolve();
+                        }, { once: true });
+                        $container.append(iframe);
+                    });
+                }
+                return pending;
+            };
+            for (const name of ['pointerenter', 'focusin', 'contextmenu'])
+                $container.addEventListener(name, () => resources.mountNote?.(), { once: true });
+        }
+        else
+            $container.append(iframe);
+
         this.resources[analysis.id] = resources;
         if (!isEmptyAnalysis)
             this._updateMoveButtons();
@@ -340,14 +367,19 @@ class ResultsPanel extends EventDistributor {
                 $container.setAttribute('tabindex', '0');
         }
         else {
-            $cover.addEventListener('click', event =>  {
+            $cover.addEventListener('click', async event => {
+                const { offsetX, offsetY } = event;
+                if (resources.mountNote)
+                    await resources.mountNote();
+                if (!iframe.isConnected)
+                    return;
                 this._resultsClicked(event, analysis);
                 let iframe = resources.iframe;
                 let clickEvent = {
                     type: 'click',
                     button: event.button,
-                    pageX: event.offsetX,
-                    pageY: event.offsetY,
+                    pageX: offsetX,
+                    pageY: offsetY,
                     bubbles: event.bubbles
                 };
                 //let clickEvent = new CustomEvent('enterannotation', { detail: {} });
@@ -511,6 +543,8 @@ class ResultsPanel extends EventDistributor {
         this._updateRefs(analysis);
         let resources = this.resources[analysis.id];
         resources.analysis = analysis;
+        if (resources.mountNote && Object.keys(analysis.options.getValues()).length)
+            resources.mountNote();
         if (resources.loaded)
             this._sendResults(resources);
     }
@@ -536,6 +570,8 @@ class ResultsPanel extends EventDistributor {
     }
 
     _sendMouseEvent(resources: AnalysisResource, eventData) {
+        if (!resources.loaded)
+            return;
         let event = {
             type: 'mouseEvent',
             data: {
@@ -646,11 +682,15 @@ class ResultsPanel extends EventDistributor {
             this.model.set('selectedAnalysis', null);
     }
 
-    _resultsMouseClicked(button, offsetX, offsetY, analysis: Analysis) {
+    async _resultsMouseClicked(button, offsetX, offsetY, analysis: Analysis) {
         let selected = this.model.attributes.selectedAnalysis;
         if ((selected === null && analysis !== null) || selected === analysis) {
             let resources = this.resources[analysis.id];
+            if (resources.mountNote)
+                await resources.mountNote();
             let iframe = resources.iframe;
+            if (!iframe.isConnected)
+                return;
             let clickEvent = {
                 type: 'click',
                 button: button,
@@ -774,6 +814,9 @@ class ResultsPanel extends EventDistributor {
                     $container.style.height = `${height}px`;
 
                     resources.sized = true;
+                    // Keep measured dimensions even when WebKit skips painting.
+                    if (CSS.supports('content-visibility', 'auto'))
+                        $container.style.setProperty('content-visibility', 'auto');
                     this._checkIfEverythingReady();
 
                     break;
@@ -1140,7 +1183,7 @@ class ResultsPanel extends EventDistributor {
             .then((content) => content.html);
     }
 
-    _getContent(address, options) {
+    async _getContent(address, options): Promise<any> {
 
         if (address.length === 0) {
             return this.getAsHTML(options).then((html) => {
@@ -1153,7 +1196,10 @@ class ResultsPanel extends EventDistributor {
 
         let id = address.shift();
         options.id = id;
-        let iframeWindow = this.resources[id].iframe.contentWindow;
+        const resource = this.resources[id];
+        if (resource.mountNote)
+            await resource.mountNote();
+        let iframeWindow = resource.iframe.contentWindow;
         iframeWindow.postMessage({ type: 'getcontent', data: { address, options } }, '*');
 
         return new Promise((resolve, reject) => {
@@ -1231,7 +1277,10 @@ class ResultsPanel extends EventDistributor {
         else if (event.op === 'addNote') {
             let address = event.address.slice(); // clone
             let id = address.shift();
-            let iframeWindow = this.resources[id].iframe.contentWindow;
+            const resource = this.resources[id];
+            if (resource.mountNote)
+                await resource.mountNote();
+            let iframeWindow = resource.iframe.contentWindow;
             let options = {
                 text: '^ '
             };
@@ -1474,7 +1523,10 @@ class ResultsPanel extends EventDistributor {
 
             if (this._menuId > 0 && this._menuId in this.resources) {
                 let message = { type: 'menuEvent', data: event };
-                this.resources[this._menuId].iframe.contentWindow.postMessage(message, this.iframeUrl);
+                const resource = this.resources[this._menuId];
+                if (resource.mountNote)
+                    await resource.mountNote();
+                resource.iframe.contentWindow?.postMessage(message, this.iframeUrl);
             }
         }
     }
@@ -1671,6 +1723,10 @@ class ResultsPanel extends EventDistributor {
     }
 
     _updateEditState() {
+        if (this.model.get('editState')) {
+            for (const resource of Object.values(this.resources))
+                resource.mountNote?.();
+        }
         let event = {
             type: 'annotationEvent',
             data: {
