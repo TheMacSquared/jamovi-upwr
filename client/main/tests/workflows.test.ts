@@ -115,6 +115,29 @@ describe('notebook table of contents', () => {
         expect(items().map(item => item.querySelector('.los-toc-variables')?.textContent)).toEqual([undefined, 'Plon, Odmiana', undefined]);
     });
 
+    it('marks a draft while it is written, and the comment once it is added', () => {
+        const marks = () => Array.from(titles()[1].querySelectorAll('[role=img]')).map(m => m.textContent!.trim());
+        titles()[1].click();
+        const input = panel().querySelector('textarea')!;
+        write('Szkic B');
+        expect(marks()).toEqual(['✎']);
+        expect(panel().querySelector('textarea')).toBe(input);
+        write('  ');
+        expect(marks()).toEqual([]);
+        write('Wniosek B');
+        action('Dopisz do raportu').click();
+        expect(marks()).toEqual(['✓']);
+    });
+
+    it('marks a comment written in the results without rebuilding the panel', () => {
+        titles()[1].click();
+        const input = panel().querySelector('textarea')!;
+        list[0].setOptions({ 'results//topText': { ops: [{ insert: 'Tekst z wyników' }] } });
+        handlers.analysisAnnotationChanged();
+        expect(titles()[0].querySelector('[role=img]')!.textContent).toBe(' ✓');
+        expect(panel().querySelector('textarea')).toBe(input);
+    });
+
     it('does not open another analysis when the expanded one is deleted', () => {
         titles()[1].click();
         list.splice(1, 1);

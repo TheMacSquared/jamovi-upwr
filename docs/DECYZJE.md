@@ -1349,7 +1349,8 @@ Stan wdrożenia (2026-11-29, 1.5.0):
   kompilacjach. Tryb pracy i skórka to niezależne ustawienia.
   Wybór trybu dotyczy bieżącego widoku.
 - Notatnik pokazuje spis analiz, umożliwia przejście do wyniku, zmianę tytułu,
-  przenoszenie wierszy i dopisywanie wniosków. Znak ✓ oznacza obecność komentarza.
+  przenoszenie wierszy i dopisywanie wniosków. Znak ✓ oznacza obecność komentarza,
+  a ✎ niedopisany szkic.
   Wniosek trafia do adnotacji po analizie, a gdy starszy dokument jej nie ma,
   pod nagłówek wyniku. Szkice pozostają przy analizie do zamknięcia karty.
   Opcje analizy (tytuł, wniosek, ustawienia) rozwijają się pod klikniętym
@@ -1358,10 +1359,10 @@ Stan wdrożenia (2026-11-29, 1.5.0):
   Przeniesienie innej analizy zwija opcje, szkic zostaje.
   Pod tytułem są zmienne z opcji analizy (`getAssignedColumns` bez kolumn
   wynikowych), w jednym wierszu; pełna lista w podpowiedzi.
-- 2026-12-22: przycisk „Pisz w wynikach” usunięty jako powielający Notatnik
-  i zakładkę Edytuj. Pole „+ dopisz tekst” pod analizą i tryb Edytuj zostają.
   Tworzenie analiz i zmiana ich ustawień pozostają w widoku standardowym.
   Przewodnik wycofano.
+- 2026-12-22: przycisk „Pisz w wynikach” usunięty jako powielający Notatnik
+  i zakładkę Edytuj. Pole „+ dopisz tekst” pod analizą i tryb Edytuj zostają.
 - Dane symulowane i instrukcja testu w `packaging/tests/manual/los-demo*`.
   Przykłady otwiera się z Dokumentów. Przełącznik obok Pomocy pozwala jednym kliknięciem
   wybrać tryb Standardowy lub Notatnik. Panele korzystają z kolorów i typografii aktywnej skórki.

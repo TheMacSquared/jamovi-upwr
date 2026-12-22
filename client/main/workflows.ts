@@ -34,6 +34,9 @@ export function setupWorkflows(instance: Instance, ribbon: RibbonView, split: Sp
     // Only the current analysis can show its options, directly below its title.
     let expanded = true;
     const drafts = new WeakMap<Analysis, string>();
+    // Refreshes the marks in place, as a full render would take the focus from the text field.
+    let updateMarks: (() => void)[] = [];
+    const refreshMarks = () => updateMarks.forEach(update => update());
     const blocks = () => analyses.movable();
     const title = (a: Analysis) => a.options?.getHeading() || a.results?.title || a.name;
     // Tells apart analyses of the same type. Columns created by the analysis are left out.
@@ -119,10 +122,14 @@ export function setupWorkflows(instance: Instance, ribbon: RibbonView, split: Sp
         select.setAttribute('aria-expanded', String(open));
         if (current === a)
             select.setAttribute('aria-current', 'true');
-        if (hasNote(a)) {
-            const mark = h('span', { title: 'Analiza ma komentarz', 'aria-label': 'Analiza ma komentarz' }, ' ✓');
-            select.append(mark);
-        }
+        const marks = h('span');
+        const mark = (icon: string, label: string) => h('span', { title: label, role: 'img', 'aria-label': label }, ' ' + icon);
+        const update = () => marks.replaceChildren(
+            ...hasNote(a) ? [mark('✓', 'Analiza ma komentarz')] : [],
+            ...drafts.get(a)?.trim() ? [mark('✎', 'Szkic niedopisany do raportu')] : []);
+        update();
+        updateMarks.push(update);
+        select.append(marks);
         const names = variables(a).join(', ');
         if (names)
             select.append(h('span', { class: 'los-toc-variables', title: names }, names));
@@ -236,6 +243,7 @@ export function setupWorkflows(instance: Instance, ribbon: RibbonView, split: Sp
         save.disabled = !input.value.trim();
         input.oninput = () => {
             drafts.set(a, input.value);
+            refreshMarks();
             save.disabled = !input.value.trim();
         };
         box.append(h('label', {}, 'Wniosek do analizy', input), save,
@@ -245,6 +253,7 @@ export function setupWorkflows(instance: Instance, ribbon: RibbonView, split: Sp
     function render() {
         if (!mode)
             return;
+        updateMarks = [];
         panel.replaceChildren(h('h2', {}, 'Notatnik'));
         const list = blocks();
         if (current && !list.includes(current)) {
@@ -262,6 +271,8 @@ export function setupWorkflows(instance: Instance, ribbon: RibbonView, split: Sp
     }
 
     analyses.on('analysisCreated analysisDeleted analysisHeadingChanged', render);
+    // Text written in the results can arrive after the notebook has been opened.
+    analyses.on('analysisAnnotationChanged analysisOptionsChanged', refreshMarks);
     analyses.on('analysesReordered', (id: number) => {
         if (!mode)
             return;

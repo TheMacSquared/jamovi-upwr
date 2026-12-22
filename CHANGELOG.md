@@ -13,6 +13,9 @@ zgodności modułów opcjonalnych: [`packaging/MODULES.md`](packaging/MODULES.md
   całego spisu, aby dopisać wniosek.
 - Notatnik: pod tytułem w spisie widać zmienne użyte w analizie, co pozwala
   odróżnić analizy tego samego typu.
+- Notatnik: znak ✎ przy tytule wskazuje analizę ze szkicem, którego nie
+  dopisano jeszcze do raportu. Znak ✓ odświeża się od razu po zapisaniu
+  tekstu w wynikach.
 - Z nagłówka Wyników usunięto przycisk „Pisz w wynikach”. Wnioski dopisuje
   się w Notatniku, a pisanie i formatowanie bezpośrednio w wynikach
   pozostaje w zakładce Edytuj oraz po kliknięciu pola pod analizą.
