@@ -65,8 +65,14 @@ test_that("tleorbit: custom TLE input works and bad input is caught", {
                           czasProp = 1, krok = 5)
   expect_true(nrow(res$elementy$asDF) == 5)
 
-  res <- jSpace::tleorbit(zrodlo = "wlasne", tle1 = "za krotkie",
-                          tle2 = "tez", czasProp = 1, krok = 5)
+  # malformed lines: a message for the user instead of an empty table
+  expect_error(jSpace::tleorbit(zrodlo = "wlasne", tle1 = "za krotkie",
+                                tle2 = "tez", czasProp = 1, krok = 5),
+               "Nie można wczytać danych TLE")
+
+  # lines not entered yet: an empty table, no error
+  res <- jSpace::tleorbit(zrodlo = "wlasne", tle1 = "", tle2 = "",
+                          czasProp = 1, krok = 5)
   expect_equal(nrow(res$elementy$asDF), 0)
 })
 
@@ -154,7 +160,8 @@ test_that("satclassify: decision tree fills the rules output", {
 
 test_that("geomap: a point on a border is counted once and does not shift others (audit 2026-11-05)", {
   d <- data.frame(lon = c(-100, 17, 20, 21, 25), lat = c(49, 51, 52, 52.5, 22), w = c(1, 2, 3, 4, 5))
-  res <- jSpace::geomap(data = d, lon = "lon", lat = "lat", wartosc = "w", pokazRegiony = TRUE)
+  res <- jSpace::geomap(data = d, lon = "lon", lat = "lat", wartosc = "w", grupa = NULL,
+                        pokazRegiony = TRUE)
   r <- res$regiony$asDF
   expect_equal(sum(r$n), nrow(d))
   pl <- r[grepl("Pol", r$panstwo), ]

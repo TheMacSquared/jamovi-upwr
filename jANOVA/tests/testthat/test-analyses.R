@@ -213,3 +213,22 @@ test_that("repeated measures: a unit with a missing measurement is left out and 
     out <- jANOVA:::anovarm(data = none, dep = "y", subject = "id", within = "czas")
     expect_equal(nrow(out$anova$asDF), 0)
 })
+
+test_that("cells without a value by definition are blank, not NaN", {
+    cell <- function(table, row, col) table$getCell(rowKey = row, col = col)$value
+    tg <- ToothGrowth; tg$dose <- factor(tg$dose)
+    es <- c("F", "p", "eta", "partEta", "omega")
+    for (ss in c("1", "2", "3")) {
+        res <- jANOVA:::anova(data = tg, dep = "len", factors = c("supp", "dose"), ss = ss,
+                              eta = TRUE, partEta = TRUE, omega = TRUE, homog = TRUE)
+        for (col in es) {
+            expect_identical(cell(res$anova, "error", col), "", info = paste(ss, col))
+            expect_true(is.finite(cell(res$anova, "supp", col)), info = paste(ss, col))
+        }
+        expect_true(is.finite(cell(res$anova, "error", "ms")))
+        if (ss == "1") for (col in c("ms", es))
+            expect_identical(cell(res$anova, "total", col), "", info = col)
+    }
+    expect_identical(cell(res$homog, "Bartletta", "df2"), "")
+    expect_true(is.finite(cell(res$homog, "Bartletta", "p")))
+})

@@ -418,7 +418,7 @@ homogeneityTable <- function(y, cells) {
         stat = lev[["F value"]][1], df1 = lev[["Df"]][1], df2 = lev[["Df"]][2], p = lev[["Pr(>F)"]][1])
     bt <- tryCatch(stats::bartlett.test(y, cells), error = function(e) NULL)
     if (!is.null(bt)) out$bartlett <- list(test = "Bartletta", stat = unname(bt$statistic),
-        df1 = unname(bt$parameter), df2 = NA, p = bt$p.value)
+        df1 = unname(bt$parameter), df2 = "", p = bt$p.value)   # one df only: blank
     out
 }
 
