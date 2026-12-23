@@ -31,7 +31,7 @@ class PageSideload extends HTMLElement {
     }
 
     async _dropClicked() {
-        if (host.isElectron) {
+        if (host.opensPaths) {
 
             let filters = [ { name: _('jamovi modules'), extensions: ['jmo']} ];
             let result = await host.showOpenDialog({ filters });
@@ -46,8 +46,15 @@ class PageSideload extends HTMLElement {
     }
 
     async _filesDropped(event: DragEvent) {
-        if ( ! host.isElectron)
+        if ( ! host.isElectron) {
+            // Lab can't tell the path of a dropped file, so the user picks it.
+            if (host.opensPaths) {
+                event.preventDefault();
+                event.stopPropagation();
+                await this._dropClicked();
+            }
             return;
+        }
 
         // Keep module packages out of the document-level dataset opener.
         event.preventDefault();

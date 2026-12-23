@@ -5,6 +5,7 @@ import type { Modules } from '../../modules';
 
 const host = vi.hoisted(() => ({
     isElectron: true,
+    opensPaths: true,
     getPathForFile: vi.fn((file: File) => `C:/Moduły testowe/${file.name}`),
     showOpenDialog: vi.fn(),
 }));
@@ -23,6 +24,8 @@ function drop(page: PageSideload, names: string[]) {
 
 beforeEach(() => {
     vi.clearAllMocks();
+    host.isElectron = true;
+    host.opensPaths = true;
     (globalThis as any)._ = (text: string) => text;
     host.getPathForFile.mockImplementation(file => `C:/Moduły testowe/${file.name}`);
 });
@@ -78,6 +81,27 @@ describe('module sideloading', () => {
         page.$drop.click();
         await vi.waitFor(() => expect(close).toHaveBeenCalledOnce());
         expect(install).toHaveBeenCalledWith('C:/jRISK.jmo');
+    });
+
+    it('asks for the file when the host has dialogs but no dropped paths', async () => {
+        host.isElectron = false;
+        const { page, install, close } = setup();
+        host.showOpenDialog.mockResolvedValue({ cancelled: false, paths: ['C:/jRISK.jmo'] });
+        const event = drop(page, ['jRISK.jmo']);
+        await vi.waitFor(() => expect(close).toHaveBeenCalledOnce());
+        expect(event.defaultPrevented).toBe(true);
+        expect(install).toHaveBeenCalledWith('C:/jRISK.jmo');
+    });
+
+    it('does nothing in a browser', async () => {
+        host.isElectron = false;
+        host.opensPaths = false;
+        const { page, install } = setup();
+        page.$drop.click();
+        drop(page, ['jRISK.jmo']);
+        await Promise.resolve();
+        expect(host.showOpenDialog).not.toHaveBeenCalled();
+        expect(install).not.toHaveBeenCalled();
     });
 
     it('ignores an empty drop', async () => {

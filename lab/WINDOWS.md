@@ -21,11 +21,33 @@ i dwa pliki serwera.
 ## Kontrola działania
 
 Serwer nasłuchuje na 127.0.0.1 na portach przydzielonych przy starcie.
-Windows uruchamia skrypt windows_server.py osadzony w EXE. Zachowuje on
+Lab uruchamia skrypt server.py osadzony w EXE. Na Windows zachowuje on
 kanał sterujący dla Pythona i odłącza go od wejścia procesów potomnych,
 aby Rlapack nie czekał na odczyt z tego samego potoku.
 Po zamknięciu ostatniego okna sprawdź, czy zakończyły się procesy python.exe
 i jamovi-engine.exe pochodzące z tego runtime.
+
+## Ustawienia, okna plików, moduły i PDF
+
+Ustawienia i ostatnie pliki są w
+%LOCALAPPDATA%\pl.upwr.losstat.lab\settings.json, oddzielnie od LOS-stat.
+Serwer zapisuje je po kilku sekundach i przy zamykaniu.
+
+Przycisk Przeglądaj otwiera okno plików systemu. Klient dostaje ścieżkę,
+więc plik trafia na listę ostatnich i zapisuje się w tym samym miejscu.
+W trybie --docker zostaje wybór pliku z przeglądarki.
+
+Moduł .jmo instaluje się w Moduły → biblioteka → instalacja z pliku.
+Po upuszczeniu pliku na to pole Lab otwiera okno wyboru, bo strona nie zna
+ścieżki upuszczonego pliku. Moduły użytkownika są w %APPDATA%\jamovi\modules,
+wspólnym katalogu Lab i LOS-stat. Instalacja lub usunięcie modułu
+w jednym programie dotyczy obu.
+
+Wyniki do PDF drukuje ukryte okno WebView2 na stronach A4. Próba eksportu
+
+```powershell
+cargo run --release --locked --example export -- dokument.omv wynik.pdf
+```
 
 ## Etap 3b — dokumenty na Windows
 

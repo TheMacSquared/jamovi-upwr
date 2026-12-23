@@ -1,5 +1,6 @@
 //! Documents as tabs: every tab is a live webview, moved between windows.
 mod close;
+mod dialogs;
 use close::{Plan, Scope};
 use std::{
     sync::mpsc::{channel, Sender},
@@ -26,6 +27,7 @@ enum Event {
     Resize(usize),
     Title(usize, String),
     Open(usize, Url),
+    Dialog(usize, Url),
 }
 struct Tab {
     id: usize,
@@ -42,6 +44,8 @@ struct Group {
     active: usize,
 }
 struct Lab {
+    /// The server runs here, so it can use the paths of our file dialogs.
+    local: bool,
     app: AppHandle,
     home: Url,
     tx: Sender<Event>,
@@ -225,6 +229,11 @@ impl Lab {
         let script = include_str!("startup.js")
             .replace("__LAB_ORIGIN__", &address)
             .replace("__ENGINE_CSS__", &format!("{STYLE:?}"));
+        let dialogs = if self.local {
+            include_str!("tabs/dialogs.js").replace("__LAB_ORIGIN__", &address)
+        } else {
+            String::new()
+        };
         let group = &mut self.groups[g];
         let size = group.size()?;
         let view = group.win.add_child(
@@ -237,12 +246,17 @@ impl Lab {
                 .initialization_script(
                     include_str!("tabs/close-sheet.js").replace("__LAB_ORIGIN__", &address),
                 )
+                .initialization_script(dialogs)
                 .on_document_title_changed(move |_, title| {
                     let _ = titles.send(Event::Title(id, title));
                 })
                 .on_new_window(move |url, _| {
                     if url.origin() == origin {
-                        let _ = tx.send(Event::Open(id, url));
+                        let _ = tx.send(if url.path() == dialogs::PATH {
+                            Event::Dialog(id, url)
+                        } else {
+                            Event::Open(id, url)
+                        });
                         NewWindowResponse::Deny
                     } else {
                         NewWindowResponse::Allow
@@ -375,6 +389,13 @@ impl Lab {
                     ))?;
                 }
             }
+            Event::Dialog(id, url) => {
+                for group in &self.groups {
+                    if let Some(tab) = group.tabs.iter().find(|t| t.id == id) {
+                        dialogs::show(&group.win, tab.view.clone(), &url)?;
+                    }
+                }
+            }
             Event::Resize(w) => {
                 if let Some(group) = self.groups.iter().find(|a| a.id == w) {
                     group.layout()?;
@@ -447,6 +468,8 @@ impl Lab {
 pub fn run(home: Url, documents: Vec<Url>, mut server: Option<crate::native::Server>) {
     let (tx, rx) = channel();
     let quit = tx.clone();
+    let local = server.is_some();
+    let jobs = server.as_mut().and_then(|s| s.pdf_jobs());
     let builder = tauri::Builder::default();
     // The standard macOS Quit item sends terminate: directly to NSApplication.
     // Replace only that item; preserve the native Edit and Window menus.
@@ -485,6 +508,7 @@ pub fn run(home: Url, documents: Vec<Url>, mut server: Option<crate::native::Ser
         })
         .setup(move |app| {
             let mut lab = Lab {
+                local,
                 app: app.handle().clone(),
                 home,
                 tx,
@@ -495,6 +519,10 @@ pub fn run(home: Url, documents: Vec<Url>, mut server: Option<crate::native::Ser
             let g = lab.group(Point::new(65., 70.))?;
             for url in documents {
                 lab.add(g, url)?;
+            }
+            if let Some(jobs) = jobs {
+                let app = app.handle().clone();
+                thread::spawn(move || crate::pdf::serve(&app, jobs));
             }
             thread::spawn(move || {
                 for e in rx {

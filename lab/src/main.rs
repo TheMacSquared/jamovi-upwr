@@ -1,6 +1,7 @@
 #![cfg_attr(windows, windows_subsystem = "windows")]
 
 mod native;
+mod pdf;
 mod tabs;
 
 use tauri::Url;

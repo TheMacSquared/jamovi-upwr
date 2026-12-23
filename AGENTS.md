@@ -387,6 +387,7 @@ wskazane dla niego w spisie. Nowe zadania i zmiany statusu wpisuj w
 | Lab 46 | [Test kart w Windows WebView2](lab/WINDOWS.md) | lab | zastąpione zadaniem Lab 47 |
 | Lab 47 | Połączenie kart z samodzielnym Lab na Windows | lab/ | zrobione na Windows, macOS otwarte |
 | Lab 48 | Dołączenie wydania 1.6.0 do Lab | lab/, klient, serwer | zrobione na Windows, macOS otwarte |
+| Lab 49 | Ustawienia, moduły z pliku i PDF w Lab | lab/, klient | zrobione na Windows, macOS otwarte (bez PDF) |
 
 ### Spis zadań technicznych
 

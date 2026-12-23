@@ -1786,3 +1786,33 @@ otwartych w przeglądarce sprawdzono przeliczenie po zmianie danych, notatkę,
 eksport wykresu z tłem i bez tła, zapis .omv oraz proporcję paneli po zwężeniu
 do 800 i poszerzeniu do 1400 px. Samego okna programu po dołączeniu 1.6.0
 nie sprawdzano ręcznie. macOS nie był testowany.
+
+### Zadanie Lab 49 — ustawienia, moduły z pliku i PDF (2026-12-23)
+
+Uzupełniono trzy braki okna Lab względem LOS-stat. Katalog server/ pozostał
+bez zmian.
+
+- Ustawienia i ostatnie pliki. lab/src/server.py wskazuje serwerowi osobny
+  plik settings.json w folderze pl.upwr.losstat.lab. Lab i LOS-stat nie
+  nadpisują sobie ustawień.
+- Okna plików. lab/src/tabs/dialogs.js i dialogs.rs pokazują okna systemu
+  i oddają klientowi ścieżki (host.opensPaths). Działają przy własnym serwerze
+  Lab, tryb --docker ich nie używa. Nie użyto tauri-plugin-dialog, bo
+  podmienia window.confirm na wersję asynchroniczną i klient uznałby każde
+  pytanie za potwierdzone.
+- Moduły .jmo. Okno wyboru pliku działa jak w LOS-stat. Upuszczenie pliku
+  otwiera okno wyboru. Katalog modułów użytkownika jest wspólny z LOS-stat.
+- PDF. lab/src/pdf.rs odpowiada na żądania convert-to-pdf serwera i drukuje
+  wyniki w ukrytym oknie WebView2 na A4. LOS-stat używa domyślnego rozmiaru
+  Electrona. Na macOS eksport zwraca czytelny błąd.
+
+Ścieżki od klienta mają ukośniki /, a okno Windows ignoruje taki folder
+początkowy bez komunikatu. dialogs.rs przywraca separatory systemu.
+
+Windows x64: testy klienta 454/454, Rust 14/14, test_shared.py 4/4, transfer
+PASS 40 i 82 kontrole. Przykład export utworzył PDF z tabelami, wykresami
+i polskimi znakami. Okna otwarcia, anulowania i zapisu sprawdzono w programie
+testowym. Instalację, odrzucenie złego pliku i usunięcie modułu jRISK oraz
+ustawienia po ponownym starcie sprawdzono na serwerze Lab w przeglądarce,
+z osobnym katalogiem modułów. Całej ścieżki kliknięć w oknie Lab nie
+sprawdzano ręcznie. macOS nie był kompilowany ani testowany.

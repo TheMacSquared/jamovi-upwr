@@ -4,6 +4,7 @@
 declare global {
     interface Window {
         electronAPI?: any;
+        losLab?: any;  // LOS-stat Lab (Tauri): only its file dialogs
         config: {
             client: {
                 roots: [string, string, string],
@@ -24,6 +25,7 @@ import { clipboardFlavours, IClipboardData } from './formatio/clipboard';
 import { EventEmitter } from 'eventemitter3';
 
 const etron = window.electronAPI || {};
+const lab = window.losLab || {};
 
 const APP_NAME = 'jamovi';
 
@@ -269,7 +271,7 @@ export const pasteFromClipboard = etron.pasteFromClipboard || (function() {
         return null;
 });
 
-export const showOpenDialog = etron.showOpenDialog || (async function(options) {
+export const showOpenDialog = etron.showOpenDialog || lab.showOpenDialog || (async function(options) {
 
     if ( ! showOpenDialog.browser) {
         showOpenDialog.browser = document.createElement('input');
@@ -333,7 +335,10 @@ export const showOpenDialog = etron.showOpenDialog || (async function(options) {
     return result;
 });
 
-export const showSaveDialogExternal = etron.showSaveDialogExternal || (() => {});
+// whether showOpenDialog() gives paths, rather than files to upload
+export const opensPaths: boolean = !! (etron.showOpenDialog || lab.showOpenDialog);
+
+export const showSaveDialogExternal = etron.showSaveDialogExternal || lab.showSaveDialogExternal || (() => {});
 
 // in Electron, File objects obtained from a drop event don't carry a usable
 // path directly (Electron removed the non-standard file.path in v32); this
@@ -430,6 +435,7 @@ export default {
     copyToClipboard,
     pasteFromClipboard,
     showOpenDialog,
+    opensPaths,
     showSaveDialog,
     showSaveDialogExternal,
     getPathForFile,
