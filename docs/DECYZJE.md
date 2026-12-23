@@ -1526,6 +1526,23 @@ do latest.
 - Pasek ma `focusOnNavigation: false`. Bez tego po wczytaniu w nowym oknie
   przejmował fokus klawiatury od dokumentu.
 
+### Zadanie 43 — Analizy między blokami tekstu (1.6.0)
+- Prośba użytkownika z 2026-12-23: analizy między punktami wklejonej listy, ale
+  mechanizm niezwiązany z listą, tylko z blokami tekstu.
+- `client/main/flow.ts` traktuje raport jako jeden ciąg analiz i bloków. Tekst nadal
+  leży w adnotacjach (nagłówek i pole po każdej analizie), bez zmian w serwerze
+  i formacie `.omv`. Bloki wyróżnia format akapitu `los-block`
+  (`client/common/textblocks.ts`); nie zmieniać nazwy, bo jest zapisana w plikach.
+- Akapity bez oznaczenia bezpośrednio pod analizą to jej komentarz i przesuwają się
+  z nią. Nieoznaczone akapity pod blokiem należą do bloku.
+- Wszystkie zmiany układu idą przez `Instance.arrange` (kolejka): najpierw
+  `AnalysisRequest.MOVE`, potem teksty adnotacji. Jeśli trwa pisanie w wynikach,
+  operacja czeka na zapis pola, żeby nie zdublować ani nie zgubić tekstu.
+- „Dodaj analizę poniżej” ustawia `insertBelow` dla jednej następnej analizy. Trafia
+  ona na miejsce, gdy serwer utworzy jej adnotację. Bez wyboru analiza jest na końcu.
+- Podział listy zamienia numery na tekst, bo numeracja zaczynałaby się od nowa.
+- Lab ma osobny serwer: po przeniesieniu sprawdzić tam obsługę `MOVE`.
+
 ## Zadania techniczne
 
 ### Zadanie techniczne 8: Niezawodność obsługi analiz po merge 28.17

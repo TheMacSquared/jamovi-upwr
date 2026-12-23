@@ -9,6 +9,7 @@ import DataSetViewModel from './dataset';
 import { Modules } from './modules';
 import { IReference } from './references';
 import { I18nData } from '../common/i18n';
+import { readFlow } from './flow';
 
 export class Analysis {
     id: number;
@@ -439,6 +440,11 @@ class Analyses extends GroupBatchingEventEmittier {
 
     movable() {
         return this._analyses.filter(a => a.hasUserOptions() && !(a.ns === 'jmv' && a.name === 'weights'));
+    }
+
+    // analyses and blocks of text, in the order of the report
+    flow() {
+        return readFlow(this._analyses);
     }
 
     applyOrder(ids: number[], movedId: number) {

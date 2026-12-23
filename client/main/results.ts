@@ -106,6 +106,8 @@ export class ResultsView extends HTMLElement {
         this.model.analyses().once('analysisCreated', (event) => {
             this.hidePlaceHolder();
         });
+        // text can come before the first analysis
+        this.model.analyses().once('analysesReordered', () => this.hidePlaceHolder());
     }
 
     hideWelcome() {

@@ -44,6 +44,18 @@ Aby zachować wniosek, kliknij **Dopisz do raportu** i zapisz dokument.
 Szkic pozostaje w otwartej karcie. Wybierz **Standardowy**, aby wrócić
 do pracy z danymi.
 
+### Analizy między blokami tekstu
+
+1. W **Notatniku** kliknij **Dodaj tekst** i wklej treść, na przykład listę zadań.
+   Każda linia może być osobnym blokiem. Bez tej opcji bloki rozdziela pusta linia.
+2. Kliknij blok w spisie treści i wybierz **Dodaj analizę poniżej**. Następna analiza
+   wybrana z menu trafi pod ten blok.
+3. Istniejące analizy i bloki przeciągnij w spisie lub przesuń strzałkami.
+
+Komentarz pod analizą przesuwa się razem z nią, a bloki tekstu zostają na miejscu.
+Tekst wpisany w wynikach podzielisz przyciskiem **Podziel na bloki**
+lub, pod analizą, **Zamień komentarz na bloki tekstu**.
+
 ## Autorecenzja
 
 W nagłówku **Wyniki** wybierz **Autorecenzja**. W skórce **Kamień** ten

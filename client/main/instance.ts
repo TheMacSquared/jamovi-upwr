@@ -14,6 +14,7 @@ import DataSetViewModel from './dataset';
 import OptionsPB from './optionspb';
 import { IModuleMeta, Modules } from './modules';
 import I18ns from '../common/i18n';
+import { moveBelow, moveTo, noteKey, planFlow, type FlowItem } from './flow';
 
 import Settings, { Theme, defaultPaletteFor, sanitizePalette } from './settings';
 import ProgressStream from './utils/progressstream';
@@ -151,6 +152,7 @@ export interface ISettingsProvider {
 export interface IInstanceModel {
     coms : Coms,
     selectedAnalysis : Analysis | 'refsTable' | null,
+    insertBelow : string | null,  // item of the report the next analysis goes below
     hasDataSet : boolean,
     path : string,
     title : string,
@@ -193,6 +195,7 @@ export class Instance extends EventMap<IInstanceModel> implements IBackstageSupp
         super({
             coms : coms,
             selectedAnalysis : null,
+            insertBelow : null,
             hasDataSet : false,
             path : null,
             title : '',
@@ -214,6 +217,7 @@ export class Instance extends EventMap<IInstanceModel> implements IBackstageSupp
         this._analyses = new Analyses(this._dataSetModel, this._modules);
 
         this._analyses.on('analysisOptionsChanged', this._onOptionsChanged, this);
+        this._analyses.on('analysisCreated', this._placeCreated, this);
 
         this._instanceId = null;
 
@@ -264,6 +268,7 @@ export class Instance extends EventMap<IInstanceModel> implements IBackstageSupp
     destroy() {
         this._dataSetModel.off('columnsChanged', this._columnsChanged, this);
         this._analyses.off('analysisOptionsChanged', this._onOptionsChanged, this);
+        this._analyses.off('analysisCreated', this._placeCreated, this);
         this.attributes.coms.off('broadcast', this._onBC);
         document.removeEventListener('visibilitychange', this._onResume);
         window.removeEventListener('pageshow', this._onResume);
@@ -1132,6 +1137,11 @@ export class Instance extends EventMap<IInstanceModel> implements IBackstageSupp
                 title: opts.title,
                 index: opts.index,
                 enabled: true });
+            const anchor = this.get('insertBelow');
+            if (anchor && opts.index === undefined) {
+                this.placements.set(analysis.id, anchor);
+                this.set('insertBelow', null);
+            }
             this._sendAnalysis(analysis);
         }
         this.set('selectedAnalysis', analysis);
@@ -1139,13 +1149,65 @@ export class Instance extends EventMap<IInstanceModel> implements IBackstageSupp
 
     private movingAnalysis = false;
 
-    async moveAnalysis(id: number, target: number) {
+    // where new analyses go, once the annotation that follows them exists
+    private placements = new Map<number, string>();
+
+    private _placeCreated(note: Analysis) {
+        const id = note.name === 'empty' ? note.dependsOn?.id : undefined;
+        const anchor = id !== undefined && this.placements.get(id);
+        if (!anchor)
+            return;
+        this.placements.delete(id);
+        this.arrange(moveBelow('a' + id, anchor), id);
+    }
+
+    // Set by the results panel: resolves to false while text is being typed there.
+    notesSettled: () => Promise<boolean> = async () => true;
+
+    private arranging: Promise<unknown> = Promise.resolve();
+
+    // Changes the sequence of analyses and blocks of text. At most one analysis
+    // (movedId) can change its place among the analyses.
+    arrange(change: (items: FlowItem[]) => FlowItem[], movedId = 0): Promise<boolean> {
+        const run = this.arranging.then(() => this._arrange(change, movedId));
+        this.arranging = run.catch(() => {});
+        return run;
+    }
+
+    moveItem(key: string, target: number) {
+        return this.arrange(moveTo(key, target), key[0] === 'a' ? Number(key.slice(1)) : 0);
+    }
+
+    private async _arrange(change: (items: FlowItem[]) => FlowItem[], movedId: number): Promise<boolean> {
+        const fail = (cause: string) => {
+            this._notify({ message: 'Nie udało się zmienić układu raportu', cause, type: 'error' });
+            return false;
+        };
+        if (!await this.notesSettled())
+            return fail('Zakończ pisanie w wynikach i spróbuj ponownie.');
+        const plan = planFlow(this._analyses, change);
+        if (!plan)
+            return fail('Poczekaj, aż analiza zostanie utworzona, i spróbuj ponownie.');
+        const before = this._analyses.movable();
+        if (plan.order.some((a, i) => a !== before[i])
+                && !await this.moveAnalysis(movedId, plan.order.findIndex(a => a.id === movedId)))
+            return false;
+        for (const [note, value] of plan.texts) {
+            note.setOptions({ [noteKey]: value });
+            note.annotationChanged(this, noteKey);
+        }
+        if (plan.texts.length)
+            this._analyses.trigger('analysesReordered', movedId);
+        return true;
+    }
+
+    private async moveAnalysis(id: number, target: number): Promise<boolean> {
         const list = this._analyses.movable();
         const from = list.findIndex(a => a.id === id);
         if (this.movingAnalysis || from < 0 || target < 0 || target >= list.length || from === target)
-            return;
+            return false;
         const coms = this.attributes.coms;
-        if (!coms) return;
+        if (!coms) return false;
         const request = new coms.Messages.AnalysisRequest();
         request.perform = 8; // MOVE
         request.analysisId = id;
@@ -1160,9 +1222,11 @@ export class Instance extends EventMap<IInstanceModel> implements IBackstageSupp
             const response = coms.Messages.AnalysisRequest.decode(reply.payload);
             this._analyses.applyOrder(response.analysisOrder, id);
             this._dataSetModel.set('edited', true);
+            return true;
         }
         catch (error) {
             this._notify({ message: 'Nie udało się przenieść analizy', cause: error instanceof Error ? error.message : String(error), type: 'error' });
+            return false;
         }
         finally {
             this.movingAnalysis = false;
@@ -1183,6 +1247,8 @@ export class Instance extends EventMap<IInstanceModel> implements IBackstageSupp
             arbitraryCode: duplicee.arbitraryCode,
             references: duplicee.references,
         });
+        // the annotation in between may hold blocks of text
+        this.placements.set(analysis.id, 'a' + dupliceeId);
         this._sendAnalysis(analysis, duplicee);
 
         return analysis;

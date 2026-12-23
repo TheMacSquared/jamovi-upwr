@@ -151,6 +151,7 @@ class ResultsPanel extends EventDistributor {
         analyses.on('analysisAnnotationChanged', this._annotationEvent, this);
         analyses.on('analysisHeadingChanged', this._analysisNameChanged, this);
 
+        this.model.notesSettled = () => this._notesSettled();
         this.model.on('change:selectedAnalysis', this._selectedChanged, this);
 
         window.addEventListener('message', event => this._messageEvent(event));
@@ -405,9 +406,9 @@ class ResultsPanel extends EventDistributor {
     }
 
     private _updateMoveButtons() {
-        const list = this.model.analyses().movable();
-        list.forEach((analysis, index) => {
-            const resource = this.resources[analysis.id];
+        const list = this.model.analyses().flow();
+        list.forEach(({ analysis, key }, index) => {
+            const resource = analysis && this.resources[analysis.id];
             if (!resource)
                 return;
             const container = resource.$container;
@@ -427,9 +428,9 @@ class ResultsPanel extends EventDistributor {
                     button.onkeydown = event => event.stopPropagation();
                     button.onclick = event => {
                         event.stopPropagation();
-                        const position = this.model.analyses().movable().indexOf(analysis);
+                        const position = this.model.analyses().flow().findIndex(item => item.key === key);
                         if (position >= 0)
-                            this.model.moveAnalysis(analysis.id, position + step);
+                            this.model.moveItem(key, position + step);
                     };
                     controls.append(button);
                 }
@@ -519,7 +520,15 @@ class ResultsPanel extends EventDistributor {
         }
     }
 
+    // Text being typed reaches the options shortly after its field loses focus.
+    private async _notesSettled() {
+        for (let i = 0; this._focus > 0 && i < 60; i++)
+            await new Promise(resolve => setTimeout(resolve, 50));
+        return this._focus <= 0;
+    }
+
     _annotationEvent(sender, analysis: Analysis, address) {
+        this._updateMoveButtons();
         if (sender !== this) {
             let resources = this.resources[analysis.id];
             resources.analysis = analysis;
@@ -915,8 +924,8 @@ class ResultsPanel extends EventDistributor {
             let address = entry.address.slice();
             let options = entry.options.slice();
             if (address.length === 0) {
-                const list = this.model.analyses().movable();
-                const i = list.findIndex(a => a.id === Number(id));
+                const list = this.model.analyses().flow();
+                const i = list.findIndex(item => item.key === 'a' + id);
                 if (i > 0)
                     options.push({ name: 'moveUp', label: 'Przenieś wyżej', splitter: true });
                 if (i > 1)
@@ -1404,11 +1413,11 @@ class ResultsPanel extends EventDistributor {
         }
         else if (['moveUp', 'moveDown', 'moveFirst', 'moveLast'].includes(event.op)) {
             if (this._menuId == null || !this.resources[this._menuId]) return;
-            const id = this.resources[this._menuId].id;
-            const list = this.model.analyses().movable();
-            const index = list.findIndex(a => a.id === id);
+            const key = 'a' + this.resources[this._menuId].id;
+            const list = this.model.analyses().flow();
+            const index = list.findIndex(item => item.key === key);
             const targets: Record<string, number> = { moveUp: index - 1, moveDown: index + 1, moveFirst: 0, moveLast: list.length - 1 };
-            await this.model.moveAnalysis(id, targets[event.op]);
+            await this.model.moveItem(key, targets[event.op]);
         }
         else if (event.op === 'duplicate') {
             let parentId = this.resources[this._menuId].id;

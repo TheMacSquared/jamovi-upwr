@@ -6,8 +6,7 @@ import type { RibbonView } from './ribbon';
 import type { SplitPanel } from './splitpanel';
 import type { ResultsView } from './results';
 import type { ReviewPanel } from './review/panel';
-
-const noteKey = 'results//topText';
+import { addBlocks, itemParts, itemText, noteKey, splitItem, splitText, withComment, type FlowItem } from './flow';
 
 function button(text: string, action: () => void, style = '') {
     const el = h('button', { type: 'button', class: style }, text);
@@ -33,14 +32,20 @@ export function setupWorkflows(instance: Instance, ribbon: RibbonView, split: Sp
     ribbon.$header.querySelector('.jmv-ribbon-help')!.before(launcher);
     let mode = '';
     let previous = split.mode;
-    let current: Analysis | undefined;
-    // Only the current analysis can show its options, directly below its title.
+    // key of an analysis or a block of text
+    let current: string | undefined;
+    // Only the current item can show its options, directly below its title.
     let expanded = true;
     const drafts = new WeakMap<Analysis, string>();
     // Refreshes the marks in place, as a full render would take the focus from the text field.
     let updateMarks: (() => void)[] = [];
     const refreshMarks = () => updateMarks.forEach(update => update());
-    const blocks = () => analyses.movable();
+    const flow = () => analyses.flow();
+    const keyOf = (a: unknown) => a && typeof a === 'object' && 'id' in a ? 'a' + a.id : undefined;
+    // Text for new blocks, kept while the panel is rebuilt.
+    let adding = false;
+    let newText = '';
+    let everyLine: boolean | undefined;
     const title = (a: Analysis) => a.options?.getHeading() || a.results?.title || a.name;
     // Tells apart analyses of the same type. Columns created by the analysis are left out.
     const variables = (a: Analysis): string[] => {
@@ -48,9 +53,11 @@ export function setupWorkflows(instance: Instance, ribbon: RibbonView, split: Sp
         return (a.options?.getAssignedColumns() || []).filter(name => name && !outputs.has(name));
     };
     const note = (a: Analysis) => a.dependents.find(child => child.name === 'empty');
-    const hasNote = (a: Analysis) => [a, note(a)].some(item =>
+    const label = (item: FlowItem) => item.analysis ? title(item.analysis) : itemText(item);
+    // Blocks of text stored below the analysis are not its comment.
+    const hasNote = (a: Analysis) => !!itemText(flow().find(item => item.analysis === a)!) || [a, note(a)].some(item =>
         Object.entries(item?.options?.getValues() || {}).some(([key, value]) =>
-            /^results\/.*\/(topText|bottomText)$/.test(key) &&
+            !(item !== a && key === noteKey) && /^results\/.*\/(topText|bottomText)$/.test(key) &&
             (value as any)?.ops?.some((op: { insert: unknown }) => typeof op.insert === 'string' && op.insert.trim())));
 
     function locate(a?: Analysis) {
@@ -91,52 +98,55 @@ export function setupWorkflows(instance: Instance, ribbon: RibbonView, split: Sp
         instance.set('selectedAnalysis', null);
         ribbon.model.set('selectedTab', 'analyses');
         split.setMode('results');
-        const list = blocks();
-        current = list.find(a => a === selected) || list.find(a => a === current) || list[0];
+        const list = flow();
+        current = (list.find(item => item.key === keyOf(selected)) || list.find(item => item.key === current) || list[0])?.key;
         expanded = true;
         render();
         reveal();
-        if (current)
-            locate(current);
+        locateItem(list.find(item => item.key === current));
     }
 
-    function entry(a: Analysis, index: number, count: number) {
+    const locateItem = (item?: FlowItem) => locate(item?.analysis || item?.slot);
+
+    function entry(entryItem: FlowItem, index: number, count: number, numbered: boolean) {
+        const { key, analysis: a } = entryItem;
+        const name = label(entryItem);
         const row = h('div', { class: 'los-toc-row' });
-        const item = h('div', { class: 'los-toc-item' }, row);
-        const open = current === a && expanded;
+        const item = h('div', { class: a ? 'los-toc-item' : 'los-toc-item los-toc-text' }, row);
+        const open = current === key && expanded;
         let moved = false;
-        const select = button((index + 1) + '. ' + title(a), () => {
+        const select = button(numbered ? (index + 1) + '. ' + name : name, () => {
             if (moved) {
                 moved = false;
                 return;
             }
             const top = item.getBoundingClientRect().top;
             expanded = !open;
-            current = a;
+            current = key;
             render();
             reveal(top);
             panel.querySelector<HTMLButtonElement>('[aria-current]')?.focus({ preventScroll: true });
             if (expanded)
-                locate(a);
+                locateItem(entryItem);
         }, 'los-toc-title');
         select.setAttribute('aria-expanded', String(open));
-        if (current === a)
+        if (current === key)
             select.setAttribute('aria-current', 'true');
         const marks = h('span');
         const mark = (icon: string, label: string) => h('span', { title: label, role: 'img', 'aria-label': label }, ' ' + icon);
-        const update = () => marks.replaceChildren(
+        const update = () => a && marks.replaceChildren(
             ...hasNote(a) ? [mark('✓', 'Analiza ma komentarz')] : [],
             ...drafts.get(a)?.trim() ? [mark('✎', 'Szkic niedopisany do raportu')] : []);
         update();
         updateMarks.push(update);
         select.append(marks);
-        const names = variables(a).join(', ');
+        const names = a ? variables(a).join(', ') : '';
         if (names)
             select.append(h('span', { class: 'los-toc-variables', title: names }, names));
         const move = (offset: number, icon: string, label: string) => {
-            const control = button(icon, () => instance.moveAnalysis(a.id, index + offset));
+            const control = button(icon, () => instance.moveItem(key, index + offset));
             control.title = label;
-            control.setAttribute('aria-label', label + ' — ' + title(a));
+            control.setAttribute('aria-label', label + ' — ' + name.slice(0, 80));
             control.disabled = index + offset < 0 || index + offset >= count;
             return control;
         };
@@ -172,7 +182,7 @@ export function setupWorkflows(instance: Instance, ribbon: RibbonView, split: Sp
                 if (!hit) return;
                 const destination = Array.from(panel.querySelectorAll('.los-toc-item')).indexOf(hit);
                 if (destination >= 0 && destination !== index)
-                    instance.moveAnalysis(a.id, destination);
+                    instance.moveItem(key, destination);
             };
             select.onlostpointercapture = () => {
                 target?.classList.remove('drop-target');
@@ -181,13 +191,14 @@ export function setupWorkflows(instance: Instance, ribbon: RibbonView, split: Sp
         }
         row.append(select, move(-1, '↑', 'Przenieś wyżej'), move(1, '↓', 'Przenieś niżej'));
         if (open)
-            item.append(details(a));
+            item.append(details(entryItem));
         body.append(item);
     }
 
-    function details(a: Analysis) {
-        const box = h('div', { class: 'los-toc-details', role: 'group', 'aria-label': title(a) });
-        if (a.isReady && !a.missingModule && (!a.arbitraryCode || a.enabled)) {
+    function details(item: FlowItem) {
+        const a = item.analysis;
+        const box = h('div', { class: 'los-toc-details', role: 'group', 'aria-label': label(item).slice(0, 80) });
+        if (a && a.isReady && !a.missingModule && (!a.arbitraryCode || a.enabled)) {
             const rename = button('Zmień tytuł', () => {
                 const field = h('input', { type: 'text', 'aria-label': 'Tytuł analizy' });
                 field.value = title(a);
@@ -212,12 +223,70 @@ export function setupWorkflows(instance: Instance, ribbon: RibbonView, split: Sp
             });
             box.append(rename);
         }
-        conclusion(a, box);
-        box.append(button('Otwórz ustawienia analizy', () => {
+        if (a) {
+            conclusion(a, box);
+            box.append(button('Otwórz ustawienia analizy', () => {
+                switchMode('');
+                instance.set('selectedAnalysis', a);
+            }));
+        }
+        box.append(button('Dodaj analizę poniżej', () => {
             switchMode('');
-            instance.set('selectedAnalysis', a);
+            instance.set('insertBelow', item.key);
         }));
+        const parts = itemParts(item);
+        if (a ? parts > 0 : parts > 1) {
+            const split = button(a ? 'Zamień komentarz na bloki tekstu' : 'Podziel na bloki', () => instance.arrange(splitItem(item.key)));
+            split.title = 'Każdy akapit stanie się osobnym blokiem, pod którym można umieścić analizę.';
+            box.append(split);
+        }
         return box;
+    }
+
+    function textForm() {
+        const open = button('Dodaj tekst', () => {
+            adding = true;
+            render();
+            const field = panel.querySelector<HTMLTextAreaElement>('.los-toc-add textarea');
+            field?.focus();
+            field?.scrollIntoView({ block: 'nearest' });
+        });
+        if (!adding)
+            return open;
+        const input = h('textarea', { rows: '7', placeholder: 'Wklej lub wpisz tekst, na przykład treść zadań…' });
+        input.value = newText;
+        const lines = h('input', { type: 'checkbox' });
+        const count = h('p', { role: 'status' });
+        const close = () => {
+            adding = false;
+            newText = '';
+            everyLine = undefined;
+            render();
+        };
+        const add = button('Dodaj do raportu', async () => {
+            const texts = splitText(newText, lines.checked);
+            add.disabled = true;
+            if (await instance.arrange(addBlocks(texts)))
+                close();
+            else
+                update();
+        }, 'primary');
+        const update = () => {
+            newText = input.value;
+            // Until chosen by hand: text without blank lines is split at every line.
+            lines.checked = everyLine ?? !/\n[^\S\n]*\n/.test(newText.replace(/\r\n?/g, '\n').trim());
+            const blocks = splitText(newText, lines.checked).length;
+            count.textContent = 'Liczba bloków: ' + blocks + '. Analizę można umieścić pod każdym z nich.';
+            add.disabled = !blocks;
+        };
+        input.oninput = update;
+        lines.onchange = () => {
+            everyLine = lines.checked;
+            update();
+        };
+        update();
+        return h('div', { class: 'los-toc-add' }, h('label', {}, 'Nowy tekst', input),
+            h('label', { class: 'los-toc-check' }, lines, 'Każda linia to osobny blok'), count, add, button('Anuluj', close));
     }
 
     function conclusion(a: Analysis, box: HTMLElement) {
@@ -232,9 +301,8 @@ export function setupWorkflows(instance: Instance, ribbon: RibbonView, split: Sp
             const text = input.value.trim();
             if (!text || analyses.get(target.id) !== target)
                 return;
-            const old = target.options.getValues()[noteKey]?.ops || [];
             drafts.delete(a);
-            target.setOptions({ [noteKey]: { ops: [...old, { insert: text + '\n' }] } });
+            target.setOptions({ [noteKey]: withComment(target, text) });
             target.annotationChanged(panel, noteKey);
             render();
             locate(target);
@@ -255,28 +323,32 @@ export function setupWorkflows(instance: Instance, ribbon: RibbonView, split: Sp
             return;
         updateMarks = [];
         body.replaceChildren();
-        const list = blocks();
-        if (current && !list.includes(current)) {
+        const list = flow();
+        if (current && !list.some(item => item.key === current)) {
             current = undefined;
             expanded = false;
         }
-        current ||= list[0];
+        current ||= list[0]?.key;
         if (!current)
-            body.append(h('p', {}, 'Wróć do analiz, aby utworzyć pierwszy wynik.'));
+            body.append(h('p', {}, 'Wróć do analiz, aby utworzyć pierwszy wynik, lub dodaj tekst.'));
         else {
             body.append(h('h3', {}, 'Spis treści'));
-            list.forEach((a, i) => entry(a, i, list.length));
-            review.follow(current);
+            // Text often has numbers of its own.
+            const numbered = list.every(item => item.analysis);
+            list.forEach((item, i) => entry(item, i, list.length, numbered));
+            const shown = list.find(item => item.key === current)?.analysis;
+            if (shown)
+                review.follow(shown);
         }
-        body.append(h('hr'), button('Wróć do analiz', () => switchMode('')));
+        body.append(textForm(), h('hr'), button('Wróć do analiz', () => switchMode('')));
     }
 
     // The review and the table of contents show the same analysis.
     review.onPick = a => {
         if (!mode)
             return false;
-        if (blocks().includes(a)) {
-            current = a;
+        if (flow().some(item => item.analysis === a)) {
+            current = keyOf(a);
             expanded = true;
             render();
             reveal();
@@ -291,18 +363,32 @@ export function setupWorkflows(instance: Instance, ribbon: RibbonView, split: Sp
     analyses.on('analysesReordered', (id: number) => {
         if (!mode)
             return;
-        const moved = analyses.get(id) || current;
+        const moved = keyOf(analyses.get(id)) || current;
         // Moving another analysis keeps the list compact. Drafts are kept.
         if (moved !== current)
             expanded = false;
         current = moved;
         render();
         panel.querySelector<HTMLButtonElement>('[aria-current]')?.focus();
-        locate(current);
+        locateItem(flow().find(item => item.key === current));
     });
     ribbon.addEventListener('tabSelected', event => {
         if (mode && event instanceof CustomEvent && event.detail.tabName !== 'file')
             switchMode('');
+    });
+    // Shows where the next analysis goes, as it is chosen in the ribbon.
+    const target = h('span');
+    const insertion = h('div', { class: 'los-insert', role: 'status', hidden: '' }, target);
+    const cancel = button('×', () => instance.set('insertBelow', null));
+    cancel.title = 'Anuluj wybór miejsca';
+    cancel.setAttribute('aria-label', cancel.title);
+    insertion.append(cancel);
+    launcher.before(insertion);
+    instance.on('change:insertBelow', () => {
+        const item = flow().find(item => item.key === instance.get('insertBelow'));
+        insertion.hidden = !item;
+        target.textContent = item ? 'Nowa analiza pod: ' + label(item) : '';
+        target.title = target.textContent;
     });
     instance.on('change:selectedAnalysis', () => {
         if (mode && instance.get('selectedAnalysis'))

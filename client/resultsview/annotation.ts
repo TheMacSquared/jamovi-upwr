@@ -14,6 +14,7 @@ import { QuillDeltaToHtmlConverter } from 'quill-delta-to-html';
 import interactionManager from '../common/interactionmanager';
 import { h } from '../common/htmlelementcreator';
 import { AnnotationAction, IAnnotation } from './annotations';
+import { BLOCK_FORMAT } from '../common/textblocks';
 
 //////////////////////////////////////////////////////////////////////////////
 // Needed to fix an issue with how quill interacts with highlightjs
@@ -70,6 +71,9 @@ class FormulaBlot extends Embed {
     }
 }
 Quill.register(FormulaBlot, true);
+
+// Keeps the marks of text blocks (see main/flow.ts) while the text is edited.
+Quill.register(new Parchment.Attributor.Class(BLOCK_FORMAT, 'ql-' + BLOCK_FORMAT, { scope: Parchment.Scope.BLOCK }), true);
 
 class Annotation extends HTMLElement implements IAnnotation {
 
