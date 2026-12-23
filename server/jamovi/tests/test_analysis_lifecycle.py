@@ -783,6 +783,13 @@ async def test_real_worker_failure_restart_and_shutdown(tmp_path):
                  for cell in column.cells if cell.WhichOneof('cellType') == 'd']
         assert 35 in means, means
 
+    def running(attribute):
+        # workers which were not needed yet have neither a process nor a thread
+        values = [getattr(worker, attribute) for worker in session._runner._engines]
+        values = [value for value in values if value is not None]
+        assert values
+        return values
+
     try:
         instance = await session.create()
         stream = instance.open(str(fixture))
@@ -824,12 +831,12 @@ async def test_real_worker_failure_restart_and_shutdown(tmp_path):
         engine._analysis_duration_limit = None
         await check_analysis(analysis)
 
-        processes = [worker._process for worker in session._runner._engines]
+        processes = running('_process')
         await session.restart_engines()
         assert all(process.returncode is not None for process in processes)
         await check_analysis(analysis)
-        processes = [worker._process for worker in session._runner._engines]
-        threads = [worker._thread for worker in session._runner._engines]
+        processes = running('_process')
+        threads = running('_thread')
     finally:
         session.stop()
         await asyncio.wait_for(session.wait_ended(), 15)
