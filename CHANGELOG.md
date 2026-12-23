@@ -14,6 +14,9 @@ zgodności modułów opcjonalnych: [`packaging/MODULES.md`](packaging/MODULES.md
 - Testy t, eksploracja zmiennych i ANOVA nie rysują wykresów od nowa po zmianie
   opcji, która na wykres nie wpływa, na przykład po włączeniu opisu metod
   lub dodatkowej statystyki (jTestyT 0.4.10, jEksplor 0.1.14, jANOVA 0.5.10).
+- Szybkie wpisywanie do arkusza nie gubi znaków. Klawisze naciśnięte, zanim
+  program zapisze poprzednią komórkę, trafiają po kolei do następnych. Dotyczy to
+  także czytników kodów i chwil, gdy program jest zajęty.
 
 ## 1.6.0 — 2026-12-22 (linia latest, jamovi 28.17 z poprawkami z 28.18–28.19)
 

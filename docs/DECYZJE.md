@@ -1645,3 +1645,18 @@ Istniejąca sesja jUPWR pozostała bez zmian.
 - Świadomie bez zmian: jperm i wykresy bootstrapu w jCI. Przy ziarnie 0 każde
   przeliczenie losuje nową próbę, więc wykres musi powstać razem z tabelą.
   jRol jest zamrożony.
+
+### Zadanie techniczne 19: Klawisze naciśnięte podczas zapisu komórki
+- Pliki: `client/main/tableview.ts`, `client/main/utils/typeahead.ts`,
+  `client/main/utils/tests/typeahead.test.ts`, `client/main/main.ts`.
+- Zatwierdzenie komórki czeka na odpowiedź serwera, a potem przesuwa kursor
+  i czyści pole. Klawisze z tego czasu są wstrzymywane (`TypeAhead`)
+  i obsługiwane po przesunięciu kursora. Kolejność zapisów, cofanie
+  i komunikaty o błędnych wartościach zostają bez zmian.
+- Świadomie nie zapisujemy z wyprzedzeniem w oknie: odrzucona wartość musiałaby
+  wracać do komórki, z której kursor już wyszedł.
+- Po odrzuceniu wartości wstrzymane klawisze przepadają, bo były przeznaczone
+  dla dalszych komórek. Skróty z Ctrl/⌘/Alt i metody wprowadzania (IME) działają
+  jak dotąd; litery z AltGr są tekstem.
+- Przed zamknięciem dokumentu `finishEditing()` zapisuje także komórki
+  rozpoczęte wstrzymanymi klawiszami.
