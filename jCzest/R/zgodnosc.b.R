@@ -197,8 +197,9 @@ zgodnoscClass <- if (requireNamespace('jmvcore', quietly = TRUE)) R6::R6Class(
                 if (is.null(me))
                     t$setNote("ex", "Dokładny test wielomianowy jest wykonalny tylko dla małych N i niewielu kategorii.")
                 else {
+                    # exact test: no statistic and no df by definition, blank cells (a numeric NA is shown as NaN)
                     t$addRow(rowKey = "mx", values = list(
-                        test = "Dokładny test wielomianowy", stat = NA_real_, df = NA_integer_, p = me$p))
+                        test = "Dokładny test wielomianowy", stat = "", df = "", p = me$p))
                     m$add("Testy", paste(
                         "Dokładny test wielomianowy: p = suma prawdopodobieństw wszystkich układów",
                         "liczności nie bardziej prawdopodobnych niż obserwowany (%s układów)."),

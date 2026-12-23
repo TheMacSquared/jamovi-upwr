@@ -146,3 +146,10 @@ test_that("correlation: two-sided interval is stated, matrix panels use pairwise
     n <- table(p$data$pair)
     expect_equal(as.integer(n), c(30L, 20L, 20L))   # a~b uses all rows, pairs with c the 20 complete ones
 })
+
+test_that("linear regression: the intercept has a blank standardized coefficient, not NaN", {
+    ct <- jRegr:::liniowa(data = mtcars, dep = "mpg", covs = c("wt", "hp"), factors = NULL, stdEst = TRUE)$coef
+    beta <- function(row) ct$getCell(rowKey = row, col = "beta")$value
+    expect_identical(beta("(Intercept)"), "")
+    expect_equal(beta("wt"), unname(coef(lm(mpg ~ wt + hp, mtcars))["wt"]) * sd(mtcars$wt) / sd(mtcars$mpg))
+})

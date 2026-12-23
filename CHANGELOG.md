@@ -25,6 +25,9 @@ zgodności modułów opcjonalnych: [`packaging/MODULES.md`](packaging/MODULES.md
 - Tabela ANOVA ma puste pola zamiast `NaN` w wierszach błędu i „Ogółem”, tam gdzie
   F, p i wielkości efektu z definicji nie istnieją. Tak samo puste jest df2
   testu Bartletta (jANOVA 0.5.11).
+- Puste pole zamiast `NaN` jest też w regresji liniowej, przy współczynniku
+  standaryzowanym wyrazu wolnego (jRegr 0.1.12), oraz w miejscu statystyki
+  dokładnego testu dwumianowego i wielomianowego, które mają tylko wartość p (jCzest 0.3.1).
 - Raporty z wieloma analizami otwierają się szybciej, bo puste miejsca na notatki
   wczytują edytor dopiero po najechaniu, kliknięciu lub włączeniu edycji.
 - Analizy z dużymi tabelami szybciej reagują na zmianę opcji, na przykład

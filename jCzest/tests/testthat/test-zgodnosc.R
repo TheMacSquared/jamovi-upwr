@@ -197,3 +197,14 @@ test_that("jedna kategoria: test wielomianowy i reszty pomijane (dublowalyby tes
     expect_false(any(res$tests$asDF$test == "Dokładny test wielomianowy"))
     expect_false(res$props$getColumn("resid")$visible)
 })
+
+test_that("exact multinomial test: blank statistic and df, not NaN", {
+    d <- data.frame(w = factor(c("a", "b", "c")), n = c(8, 3, 4))
+    t <- jCzest:::zgodnosc(data = d, var = "w", counts = "n", exact = TRUE)$tests
+    cell <- function(row, col) t$getCell(rowKey = row, col = col)$value
+    for (col in c("stat", "df")) {
+        expect_identical(cell("mx", col), "", info = col)
+        expect_true(is.finite(cell("chi", col)), info = col)
+    }
+    expect_true(is.finite(cell("mx", "p")))
+})
