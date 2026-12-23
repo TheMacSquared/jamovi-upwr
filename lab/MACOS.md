@@ -60,4 +60,8 @@ Powstaje target/macos/LOS-stat Lab.app z własnym serwerem, Pythonem i R.
 /Applications/LOS-stat.app), po 55-relocate.sh i w tej samej wersji jamovi.
 Skrypt jej nie zmienia. Program uruchomiony przez cargo run nadal korzysta
 z /Applications/LOS-stat.app. Podpis jest lokalny (ad hoc), bez notaryzacji.
-Na macOS nie działa eksport do PDF ani otwieranie plików z Findera.
+Finder pokazuje Lab w menu Otwórz za pomocą, a program domyślny dla
+plików .omv się nie zmienia. PDF drukuje WebKit na stronach A4.
+
+Próba PDF i otwierania pliku, po `cargo build --release --example export`:
+`bash proba-macos.command`. Wynik trafia do target/macos/proba.log.

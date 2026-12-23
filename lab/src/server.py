@@ -1,7 +1,10 @@
 """Start the LOS-stat server for Lab: own settings file, private control pipe."""
+import functools
 import os
 import runpy
 import sys
+
+from aiohttp import web
 
 if sys.platform == "win32":
     # The server reads sys.stdin to detect Lab shutdown. A synchronous read
@@ -26,5 +29,9 @@ if settings_file:
             return super().read_settings_nowait()
 
     session.FileSystemBackend = LabBackend
+
+# On shutdown aiohttp waits up to a minute for each open document. Lab closes
+# its documents first, so a connection still open then has nothing to finish.
+web.AppRunner = functools.partial(web.AppRunner, shutdown_timeout=1)
 
 runpy.run_module("jamovi.server", run_name="__main__", alter_sys=True)

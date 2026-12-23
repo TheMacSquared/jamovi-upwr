@@ -24,12 +24,12 @@ pub fn serve(app: &AppHandle, jobs: PdfJobs) {
     }
 }
 
-#[cfg(not(windows))]
+#[cfg(not(any(windows, target_os = "macos")))]
 fn print(_: &AppHandle, _: u32, _: &Path, _: &Path) -> Result<(), String> {
-    Err("Eksport wyników do PDF działa na razie tylko w Lab na Windows.".into())
+    Err("Eksport wyników do PDF nie działa w tym systemie.".into())
 }
 
-#[cfg(windows)]
+#[cfg(any(windows, target_os = "macos"))]
 fn print(app: &AppHandle, id: u32, html: &Path, pdf: &Path) -> Result<(), String> {
     use std::{sync::mpsc::channel, time::Duration};
     use tauri::{webview::PageLoadEvent, Url, WebviewUrl, WebviewWindowBuilder};
@@ -71,6 +71,99 @@ fn print(app: &AppHandle, id: u32, html: &Path, pdf: &Path) -> Result<(), String
     let _ = window.destroy();
     result
 }
+
+#[cfg(target_os = "macos")]
+mod mac {
+    use objc2::{
+        define_class, msg_send, rc::Retained, runtime::AnyObject, sel, AnyThread, DefinedClass,
+        MainThreadMarker, MainThreadOnly,
+    };
+    use objc2_app_kit::{
+        NSPrintInfo, NSPrintJobSavingURL, NSPrintOperation, NSPrintSaveJob,
+        NSPrintingPaginationMode,
+    };
+    use objc2_foundation::{NSObject, NSSize, NSString, NSURL};
+    use objc2_web_kit::WKWebView;
+    use std::{cell::RefCell, ffi::c_void, path::Path};
+
+    type Done = Box<dyn FnOnce(Result<(), String>)>;
+
+    define_class!(
+        #[unsafe(super(NSObject))]
+        #[thread_kind = MainThreadOnly]
+        #[ivars = RefCell<Option<Done>>]
+        struct Finished;
+
+        impl Finished {
+            #[unsafe(method(printOperationDidRun:success:contextInfo:))]
+            fn did_run(&self, _: &NSPrintOperation, success: bool, _: *mut c_void) {
+                if let Some(done) = self.ivars().borrow_mut().take() {
+                    done(if success {
+                        Ok(())
+                    } else {
+                        Err("Nie udało się zapisać pliku PDF".into())
+                    });
+                    // SAFETY: balances into_raw in start(); AppKit is done with us.
+                    unsafe {
+                        let _: *mut AnyObject = msg_send![self, autorelease];
+                    }
+                }
+            }
+        }
+    );
+
+    pub fn start(
+        view: &tauri::webview::PlatformWebview,
+        pdf: &Path,
+        done: impl FnOnce(Result<(), String>) + 'static,
+    ) -> Result<(), String> {
+        let main = MainThreadMarker::new().ok_or("Drukowanie poza głównym wątkiem")?;
+        // SAFETY: with_webview passes the live WKWebView of this window.
+        let view: &WKWebView = unsafe { &*view.inner().cast() };
+        let window = view.window().ok_or("Brak okna do wydruku")?;
+        // Own settings: the shared ones belong to the print dialog of the user.
+        let info = NSPrintInfo::init(NSPrintInfo::alloc());
+        info.setPaperSize(NSSize::new(595.28, 841.89)); // A4, in points
+        info.setTopMargin(28.8);
+        info.setBottomMargin(28.8);
+        info.setLeftMargin(28.8);
+        info.setRightMargin(28.8);
+        info.setVerticallyCentered(false);
+        info.setHorizontalPagination(NSPrintingPaginationMode::Fit);
+        info.setVerticalPagination(NSPrintingPaginationMode::Automatic);
+        let url = NSURL::fileURLWithPath(&NSString::from_str(
+            pdf.to_str().ok_or("Nieprawidłowa ścieżka")?,
+        ));
+        // SAFETY: the key takes an NSURL, the selector is defined above, and the
+        // delegate lives until AppKit calls it.
+        unsafe {
+            info.setJobDisposition(NSPrintSaveJob);
+            let _: () = msg_send![&*info.dictionary(), setObject: &*url,
+                forKey: NSPrintJobSavingURL];
+            let operation = view.printOperationWithPrintInfo(&info);
+            operation.setShowsPrintPanel(false);
+            operation.setShowsProgressPanel(false);
+            // WebKit leaves this view empty, and AppKit then prints no pages.
+            if let Some(page) = operation.view() {
+                page.setFrame(view.bounds());
+            }
+            let delegate =
+                Finished::alloc(main).set_ivars(RefCell::new(Some(Box::new(done) as Done)));
+            let delegate: Retained<Finished> = msg_send![super(delegate), init];
+            let delegate = Retained::into_raw(delegate);
+            // WebKit prints asynchronously, so runOperation would never finish.
+            operation.runOperationModalForWindow_delegate_didRunSelector_contextInfo(
+                &window,
+                Some(&*delegate.cast::<AnyObject>()),
+                Some(sel!(printOperationDidRun:success:contextInfo:)),
+                std::ptr::null_mut(),
+            );
+        }
+        Ok(())
+    }
+}
+#[cfg(target_os = "macos")]
+use mac::start;
 
 #[cfg(windows)]
 fn start(

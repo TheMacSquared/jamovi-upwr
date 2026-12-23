@@ -59,6 +59,17 @@ cat > "$to/Info.plist" <<EOF
 <key>CFBundleShortVersionString</key><string>$version</string>
 <key>CFBundleVersion</key><string>$version</string>
 <key>CFBundleDevelopmentRegion</key><string>pl</string>
+<key>CFBundleDocumentTypes</key><array><dict>
+<key>CFBundleTypeName</key><string>Dokument LOS-stat lub plik danych</string>
+<key>CFBundleTypeRole</key><string>Editor</string>
+<key>LSHandlerRank</key><string>Alternate</string>
+<key>CFBundleTypeExtensions</key><array>
+<string>omv</string><string>omt</string><string>csv</string><string>tsv</string>
+<string>txt</string><string>json</string><string>ods</string><string>xlsx</string>
+<string>sav</string><string>zsav</string><string>por</string>
+<string>rdata</string><string>rds</string><string>dta</string>
+<string>xpt</string><string>sas7bdat</string><string>jasp</string>
+</array></dict></array>
 <key>LSMinimumSystemVersion</key><string>12.0</string>
 <key>NSHighResolutionCapable</key><true/>
 <key>NSAppTransportSecurity</key><dict>

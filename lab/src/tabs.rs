@@ -505,6 +505,8 @@ pub fn run(start: impl FnOnce() -> Result<Start> + Send + 'static, documents: Do
     let (tx, rx) = channel();
     let quit = tx.clone();
     let launches = tx.clone();
+    #[cfg(target_os = "macos")]
+    let finder = tx.clone();
     let server = Arc::new(Mutex::new(None));
     let running = server.clone();
     // The plugin ends a second copy of Lab before setup starts its server.
@@ -552,9 +554,25 @@ pub fn run(start: impl FnOnce() -> Result<Start> + Send + 'static, documents: Do
         .setup(move |app| {
             let Start {
                 home,
-                documents: opened,
+                documents: mut opened,
                 server: mut child,
             } = start().unwrap_or_else(|err| crate::fail(&err.to_string()));
+            // Finder sends the files that started the program before setup.
+            #[cfg(target_os = "macos")]
+            {
+                let mut files = vec![];
+                while let Ok(event) = rx.try_recv() {
+                    if let Event::Launch(args, dir) = event {
+                        match documents(&home, &args, &dir) {
+                            Ok(urls) => files.extend(urls),
+                            Err(err) => crate::message(&err.to_string()),
+                        }
+                    }
+                }
+                if !files.is_empty() {
+                    opened = files;
+                }
+            }
             let jobs = child.as_mut().and_then(|s| s.pdf_jobs());
             let mut lab = Lab {
                 local: child.is_some(),
@@ -592,6 +610,17 @@ pub fn run(start: impl FnOnce() -> Result<Start> + Send + 'static, documents: Do
             } => {
                 api.prevent_exit();
                 let _ = quit.send(Event::Close(Scope::Quit));
+            }
+            #[cfg(target_os = "macos")]
+            tauri::RunEvent::Opened { urls } => {
+                let files: Vec<_> = urls
+                    .iter()
+                    .filter_map(|url| url.to_file_path().ok())
+                    .map(|path| path.to_string_lossy().into_owned())
+                    .collect();
+                if !files.is_empty() {
+                    let _ = finder.send(Event::Launch(files, "/".into()));
+                }
             }
             tauri::RunEvent::Exit => drop(server.lock().unwrap().take()),
             _ => {}
