@@ -1660,3 +1660,24 @@ Istniejąca sesja jUPWR pozostała bez zmian.
   jak dotąd; litery z AltGr są tekstem.
 - Przed zamknięciem dokumentu `finishEditing()` zapisuje także komórki
   rozpoczęte wstrzymanymi klawiszami.
+
+### Zadanie techniczne 20: Silniki R na żądanie, puste notatki i późne ładowanie numpy
+- Pliki: `server/jamovi/server/enginemanager.py`, `server/jamovi/server/compute/functions.py`,
+  `client/main/resultspanel.ts`, `server/jamovi/tests/test_analysis_lifecycle.py`.
+  Zmiany pochodzą z LOS-stat Lab; części zależnej od Tauri nie przeniesiono.
+- `EngineManager.start()` uruchamia tylko silnik 0. Pozostałe są w `_deferred`
+  i startują przy pierwszej analizie, która na nie trafi. Po 30 s bez pracy
+  `_trim_idle` je zatrzymuje; silnik 0 działa zawsze. Nowa analiza czeka
+  na koniec zatrzymywania. Ponowne uruchomienie silników (np. po instalacji
+  modułu) pomija te, które nie działają; tym różni się od wersji z Lab.
+- Pusta notatka bez tytułu i opcji ma pojemnik o wysokości 24 px bez ramki.
+  Ramka powstaje przy najechaniu, fokusie, kliknięciu, w trybie edycji
+  i przed eksportem. Notatka wczytana w trybie edycji ma 26 px zamiast 24,
+  bo edytor w tym trybie jest wyższy; dotąd jego dół był przycinany.
+- Wyniki poza ekranem mają `content-visibility: auto`.
+- `numpy` i `scipy` ładują się przy pierwszym użyciu Q1, Q3, RANK
+  lub VBOXCOXLAMBDA, a nie na starcie serwera.
+- Pomiar w kontenerze Linux (4 rdzenie), przed i po: silniki po starcie
+  581 i 158 MB, serwer 139 i 82 MB, start serwera 1,2 i 0,5 s, raport
+  z 20 analizami 41 i 21 ramek oraz 590 i 484 MB w przeglądarce. Pierwsze cztery
+  analizy naraz: 2,2 i 2,8 s; następne bez różnicy.

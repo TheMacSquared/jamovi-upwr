@@ -18,6 +18,12 @@ zgodności modułów opcjonalnych: [`packaging/MODULES.md`](packaging/MODULES.md
 - Szybkie wpisywanie do arkusza nie gubi znaków. Klawisze naciśnięte, zanim
   program zapisze poprzednią komórkę, trafiają po kolei do następnych. Dotyczy to
   także czytników kodów i chwil, gdy program jest zajęty.
+- Program zajmuje mniej pamięci i szybciej się uruchamia. Na starcie działa jeden
+  silnik R zamiast czterech, a kolejne włączają się, gdy kilka analiz liczy się naraz,
+  i wyłączają po pół minuty bezczynności. Pierwsze takie obliczenie trwa
+  przez to nieco dłużej (w pomiarze o 0,6 s).
+- Raporty z wieloma analizami otwierają się szybciej, bo puste miejsca na notatki
+  wczytują edytor dopiero po najechaniu, kliknięciu lub włączeniu edycji.
 
 ## 1.6.0 — 2026-12-22 (linia latest, jamovi 28.17 z poprawkami z 28.18–28.19)
 

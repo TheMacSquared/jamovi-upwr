@@ -1,8 +1,9 @@
 
 import platform
-
 import tempfile
+from time import monotonic
 from uuid import uuid4
+from asyncio import sleep
 
 from asyncio import gather
 from asyncio import Event
@@ -58,6 +59,12 @@ class EngineManager:
         self._ready = Event()
         self._lifecycle = Lock()
         self._stopping = False
+        # jUPWR: engines 1.. are started when a second analysis runs at the same
+        # time and stopped after a period without work
+        self._deferred = set()
+        self._retiring = {}
+        self._last_use = [monotonic()] * len(self._engines)
+        self._trim_task = None
         self._run_loop_task = create_task(self._run_loop())
 
         mem_limit = self._config.get('memory_limit_engine', None)
@@ -100,6 +107,29 @@ class EngineManager:
             task.cancel()
         await gather(*tasks, return_exceptions=True)
 
+    # Keep slot zero warm. Serialize trimming with pool restart and shutdown.
+    async def _trim_idle(self):
+        while True:
+            await sleep(3)
+            async with self._lifecycle:
+                if self._stopping:
+                    return
+                for index in range(1, len(self._engines)):
+                    if (index in self._deferred or self._requests[index] is not None
+                            or monotonic() - self._last_use[index] < 30):
+                        continue
+                    # A new request may reserve this slot while stop() awaits IPC.
+                    # Let it wait for cleanup without cancelling the shared task.
+                    self._deferred.add(index)
+                    self._retiring[index] = create_task(self._engines[index].stop())
+                    try:
+                        await self._retiring[index]
+                    except Exception:
+                        log.exception("Idle engine shutdown failed")
+                        self._last_use[index] = monotonic()
+                    finally:
+                        del self._retiring[index]
+
     async def _run_analysis(self, analysis):
         request, stream = analysis
         index = None
@@ -125,6 +155,16 @@ class EngineManager:
 
             log.debug('%s %s on %s', 'running', req_str(request), index)
             self._requests[index] = (request, stream)
+            if index in self._retiring:
+                try:
+                    await shield(self._retiring[index])
+                except Exception:
+                    pass  # logged by _trim_idle, start() below decides
+                if stream.done():
+                    return
+            if index in self._deferred:
+                await self._engines[index].start()
+                self._deferred.discard(index)
             await self._engines[index].run(request, stream)
             if not stream.done():
                 raise RuntimeError('Analysis engine returned without a result')
@@ -138,9 +178,11 @@ class EngineManager:
         finally:
             if index is not None and self._requests[index] == (request, stream):
                 self._requests[index] = None
+                self._last_use[index] = monotonic()
 
-    async def _run_engines(self, method):
-        tasks = [create_task(getattr(engine, method)()) for engine in self._engines]
+    async def _run_engines(self, method, skip=()):
+        tasks = [create_task(getattr(engine, method)())
+                 for index, engine in enumerate(self._engines) if index not in skip]
         try:
             results = await gather(*tasks, return_exceptions=True)
         except CancelledError:
@@ -157,7 +199,10 @@ class EngineManager:
             if self._stopping:
                 raise RuntimeError('Engine manager is stopped')
             try:
-                await self._run_engines('start')
+                await self._engines[0].start()
+                self._deferred = set(range(1, len(self._engines)))
+                if self._trim_task is None:
+                    self._trim_task = create_task(self._trim_idle())
             except (Exception, CancelledError):
                 try:
                     await self._stop()
@@ -179,6 +224,9 @@ class EngineManager:
         if self._stopping:
             return
         self._stopping = True
+        if self._trim_task is not None:
+            self._trim_task.cancel()
+            await gather(self._trim_task, return_exceptions=True)
         self._ready.clear()
         self._queue.close()
         self._run_loop_task.cancel()
@@ -197,7 +245,8 @@ class EngineManager:
             self._ready.clear()
             await self._cancel_analyses()
             try:
-                await self._run_engines('restart')
+                await self._run_engines('restart', skip=self._deferred)
+                self._last_use[:] = [monotonic()] * len(self._engines)
             except (Exception, CancelledError):
                 try:
                     await self._stop()
