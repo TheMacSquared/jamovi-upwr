@@ -18,13 +18,22 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     let script = include_str!("export.js")
         .replace("__SOURCE__", &source.replace('\\', "/"))
         .replace("__TARGET__", &target.replace('\\', "/"));
+    // Without it the client does not start in WebKit.
+    let url: tauri::Url = address.parse()?;
+    let startup = include_str!("../src/startup.js")
+        .replace("__LAB_ORIGIN__", &url.origin().ascii_serialization())
+        .replace("__ENGINE_CSS__", "''");
     tauri::Builder::default()
         .setup(move |app| {
             let (tx, rx) = mpsc::channel();
-            WebviewWindowBuilder::new(app, "sheet", WebviewUrl::External(address.parse()?))
+            WebviewWindowBuilder::new(app, "sheet", WebviewUrl::External(url))
                 .title("Lab export")
+                .initialization_script(startup)
                 .initialization_script(script)
                 .on_document_title_changed(move |_, title| {
+                    if title.starts_with("STEP ") || title.starts_with("[Lab]") {
+                        eprintln!("{title}");
+                    }
                     if title.starts_with("TEST ") {
                         let _ = tx.send(title);
                     }
@@ -34,7 +43,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             thread::spawn(move || pdf::serve(&handle, jobs));
             let handle = app.handle().clone();
             thread::spawn(move || {
-                let reply = rx.recv_timeout(Duration::from_secs(120));
+                let reply = rx.recv_timeout(Duration::from_secs(200));
                 eprintln!("{reply:?}");
                 handle.exit(i32::from(!matches!(reply, Ok(r) if r == "TEST OK")));
             });

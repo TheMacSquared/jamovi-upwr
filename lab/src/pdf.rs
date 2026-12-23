@@ -76,7 +76,6 @@ fn print(app: &AppHandle, id: u32, html: &Path, pdf: &Path) -> Result<(), String
 mod mac {
     use objc2::{
         define_class, msg_send, rc::Retained, runtime::AnyObject, sel, AnyThread, DefinedClass,
-        MainThreadMarker, MainThreadOnly,
     };
     use objc2_app_kit::{
         NSPrintInfo, NSPrintJobSavingURL, NSPrintOperation, NSPrintSaveJob,
@@ -84,20 +83,19 @@ mod mac {
     };
     use objc2_foundation::{NSObject, NSSize, NSString, NSURL};
     use objc2_web_kit::WKWebView;
-    use std::{cell::RefCell, ffi::c_void, path::Path};
+    use std::{ffi::c_void, path::Path, sync::Mutex};
 
-    type Done = Box<dyn FnOnce(Result<(), String>)>;
+    type Done = Box<dyn FnOnce(Result<(), String>) + Send>;
 
     define_class!(
         #[unsafe(super(NSObject))]
-        #[thread_kind = MainThreadOnly]
-        #[ivars = RefCell<Option<Done>>]
+        #[ivars = Mutex<Option<Done>>]
         struct Finished;
 
         impl Finished {
             #[unsafe(method(printOperationDidRun:success:contextInfo:))]
             fn did_run(&self, _: &NSPrintOperation, success: bool, _: *mut c_void) {
-                if let Some(done) = self.ivars().borrow_mut().take() {
+                if let Some(done) = self.ivars().lock().unwrap().take() {
                     done(if success {
                         Ok(())
                     } else {
@@ -115,9 +113,8 @@ mod mac {
     pub fn start(
         view: &tauri::webview::PlatformWebview,
         pdf: &Path,
-        done: impl FnOnce(Result<(), String>) + 'static,
+        done: impl FnOnce(Result<(), String>) + Send + 'static,
     ) -> Result<(), String> {
-        let main = MainThreadMarker::new().ok_or("Drukowanie poza głównym wątkiem")?;
         // SAFETY: with_webview passes the live WKWebView of this window.
         let view: &WKWebView = unsafe { &*view.inner().cast() };
         let window = view.window().ok_or("Brak okna do wydruku")?;
@@ -143,12 +140,14 @@ mod mac {
             let operation = view.printOperationWithPrintInfo(&info);
             operation.setShowsPrintPanel(false);
             operation.setShowsProgressPanel(false);
+            // On the main thread WebKit cannot count the pages: the answer of the
+            // web process would have to arrive on the same, blocked thread.
+            operation.setCanSpawnSeparateThread(true);
             // WebKit leaves this view empty, and AppKit then prints no pages.
             if let Some(page) = operation.view() {
                 page.setFrame(view.bounds());
             }
-            let delegate =
-                Finished::alloc(main).set_ivars(RefCell::new(Some(Box::new(done) as Done)));
+            let delegate = Finished::alloc().set_ivars(Mutex::new(Some(Box::new(done) as Done)));
             let delegate: Retained<Finished> = msg_send![super(delegate), init];
             let delegate = Retained::into_raw(delegate);
             // WebKit prints asynchronously, so runOperation would never finish.

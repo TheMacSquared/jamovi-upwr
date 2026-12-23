@@ -8,10 +8,12 @@ addEventListener('DOMContentLoaded', async () => {
         await sleep(2000);
         if (!sessionStorage.labExport) {
             sessionStorage.labExport = 1;
+            document.title = 'STEP open';
             await bs.requestOpen({ path: '__SOURCE__' });  // navigates
             return;
         }
         await sleep(8000);
+        document.title = 'STEP export';
         await bs.instance.save({ path: '__TARGET__', export: true, overwrite: true });
         document.title = 'TEST OK';
     } catch (error) {
