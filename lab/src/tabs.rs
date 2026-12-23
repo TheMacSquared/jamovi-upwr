@@ -3,7 +3,11 @@ mod close;
 mod dialogs;
 use close::{Plan, Scope};
 use std::{
-    sync::mpsc::{channel, Sender},
+    path::{Path, PathBuf},
+    sync::{
+        mpsc::{channel, Sender},
+        Arc, Mutex,
+    },
     thread,
 };
 use tauri::{
@@ -28,6 +32,16 @@ enum Event {
     Title(usize, String),
     Open(usize, Url),
     Dialog(usize, Url),
+    /// Lab was started again, with these arguments in this directory.
+    Launch(Vec<String>, PathBuf),
+}
+/// Turns the arguments of the program into addresses of documents.
+pub type Documents = fn(&Url, &[String], &Path) -> std::io::Result<Vec<Url>>;
+pub struct Start {
+    pub home: Url,
+    pub documents: Vec<Url>,
+    /// The server, when it is ours. It stops after the last window has closed.
+    pub server: Option<crate::native::Server>,
 }
 struct Tab {
     id: usize,
@@ -46,6 +60,7 @@ struct Group {
 struct Lab {
     /// The server runs here, so it can use the paths of our file dialogs.
     local: bool,
+    documents: Documents,
     app: AppHandle,
     home: Url,
     tx: Sender<Event>,
@@ -396,6 +411,28 @@ impl Lab {
                     }
                 }
             }
+            Event::Launch(args, dir) => {
+                self.cancel_close();
+                let mut focused = self.groups.len().saturating_sub(1);
+                for (i, group) in self.groups.iter().enumerate() {
+                    if group.win.is_focused()? {
+                        focused = i;
+                    }
+                }
+                let Some(group) = self.groups.get(focused) else {
+                    return Ok(());
+                };
+                group.win.unminimize()?;
+                group.win.set_focus()?;
+                match (self.documents)(&self.home, &args, &dir) {
+                    Ok(urls) => {
+                        for url in urls {
+                            self.add(focused, url)?;
+                        }
+                    }
+                    Err(err) => crate::message(&err.to_string()),
+                }
+            }
             Event::Resize(w) => {
                 if let Some(group) = self.groups.iter().find(|a| a.id == w) {
                     group.layout()?;
@@ -463,14 +500,20 @@ impl Lab {
         Ok(())
     }
 }
-/// `documents` are opened as tabs of one window. The server, when it is ours,
-/// stops after the last window has closed.
-pub fn run(home: Url, documents: Vec<Url>, mut server: Option<crate::native::Server>) {
+/// Runs Lab. `start` is not called when another copy is already running.
+pub fn run(start: impl FnOnce() -> Result<Start> + Send + 'static, documents: Documents) {
     let (tx, rx) = channel();
     let quit = tx.clone();
-    let local = server.is_some();
-    let jobs = server.as_mut().and_then(|s| s.pdf_jobs());
-    let builder = tauri::Builder::default();
+    let launches = tx.clone();
+    let server = Arc::new(Mutex::new(None));
+    let running = server.clone();
+    // The plugin ends a second copy of Lab before setup starts its server.
+    let builder = tauri::Builder::default().plugin(tauri_plugin_single_instance::init(
+        move |_, args, dir| {
+            let args = args.into_iter().skip(1).collect();
+            let _ = launches.send(Event::Launch(args, dir.into()));
+        },
+    ));
     // The standard macOS Quit item sends terminate: directly to NSApplication.
     // Replace only that item; preserve the native Edit and Window menus.
     #[cfg(target_os = "macos")]
@@ -507,8 +550,15 @@ pub fn run(home: Url, documents: Vec<Url>, mut server: Option<crate::native::Ser
                 .unwrap()
         })
         .setup(move |app| {
+            let Start {
+                home,
+                documents: opened,
+                server: mut child,
+            } = start().unwrap_or_else(|err| crate::fail(&err.to_string()));
+            let jobs = child.as_mut().and_then(|s| s.pdf_jobs());
             let mut lab = Lab {
-                local,
+                local: child.is_some(),
+                documents,
                 app: app.handle().clone(),
                 home,
                 tx,
@@ -517,7 +567,8 @@ pub fn run(home: Url, documents: Vec<Url>, mut server: Option<crate::native::Ser
                 plan: None,
             };
             let g = lab.group(Point::new(65., 70.))?;
-            for url in documents {
+            *running.lock().unwrap() = child;
+            for url in opened {
                 lab.add(g, url)?;
             }
             if let Some(jobs) = jobs {
@@ -542,7 +593,7 @@ pub fn run(home: Url, documents: Vec<Url>, mut server: Option<crate::native::Ser
                 api.prevent_exit();
                 let _ = quit.send(Event::Close(Scope::Quit));
             }
-            tauri::RunEvent::Exit => drop(server.take()),
+            tauri::RunEvent::Exit => drop(server.lock().unwrap().take()),
             _ => {}
         });
 }

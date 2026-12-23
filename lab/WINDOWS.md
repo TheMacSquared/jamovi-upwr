@@ -139,3 +139,13 @@ Pakiet testowy dla Maca przygotuj po zbudowaniu shared. Podaj katalog
 zawierający Raport100.omv i pomiar.csv jako argument skryptu
 package_macos.py. Archiwum i suma SHA-256 powstaną w tym katalogu.
 Instrukcje dla testera znajdują się w MACOS.md.
+
+## Instalator
+
+Wymaga katalogu runtime, Node.js, Rust i NSIS. Wersję ustaw w Cargo.toml.
+
+```powershell
+pwsh -File .\package_windows.ps1
+```
+
+Plik LOS-stat-Lab-<wersja>-x64-setup.exe powstaje w packaging/build/dist.

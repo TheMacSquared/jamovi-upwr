@@ -1816,3 +1816,25 @@ testowym. Instalację, odrzucenie złego pliku i usunięcie modułu jRISK oraz
 ustawienia po ponownym starcie sprawdzono na serwerze Lab w przeglądarce,
 z osobnym katalogiem modułów. Całej ścieżki kliknięć w oknie Lab nie
 sprawdzano ręcznie. macOS nie był kompilowany ani testowany.
+
+### Zadanie Lab 50 — instalator Lab dla Windows (2026-12-23)
+
+lab/package_windows.ps1 buduje klienta, Lab i instalator NSIS
+(lab/installer.nsi) w packaging/build/dist.
+
+- Instalacja bez uprawnień administratora, domyślnie w
+  %LOCALAPPDATA%\Programs\LOS-stat Lab, obok LOS-stat. Wersja Lab pochodzi
+  z lab/Cargo.toml. Pliki .omv nie są kojarzone z Lab.
+- Instalator i deinstalator nie ruszają działającego programu. Usuwają tylko
+  pliki Lab, a ustawienia, kopie odzyskiwania i moduły użytkownika zostają.
+- Katalogi __pycache__ są w paczce celowo. Lab nie zapisuje ich sam.
+- Program ma statyczne biblioteki C (lab/.cargo/config.toml).
+- Działa jedna kopia Lab. Ponowne uruchomienie pokazuje otwarte okno, a podane
+  pliki otwiera w nowych kartach. Dwie kopie nadpisywałyby sobie ustawienia.
+- Błąd startu i brak WebView2 pokazuje okno z komunikatem.
+
+Windows x64: paczka 531 MB, po instalacji 1,3 GB. W folderze ze spacjami
+i polskimi znakami sprawdzono instalację, otwarcie dokumentu, drugą kopię,
+obliczenia R, blokadę przy otwartym programie, komunikat o błędzie, ponowną
+instalację i usunięcie. Rust 14/14. Instalator nie jest podpisany i nie był
+sprawdzany na drugim komputerze.
