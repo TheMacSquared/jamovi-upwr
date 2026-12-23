@@ -101,10 +101,14 @@ items:
       title: Wykresy
       type: Array
       visible: (plot)
-      clearWith: *cw
+      # only what the plot depends on: data and its own options
+      clearWith: &cwPlots
+        - vars
+        - testValue
       template:
         title: ''
         type: Image
+        clearWith: *cwPlots  # without it the image is redrawn on any change
         width: 520
         height: 400
         renderFun: .plot
@@ -114,10 +118,13 @@ items:
       title: Wykresy Q-Q
       type: Array
       visible: (qq)
-      clearWith: *cw
+      # only what the plot depends on: data and its own options
+      clearWith: &cwQq
+        - vars
       template:
         title: ''
         type: Image
+        clearWith: *cwQq  # without it the image is redrawn on any change
         width: 380
         height: 340
         renderFun: .qq

@@ -1629,6 +1629,78 @@ Po 20 s od zakończenia Electrona w każdym cyklu zniknęły PID serwera
 i wszystkich czterech silników. Liczba silników wracała z 5 do 1.
 Istniejąca sesja jUPWR pozostała bez zmian.
 
+### Zadanie techniczne 18: Duże wyniki analiz i zbędne rysowanie wykresów
+- Pliki: `server/jamovi/server/engine.py`,
+  `server/jamovi/tests/test_analysis_lifecycle.py`,
+  `{jANOVA,jEksplor,jTestyT}/jamovi/*.r.yaml`,
+  `{jANOVA,jEksplor,jTestyT}/tests/testthat/test-cache.R`.
+- nanomsg odrzuca komunikat większy niż `RCVMAXSIZE` bez błędu po żadnej
+  stronie, dlatego limit gniazda jest wyłączony, a rozmiar sprawdza serwer
+  (`MAX_RESULTS_SIZE`, 64 MB). Za duży wynik końcowy kończy analizę błędem,
+  za duży wynik częściowy jest pomijany. Silnik R działa dalej bez restartu.
+- Tablica wykresów potrzebuje `clearWith` także w `template`: bez niego Image
+  ma domyślnie `*` i jest rysowany po każdej zmianie. Lista zawiera tylko to,
+  od czego zależy stan wykresu i funkcja rysująca. Nową opcję wpływającą na
+  wykres trzeba do niej dopisać, inaczej zostanie nieaktualny obraz.
+- Świadomie bez zmian: jperm i wykresy bootstrapu w jCI. Przy ziarnie 0 każde
+  przeliczenie losuje nową próbę, więc wykres musi powstać razem z tabelą.
+  jRol jest zamrożony.
+
+### Zadanie techniczne 19: Klawisze naciśnięte podczas zapisu komórki
+- Pliki: `client/main/tableview.ts`, `client/main/utils/typeahead.ts`,
+  `client/main/utils/tests/typeahead.test.ts`, `client/main/main.ts`.
+- Zatwierdzenie komórki czeka na odpowiedź serwera, a potem przesuwa kursor
+  i czyści pole. Klawisze z tego czasu są wstrzymywane (`TypeAhead`)
+  i obsługiwane po przesunięciu kursora. Kolejność zapisów, cofanie
+  i komunikaty o błędnych wartościach zostają bez zmian.
+- Świadomie nie zapisujemy z wyprzedzeniem w oknie: odrzucona wartość musiałaby
+  wracać do komórki, z której kursor już wyszedł.
+- Po odrzuceniu wartości wstrzymane klawisze przepadają, bo były przeznaczone
+  dla dalszych komórek. Skróty z Ctrl/⌘/Alt i metody wprowadzania (IME) działają
+  jak dotąd; litery z AltGr są tekstem.
+- Przed zamknięciem dokumentu `finishEditing()` zapisuje także komórki
+  rozpoczęte wstrzymanymi klawiszami.
+
+### Zadanie techniczne 20: Silniki R na żądanie, puste notatki i późne ładowanie numpy
+- Pliki: `server/jamovi/server/enginemanager.py`, `server/jamovi/server/compute/functions.py`,
+  `client/main/resultspanel.ts`, `server/jamovi/tests/test_analysis_lifecycle.py`.
+  Zmiany pochodzą z LOS-stat Lab; części zależnej od Tauri nie przeniesiono.
+- `EngineManager.start()` uruchamia tylko silnik 0. Pozostałe są w `_deferred`
+  i startują przy pierwszej analizie, która na nie trafi. Po 30 s bez pracy
+  `_trim_idle` je zatrzymuje; silnik 0 działa zawsze. Nowa analiza czeka
+  na koniec zatrzymywania. Ponowne uruchomienie silników (np. po instalacji
+  modułu) pomija te, które nie działają; tym różni się od wersji z Lab.
+- Pusta notatka bez tytułu i opcji ma pojemnik o wysokości 24 px bez ramki.
+  Ramka powstaje przy najechaniu, fokusie, kliknięciu, w trybie edycji
+  i przed eksportem. Notatka wczytana w trybie edycji ma 26 px zamiast 24,
+  bo edytor w tym trybie jest wyższy; dotąd jego dół był przycinany.
+- Wyniki poza ekranem mają `content-visibility: auto`.
+- `numpy` i `scipy` ładują się przy pierwszym użyciu Q1, Q3, RANK
+  lub VBOXCOXLAMBDA, a nie na starcie serwera.
+- Pomiar w kontenerze Linux (4 rdzenie), przed i po: silniki po starcie
+  581 i 158 MB, serwer 139 i 82 MB, start serwera 1,2 i 0,5 s, raport
+  z 20 analizami 41 i 21 ramek oraz 590 i 484 MB w przeglądarce. Pierwsze cztery
+  analizy naraz: 2,2 i 2,8 s; następne bez różnicy.
+
+### Zadanie techniczne 21: Szybsze pakowanie tabel w jmvcore
+- Pliki: `jmvcore/R/wire.R`, `jmvcore/R/column.R`, `jmvcore/R/table.R`,
+  `jmvcore/tests/testthat/test-wire.R`; jmvcore 28.3.7.
+- Tabela powstawała z osobnego obiektu RProtoBuf na każdą komórkę, a po zmianie
+  opcji wyniki pakowane są około pięciu razy. Teraz `Column$asWire()` zapisuje
+  bajty wprost w formacie protobuf, a RProtoBuf wczytuje całą tabelę naraz.
+- Gdy wartość nie mieści się w obsługiwanych przypadkach, `Table$asProtoBuf()`
+  buduje tabelę po staremu, komórka po komórce.
+- Numery pól w `wire.R` i `asWire()` są przepisane z `inst/jamovi.proto`. Po zmianie
+  `ResultsCell`, `ResultsColumn` lub `ResultsTable` trzeba je poprawić;
+  pilnuje tego `test-wire.R`.
+- Sprawdzenie: tabele z testów 12 modułów kursu i z 23 analiz jmv mają w obu
+  wersjach identyczne bajty.
+- Pomiar: jedno pakowanie na Windows 75 i 31 ms (korelacje 10 zmiennych),
+  17 i 11 ms (test t). W całym programie w kontenerze Linux zmiana opcji w korelacjach
+  trwa 1,7 i 1,4 s, a w teście t bez różnicy.
+- Zysk jest niewielki, a jmvcore bardziej odbiega od jamovi. Mimo to Maciek
+  zdecydował o dołączeniu.
+
 ## LOS-stat Lab
 
 Zadania Lab mają własną numerację z przedrostkiem „Lab”, bo numery 41 i 42
@@ -1838,3 +1910,25 @@ i polskimi znakami sprawdzono instalację, otwarcie dokumentu, drugą kopię,
 obliczenia R, blokadę przy otwartym programie, komunikat o błędzie, ponowną
 instalację i usunięcie. Rust 14/14. Instalator nie jest podpisany i nie był
 sprawdzany na drugim komputerze.
+
+### Zadanie Lab 51 — zmiany z main po wydaniu 1.6.0 (2026-12-23)
+
+Do Lab dołączono main 87398c5a, w tym zadania techniczne 18–21 i puste pola
+zamiast NaN. Pula silników, notatki i późne importy numpy pochodzą teraz
+z main, bo tamta wersja jest nowsza. Kod Lab w lab/ pozostał bez zmian poza
+usunięciem ostrzeżenia kompilatora na Windows.
+
+Katalog runtime na Windows odświeżono bez pełnej paczki. Skopiowano pliki
+serwera, zainstalowano jmvcore 28.3.7 i zbudowano przez jmc moduły jANOVA,
+jCzest, jEksplor, jRegr i jTestyT. Sposób opisuje lab/WINDOWS.md. Lab na Macu
+dostanie zmiany serwera i modułów dopiero z aplikacją LOS-stat zbudowaną
+z tego samego main.
+
+Windows x64: testy klienta 459/459, Rust 15/15, test_shared.py 4/4, transfer
+PASS 40 i 82 kontrole, silniki 1, 4, 1, 0, eksport PDF. Okno z dokumentem
+zamyka się w 0,5 s. W przeglądarce na serwerze Lab sprawdzono 12 liczb
+wpisanych bez przerw oraz puste F, p i wielkości efektu w wierszu błędu ANOVA.
+test_analysis_lifecycle.py: 49 testów przeszło, 1 pominięty. Nie przechodzi
+test_start_failure_after_spawn_cleans_process, bo podstawia uruchamianie
+procesu używane tylko poza Windows. Limitu 64 MB nie sprawdzano na żywo.
+Instalator 0.1.0 powstał wcześniej i tych zmian nie ma.

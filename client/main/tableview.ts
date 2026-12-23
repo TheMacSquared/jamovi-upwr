@@ -19,6 +19,7 @@ import Selection, { IAreaSelection, ISelection } from './selection';
 import ViewController, { DataSetView } from './viewcontroller';
 import Settings from './settings';
 import { displayNum } from '../common/utils/formatio';
+import { TypeAhead, isTextKey } from './utils/typeahead';
 
 interface Pos {
     rowNo: number,
@@ -104,6 +105,7 @@ class TableView extends HTMLElement implements DataSetView {
     _selectionTransitionActive: boolean;
     _editing: boolean = false;
     _endingEdit: Promise<void> | null = null;
+    _typeAhead = new TypeAhead();
     _active: boolean = true;
     _edited: boolean = false;
     _modifyingCellContents: boolean = false;
@@ -1433,6 +1435,12 @@ class TableView extends HTMLElement implements DataSetView {
             let keypressEventHandle = this._keypressHandler.bind(this);
             this._focusCell.addEventListener('paste', pasteEventHandle);
             this._focusCell.addEventListener('input', inputEventHandle);
+            this._focusCell.addEventListener('keydown', (event: KeyboardEvent) => {
+                if (this._typeAhead.take(event)) {
+                    event.preventDefault();
+                    event.stopImmediatePropagation();
+                }
+            });
             this._focusCell.addEventListener('keydown', keypressEventHandle);
             this._focusCell.addEventListener('pointerdown', (event: PointerEvent) => {
                 if (this._editing) {
@@ -1849,6 +1857,65 @@ class TableView extends HTMLElement implements DataSetView {
         return this._endingEdit;
     }
 
+    // LOS-stat: ends the edit and moves the cursor. keys pressed before the
+    // cursor has moved are for the next cell, see TypeAhead
+    _endEditingThen(moveCursor: () => void) {
+        this._typeAhead.hold();
+        this._endEditing().then(() => {
+            moveCursor();
+            this._typeAhead.release(event => this._heldKeyPress(event));
+            // the cell has lost the focus meanwhile, so nothing else will
+            // end the edit these keys have started
+            if (this._editing && ! this._typeAhead.holding && document.activeElement !== this._focusCell)
+                this._endEditing(false).catch(() => this._abortEditing());
+        }, () => this._typeAhead.discard());
+    }
+
+    _heldKeyPress(event: KeyboardEvent) {
+        if ( ! this._editing) {
+            if ( ! isTextKey(event) || event.key === ' ') {
+                this.controller._notEditingKeyPress(event);
+                return;
+            }
+            this._beginEditing(false, event.key);
+            if ( ! this._editing)
+                return;
+            this._focusCell.value = '';
+        }
+
+        // the browser didn't get to put these in the cell
+        let input = this._focusCell;
+        let start = input.selectionStart;
+        let end = input.selectionEnd;
+        if (isTextKey(event))
+            input.setRangeText(event.key, start, end, 'end');
+        else if (event.key === 'Backspace')
+            input.setRangeText('', start === end ? Math.max(0, start - 1) : start, end, 'end');
+        else if (event.key === 'Delete')
+            input.setRangeText('', start, start === end ? end + 1 : end, 'end');
+
+        if (isTextKey(event))
+            this._edited = true;
+        else
+            this._editingKeyPress(event);
+    }
+
+    // LOS-stat: ends the edit, and those the held keys start. a refused edit
+    // leaves the table in the editing state
+    async finishEditing() {
+        do {
+            try {
+                await this._endEditing(false);
+            }
+            catch {
+                return;
+            }
+            // let the cursor move and the held keys be handled
+            await new Promise(resolve => setTimeout(resolve));
+        }
+        while (this._editing || this._typeAhead.holding);
+    }
+
     _notifyEditProblem(details: Partial<NotifyData>) {
         this._editNote.set(details);
         this.dispatchEvent(new CustomEvent('notification', { detail: this._editNote }));
@@ -1877,51 +1944,51 @@ class TableView extends HTMLElement implements DataSetView {
         switch(event.key) {
             case 'ArrowLeft':
                 if (this._modifyingCellContents === false) {
-                    this._endEditing().then(() => {
+                    this._endEditingThen(() => {
                         this.selection.moveCursor(dir === 'rtl' ? 'forward' : 'back');
-                    }, () => {});
+                    });
                 }
                 break;
             case 'ArrowRight':
                 if (this._modifyingCellContents === false) {
-                    this._endEditing().then(() => {
+                    this._endEditingThen(() => {
                         this.selection.moveCursor(dir === 'rtl' ? 'back' : 'forward');
-                    }, () => {});
+                    });
                 }
                 break;
             case 'ArrowUp':
                 if (this._modifyingCellContents === false) {
-                    this._endEditing().then(() => {
+                    this._endEditingThen(() => {
                         this.selection.moveCursor('up');
-                    }, () => {});
+                    });
                 }
                 break;
             case 'ArrowDown':
                 if (this._modifyingCellContents === false) {
-                    this._endEditing().then(() => {
+                    this._endEditingThen(() => {
                         this.selection.moveCursor('down');
-                    }, () => {});
+                    });
                 }
                 break;
             case 'Enter':
-                this._endEditing().then(() => {
+                this._endEditingThen(() => {
                     this.selection.setSelection(this._tabStart.row, this._tabStart.col);
                     if (event.shiftKey)
                         this.selection.moveCursor('up');
                     else
                         this.selection.moveCursor('down');
-                }, () => {});
+                });
                 break;
             case 'Escape':
                 this._abortEditing();
                 break;
             case 'Tab':
-                this._endEditing().then(() => {
+                this._endEditingThen(() => {
                     if (event.shiftKey)
                         this.selection.moveCursor('back', false, true);
                     else
                         this.selection.moveCursor('forward', false, true);
-                }, () => {});
+                });
                 event.preventDefault();
                 break;
             case 'Delete':

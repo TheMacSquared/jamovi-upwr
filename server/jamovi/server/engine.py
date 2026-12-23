@@ -52,6 +52,10 @@ PERFORM_RUN = AnalysisRequest.Perform.Value('RUN')
 PERFORM_SAVE = AnalysisRequest.Perform.Value('SAVE')
 
 
+# jUPWR: largest engine message passed on to the client
+MAX_RESULTS_SIZE = 64 * 1024 * 1024
+
+
 log = logging.getLogger(__name__)
 
 
@@ -202,8 +206,10 @@ class Engine:
             self._socket = nanomsg.Socket(nanomsg.PAIR)
             self._socket._set_recv_timeout(500)
 
-            # max size of nanomsg messages ... default was 1Mb under macOS
-            self._socket.set_int_option(nanomsg.SOL_SOCKET, nanomsg.RCVMAXSIZE, 4 * 1024 * 1024)
+            # jUPWR: no limit here, because nanomsg drops a larger message
+            # without telling anyone and the analysis would never finish;
+            # _run_loop checks MAX_RESULTS_SIZE and reports an error instead
+            self._socket.set_int_option(nanomsg.SOL_SOCKET, nanomsg.RCVMAXSIZE, -1)
             self._socket.bind(self._conn_path)
 
             # need a separate thread for nanomsg :/
@@ -508,11 +514,22 @@ class Engine:
                     results = AnalysisResponse()
                     results.ParseFromString(message.payload)
 
-                    try:
-                        self._ioloop.call_soon_threadsafe(self._results_queue.put_nowait, (results, complete))
-                    except RuntimeError:
-                        # loop already closed during shutdown -- nothing to deliver
-                        break
+                    too_large = len(bytes) > MAX_RESULTS_SIZE
+                    if too_large and complete:
+                        log.error('Results of %s::%s are too large: %d bytes',
+                                  results.ns, results.name, len(bytes))
+                        # the response carries every field of the request used here
+                        results = self._create_error_response(
+                            results,
+                            'Wyniki tej analizy są zbyt duże, aby je wyświetlić. Zmniejsz liczbę zmiennych albo wyłącz część wykresów.')
+
+                    # partial results that are too large are skipped, the final ones follow
+                    if complete or not too_large:
+                        try:
+                            self._ioloop.call_soon_threadsafe(self._results_queue.put_nowait, (results, complete))
+                        except RuntimeError:
+                            # loop already closed during shutdown -- nothing to deliver
+                            break
 
                 except nanomsg.NanoMsgAPIError as e:
                     if e.errno != nanomsg.ETIMEDOUT and e.errno != nanomsg.EAGAIN:

@@ -153,13 +153,14 @@ items:
       type: Array
       visible: (hist)
       # only what the plot depends on: data and its own options
-      clearWith:
+      clearWith: &cwHist
         - vars
         - splitBy
         - dens
       template:
         title: ''
         type: Image
+        clearWith: *cwHist  # without it the image is redrawn on any change
         width: 520
         height: 380
         renderFun: .histPlot
@@ -171,7 +172,7 @@ items:
       type: Array
       visible: (box)
       # only what the plot depends on: data and its own options
-      clearWith:
+      clearWith: &cwBox
         - vars
         - splitBy
         - violin
@@ -180,6 +181,7 @@ items:
       template:
         title: ''
         type: Image
+        clearWith: *cwBox  # without it the image is redrawn on any change
         width: 520
         height: 380
         renderFun: .boxPlot
@@ -191,12 +193,13 @@ items:
       type: Array
       visible: (qq)
       # only what the plot depends on: data and its own options
-      clearWith:
+      clearWith: &cwQq
         - vars
         - splitBy
       template:
         title: ''
         type: Image
+        clearWith: *cwQq  # without it the image is redrawn on any change
         width: 420
         height: 380
         renderFun: .qqPlot
@@ -208,12 +211,13 @@ items:
       type: Array
       visible: (ecdf)
       # only what the plot depends on: data and its own options
-      clearWith:
+      clearWith: &cwEcdf
         - vars
         - splitBy
       template:
         title: ''
         type: Image
+        clearWith: *cwEcdf  # without it the image is redrawn on any change
         width: 520
         height: 380
         renderFun: .ecdfPlot
@@ -225,12 +229,13 @@ items:
       type: Array
       visible: (lorenz)
       # only what the plot depends on: data and its own options
-      clearWith:
+      clearWith: &cwLorenz
         - vars
         - splitBy
       template:
         title: ''
         type: Image
+        clearWith: *cwLorenz  # without it the image is redrawn on any change
         width: 420
         height: 420
         renderFun: .lorenzPlot

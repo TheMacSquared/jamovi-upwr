@@ -111,8 +111,9 @@ zalezneClass <- if (requireNamespace('jmvcore', quietly = TRUE)) R6::R6Class(
             if (isTRUE(o$exact)) {
                 ex <- mcnemarExact(tab)
                 if (!is.null(ex) && !is.na(ex$p)) {
+                    # exact test: no statistic and no df by definition, blank cells (a numeric NA is shown as NaN)
                     t$addRow(rowKey = "ex", values = list(
-                        test = "Dokładny test dwumianowy", stat = NA_real_, df = NA_integer_, p = ex$p))
+                        test = "Dokładny test dwumianowy", stat = "", df = "", p = ex$p))
                     m$add("Testy", "Dokładny test dwumianowy: b ~ Bin(b + c, ½), p dwustronne.")
                 }
             }

@@ -1002,7 +1002,7 @@ ready(async() => {
 
     host.on('close-prepare', async () => {
         // a rejected cell edit leaves the table in the editing state
-        await mainTable._endEditing(false).catch(() => {});
+        await mainTable.finishEditing();
     });
 
     host.on('close-state', () => {

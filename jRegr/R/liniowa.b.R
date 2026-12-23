@@ -56,7 +56,9 @@ liniowaClass <- if (requireNamespace('jmvcore', quietly = TRUE)) R6::R6Class(
                     # by name: summary() leaves out coefficients dropped as
                     # collinear (NA), confint() keeps them
                     b = cf[i, 1], se = cf[i, 2], t = cf[i, 3], p = cf[i, 4], lower = ci[nm, 1], upper = ci[nm, 2],
-                    beta = if (is.null(beta)) NULL else unname(beta[nm])))
+                    # the intercept has no standardized coefficient by definition:
+                    # blank, as a numeric NA is shown as NaN
+                    beta = if (is.null(beta)) NULL else if (nm == "(Intercept)") "" else unname(beta[nm])))
             }
             if (any(is.na(stats::coef(fit)))) ct$setNote("na", "Współczynniki NA: predyktor liniowo zależny od pozostałych (usunięty z modelu).")
 
