@@ -1681,3 +1681,22 @@ Istniejąca sesja jUPWR pozostała bez zmian.
   581 i 158 MB, serwer 139 i 82 MB, start serwera 1,2 i 0,5 s, raport
   z 20 analizami 41 i 21 ramek oraz 590 i 484 MB w przeglądarce. Pierwsze cztery
   analizy naraz: 2,2 i 2,8 s; następne bez różnicy.
+
+### Zadanie techniczne 21: Szybsze pakowanie tabel w jmvcore
+- Pliki: `jmvcore/R/wire.R`, `jmvcore/R/column.R`, `jmvcore/R/table.R`,
+  `jmvcore/tests/testthat/test-wire.R`; jmvcore 28.3.7.
+- Tabela powstawała z osobnego obiektu RProtoBuf na każdą komórkę, a po zmianie
+  opcji wyniki pakowane są około pięciu razy. Teraz `Column$asWire()` zapisuje
+  bajty wprost w formacie protobuf, a RProtoBuf wczytuje całą tabelę naraz.
+- Gdy wartość nie mieści się w obsługiwanych przypadkach, `Table$asProtoBuf()`
+  buduje tabelę po staremu, komórka po komórce.
+- Numery pól w `wire.R` i `asWire()` są przepisane z `inst/jamovi.proto`. Po zmianie
+  `ResultsCell`, `ResultsColumn` lub `ResultsTable` trzeba je poprawić;
+  pilnuje tego `test-wire.R`.
+- Sprawdzenie: tabele z testów 12 modułów kursu i z 23 analiz jmv mają w obu
+  wersjach identyczne bajty.
+- Pomiar: jedno pakowanie na Windows 75 i 31 ms (korelacje 10 zmiennych),
+  17 i 11 ms (test t). W całym programie w kontenerze Linux zmiana opcji w korelacjach
+  trwa 1,7 i 1,4 s, a w teście t bez różnicy.
+- Zysk jest niewielki, a jmvcore bardziej odbiega od jamovi. Mimo to Maciek
+  zdecydował o dołączeniu.

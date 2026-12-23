@@ -24,6 +24,8 @@ zgodności modułów opcjonalnych: [`packaging/MODULES.md`](packaging/MODULES.md
   przez to nieco dłużej (w pomiarze o 0,6 s).
 - Raporty z wieloma analizami otwierają się szybciej, bo puste miejsca na notatki
   wczytują edytor dopiero po najechaniu, kliknięciu lub włączeniu edycji.
+- Analizy z dużymi tabelami szybciej reagują na zmianę opcji, na przykład
+  macierz korelacji 10 zmiennych o około 0,3 s w pomiarze (jmvcore 28.3.7).
 
 ## 1.6.0 — 2026-12-22 (linia latest, jamovi 28.17 z poprawkami z 28.18–28.19)
 
