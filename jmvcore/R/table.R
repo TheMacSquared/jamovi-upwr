@@ -762,10 +762,16 @@ Table <- R6::R6Class('Table',
         },
         asProtoBuf=function(incAsText=FALSE, status=NULL, includeState=TRUE) {
 
-            table <- RProtoBuf_new(jamovi.coms.ResultsTable)
+            table <- try({
+                columns <- lapply(private$.columns, function(column) wireBytes(1, column$asWire()))
+                RProtoBuf_read(jamovi.coms.ResultsTable, as.raw(unlist(columns)))
+            }, silent=TRUE)
 
-            for (column in private$.columns)
-                table$add('columns', column$asProtoBuf())
+            if (inherits(table, 'try-error')) {
+                table <- RProtoBuf_new(jamovi.coms.ResultsTable)
+                for (column in private$.columns)
+                    table$add('columns', column$asProtoBuf())
+            }
 
             table$rowNames <- private$.rowNames
             table$swapRowsColumns <- private$.swapRowsColumns

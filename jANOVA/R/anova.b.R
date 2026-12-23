@@ -141,8 +141,14 @@ anovaClass <- if (requireNamespace('jmvcore', quietly = TRUE)) R6::R6Class(
             at <- self$results$anova
             for (i in seq_len(nrow(res$anova))) {
                 r <- res$anova[i, ]
-                at$addRow(rowKey = r$term, values = list(source = r$source, ss = r$ss, df = r$df,
-                    ms = r$ms, F = r$F, p = r$p, eta = r$eta, partEta = r$partEta, omega = r$omega))
+                vals <- list(source = r$source, ss = r$ss, df = r$df,
+                    ms = r$ms, F = r$F, p = r$p, eta = r$eta, partEta = r$partEta, omega = r$omega)
+                # the error and total rows have no test by definition: blank
+                # cells, as a numeric NA is shown as NaN. An undetermined value
+                # in the row of an effect stays visible.
+                if (r$kind %in% c("error", "total")) vals[c("F", "p", "eta", "partEta", "omega")] <- ""
+                if (r$kind == "total") vals$ms <- ""
+                at$addRow(rowKey = r$term, values = vals)
             }
             if (opts$ss != "1") at$setRefs("car")   # type I uses stats::anova
             # typ SS przenosi sie do opisu metod; zostaje ostrzezenie, bez ktorego tabela myli

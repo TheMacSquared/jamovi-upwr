@@ -314,18 +314,99 @@ async def manager(monkeypatch, tmp_path):
 
 
 @pytest.mark.asyncio
-async def test_manager_start_failure_waits_for_all_workers_and_rolls_back(manager):
-    release = asyncio.Event()
+async def test_manager_start_failure_rolls_back(manager):
     manager._engines[0].start.side_effect = RuntimeError('startup failed')
-    manager._engines[1].start.side_effect = release.wait
-    task = asyncio.create_task(manager.start())
-    await until(lambda: manager._engines[1].start.await_count == 1)
-    assert not task.done()
-    release.set()
     with pytest.raises(RuntimeError, match='startup failed'):
-        await task
+        await manager.start()
     assert all(engine.stop.await_count == 1 for engine in manager._engines)
     assert manager._run_loop_task.done()
+
+
+@pytest.mark.asyncio
+async def test_manager_starts_further_workers_only_when_needed(manager):
+    finish = asyncio.Event()
+
+    async def run(req, stream):
+        await finish.wait()
+        stream.set_result(response(req))
+
+    first, second = manager._engines
+    first.run.side_effect = second.run.side_effect = run
+    await manager.start()
+    streams = [manager._queue.add(request(analysis_id=2))]
+    await until(lambda: first.run.await_count == 1)
+    assert (first.start.await_count, second.start.await_count) == (1, 0)
+    streams.append(manager._queue.add(request(analysis_id=3)))
+    await until(lambda: second.run.await_count == 1)
+    assert second.start.await_count == 1
+    finish.set()
+    await asyncio.wait_for(asyncio.gather(*streams), 2)
+
+
+@pytest.mark.asyncio
+async def test_failed_start_of_a_further_worker_settles_only_its_request(manager):
+    finish = asyncio.Event()
+
+    async def run(req, stream):
+        await finish.wait()
+        stream.set_result(response(req))
+
+    manager._engines[0].run.side_effect = run
+    manager._engines[1].start.side_effect = RuntimeError('startup failed')
+    await manager.start()
+    first = manager._queue.add(request(analysis_id=2))
+    await until(lambda: manager._engines[0].run.await_count == 1)
+    second = manager._queue.add(request(analysis_id=3))
+    with pytest.raises(RuntimeError, match='startup failed'):
+        await asyncio.wait_for(second, 2)
+    finish.set()
+    assert (await asyncio.wait_for(first, 2)).analysisId == 2
+
+
+@pytest.mark.asyncio
+async def test_manager_restart_leaves_unused_workers_stopped(manager):
+    await manager.start()
+    await manager.restart_engines()
+    assert manager._engines[0].restart.await_count == 1
+    manager._engines[1].restart.assert_not_awaited()
+    manager._engines[1].start.assert_not_awaited()
+
+
+@pytest.mark.asyncio
+async def test_idle_worker_is_stopped_and_a_new_request_waits_for_that(manager, monkeypatch):
+    now = 0
+    stopping, release = asyncio.Event(), asyncio.Event()
+    events = []
+
+    async def stop():
+        events.append('stop')
+        stopping.set()
+        await release.wait()
+        events.append('stopped')
+
+    async def start():
+        events.append('start')
+
+    monkeypatch.setattr(manager_module, 'monotonic', lambda: now)
+    monkeypatch.setattr(manager_module, 'sleep', lambda _: asyncio.sleep(0))
+    first, second = manager._engines
+    await manager.start()
+    manager._deferred.clear()  # as if the second worker had been used
+    manager._last_use[:] = [0, 0]
+    second.stop.side_effect, second.start.side_effect = stop, start
+    await asyncio.sleep(0.01)
+    assert not events
+    now = 100
+    await asyncio.wait_for(stopping.wait(), 2)
+    manager._requests[0] = (request(analysis_id=9), ProgressStream())
+    stream = manager._queue.add(request(analysis_id=3))
+    await asyncio.sleep(0.01)
+    assert events == ['stop'] and not stream.done()
+    release.set()
+    await asyncio.wait_for(stream, 2)
+    assert events == ['stop', 'stopped', 'start']
+    first.stop.assert_not_awaited()
+    manager._requests[0] = None
 
 
 @pytest.mark.asyncio
@@ -702,6 +783,13 @@ async def test_real_worker_failure_restart_and_shutdown(tmp_path):
                  for cell in column.cells if cell.WhichOneof('cellType') == 'd']
         assert 35 in means, means
 
+    def running(attribute):
+        # workers which were not needed yet have neither a process nor a thread
+        values = [getattr(worker, attribute) for worker in session._runner._engines]
+        values = [value for value in values if value is not None]
+        assert values
+        return values
+
     try:
         instance = await session.create()
         stream = instance.open(str(fixture))
@@ -743,12 +831,12 @@ async def test_real_worker_failure_restart_and_shutdown(tmp_path):
         engine._analysis_duration_limit = None
         await check_analysis(analysis)
 
-        processes = [worker._process for worker in session._runner._engines]
+        processes = running('_process')
         await session.restart_engines()
         assert all(process.returncode is not None for process in processes)
         await check_analysis(analysis)
-        processes = [worker._process for worker in session._runner._engines]
-        threads = [worker._thread for worker in session._runner._engines]
+        processes = running('_process')
+        threads = running('_thread')
     finally:
         session.stop()
         await asyncio.wait_for(session.wait_ended(), 15)
@@ -793,3 +881,39 @@ async def test_cancelled_request_still_running_after_grace_interrupts():
     await asyncio.wait_for(task, 2)
     engine._interrupt.assert_awaited_once()
     assert not engine._results_queue._getters
+
+
+@pytest.mark.asyncio
+async def test_too_large_results_end_with_an_error(monkeypatch):
+    monkeypatch.setattr(engine_module, 'MAX_RESULTS_SIZE', 1000)
+    engine = active_engine()
+    engine._interrupt = AsyncMock()
+    engine._recover = AsyncMock()
+    req = request()
+    large = response(req)
+    large.ns, large.name = req.ns, req.name
+    large.results.title = 'x' * 2000
+    messages = [
+        pb.ComsMessage(payload=large.SerializeToString(), status=status).SerializeToString()
+        for status in (pb.IN_PROGRESS, pb.COMPLETE)]
+    abandoned = threading.Event()
+
+    def recv():
+        if len(messages) == 1:
+            abandoned.set()
+        return messages.pop(0)
+
+    stream = ProgressStream()
+    task = asyncio.create_task(engine.run(req, stream))
+    await until(lambda: bool(engine._results_queue._getters))
+    await asyncio.to_thread(engine._run_loop, SimpleNamespace(recv=recv, close=Mock()),
+                            SimpleNamespace(returncode=None), threading.Event(), abandoned)
+    result = await asyncio.wait_for(stream, 2)
+    await task
+    assert result.status == pb.ANALYSIS_ERROR
+    assert (result.name, result.revision) == (req.name, req.revision)
+    assert 'zbyt duże' in result.results.error.message
+    assert len(result.SerializeToString()) < 1000
+    # the worker finished its calculation, so it needs no restart
+    engine._interrupt.assert_not_awaited()
+    engine._recover.assert_not_awaited()

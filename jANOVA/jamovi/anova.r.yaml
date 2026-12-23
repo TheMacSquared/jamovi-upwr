@@ -440,7 +440,7 @@ items:
       title: Wykresy średnich
       type: Array
       visible: (plotMeans)
-      clearWith:
+      clearWith: &cwPlotMeans
         - dep
         - factors
         - blocks
@@ -456,6 +456,7 @@ items:
       template:
         title: ''
         type: Image
+        clearWith: *cwPlotMeans  # without it the image is redrawn on any change
         width: 500
         height: 380
         renderFun: .meansPlot

@@ -5,6 +5,34 @@ Do wersji 1.4.3 dystrybucja nazywała się jUPWR; od 1.5.0 nazywa się LOS-stat
 jamovi (plik `version`). Rejestr modułów i macierz
 zgodności modułów opcjonalnych: [`packaging/MODULES.md`](packaging/MODULES.md).
 
+## Niewydane (linia latest)
+
+- Analizy z dużym wynikiem nie zawieszają się. Dotąd wynik powyżej 4 MB
+  ginął bez komunikatu, na przykład test permutacyjny ze wszystkimi
+  permutacjami dla 20 obserwacji o czterech miejscach po przecinku
+  i z wykresem. Teraz granica wynosi 64 MB,
+  a po jej przekroczeniu program pokazuje błąd przy analizie.
+- Testy t, eksploracja zmiennych i ANOVA nie rysują wykresów od nowa po zmianie
+  opcji, która na wykres nie wpływa, na przykład po włączeniu opisu metod
+  lub dodatkowej statystyki (jTestyT 0.4.10, jEksplor 0.1.14, jANOVA 0.5.10).
+- Szybkie wpisywanie do arkusza nie gubi znaków. Klawisze naciśnięte, zanim
+  program zapisze poprzednią komórkę, trafiają po kolei do następnych. Dotyczy to
+  także czytników kodów i chwil, gdy program jest zajęty.
+- Program zajmuje mniej pamięci i szybciej się uruchamia. Na starcie działa jeden
+  silnik R zamiast czterech, a kolejne włączają się, gdy kilka analiz liczy się naraz,
+  i wyłączają po pół minuty bezczynności. Pierwsze takie obliczenie trwa
+  przez to nieco dłużej (w pomiarze o 0,6 s).
+- Tabela ANOVA ma puste pola zamiast `NaN` w wierszach błędu i „Ogółem”, tam gdzie
+  F, p i wielkości efektu z definicji nie istnieją. Tak samo puste jest df2
+  testu Bartletta (jANOVA 0.5.11).
+- Puste pole zamiast `NaN` jest też w regresji liniowej, przy współczynniku
+  standaryzowanym wyrazu wolnego (jRegr 0.1.12), oraz w miejscu statystyki
+  dokładnego testu dwumianowego i wielomianowego, które mają tylko wartość p (jCzest 0.3.1).
+- Raporty z wieloma analizami otwierają się szybciej, bo puste miejsca na notatki
+  wczytują edytor dopiero po najechaniu, kliknięciu lub włączeniu edycji.
+- Analizy z dużymi tabelami szybciej reagują na zmianę opcji, na przykład
+  macierz korelacji 10 zmiennych o około 0,3 s w pomiarze (jmvcore 28.3.7).
+
 ## 1.6.0 — 2026-12-22 (linia latest, jamovi 28.17 z poprawkami z 28.18–28.19)
 
 Stan buildów: 2026-12-22 dołączono zmiany Notatnika, karty dokumentów

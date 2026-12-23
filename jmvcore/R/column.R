@@ -3,6 +3,23 @@
 #' @export
 Column <- R6::R6Class("Column",
     private=list(
+        .visiblePB=function() {
+
+            vexpr <- private$.visibleExpr
+
+            if (is.null(vexpr))
+                v <- jamovi.coms.Visible$DEFAULT_YES
+            else if (identical(vexpr, 'TRUE'))
+                v <- jamovi.coms.Visible$YES
+            else if (identical(vexpr, 'FALSE'))
+                v <- jamovi.coms.Visible$NO
+            else if (self$visible)
+                v <- jamovi.coms.Visible$DEFAULT_YES
+            else
+                v <- jamovi.coms.Visible$DEFAULT_NO
+
+            v
+        },
         .name="",
         .title="",
         .type="",
@@ -253,19 +270,6 @@ Column <- R6::R6Class("Column",
         },
         asProtoBuf=function() {
 
-            vexpr <- private$.visibleExpr
-
-            if (is.null(vexpr))
-                v <- jamovi.coms.Visible$DEFAULT_YES
-            else if (identical(vexpr, 'TRUE'))
-                v <- jamovi.coms.Visible$YES
-            else if (identical(vexpr, 'FALSE'))
-                v <- jamovi.coms.Visible$NO
-            else if (self$visible)
-                v <- jamovi.coms.Visible$DEFAULT_YES
-            else
-                v <- jamovi.coms.Visible$DEFAULT_NO
-
             superTitle <- ''
             if (self$hasSuperTitle)
                 superTitle <- self$superTitle
@@ -279,12 +283,28 @@ Column <- R6::R6Class("Column",
                 combineBelow=private$.combineBelow,
                 sortable=private$.sortable,
                 hasSortKeys=private$.hasSortKeys,
-                visible=v)
+                visible=private$.visiblePB())
 
             for (cell in private$.cells)
                 column$add("cells", cell$asProtoBuf())
 
             column
+        },
+        asWire=function() {
+            # see wire.R
+            unlist(c(
+                list(
+                    wireString(1, private$.name),
+                    wireString(2, private$.title),
+                    wireString(3, private$.type),
+                    wireString(4, paste0(private$.format, collapse=',')),
+                    wireString(5, if (self$hasSuperTitle) self$superTitle else ''),
+                    wireBool(6, private$.combineBelow)),
+                lapply(private$.cells, function(cell) wireBytes(7, wireCell(cell))),
+                list(
+                    wireBool(13, private$.sortable),
+                    wireBool(14, private$.hasSortKeys),
+                    wireInt(15, private$.visiblePB()))))
         },
         fromProtoBuf=function(columnPB) {
 

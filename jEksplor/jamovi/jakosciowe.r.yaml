@@ -64,6 +64,7 @@ items:
       template:
         title: ''
         type: Image
+        clearWith: *cw  # without it the image is redrawn on any change
         width: 520
         height: 400
         renderFun: .barPlot
@@ -78,6 +79,7 @@ items:
       template:
         title: ''
         type: Image
+        clearWith: *cw  # without it the image is redrawn on any change
         width: 520
         height: 420
         renderFun: .mosaicPlot

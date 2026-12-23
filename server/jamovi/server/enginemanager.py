@@ -59,6 +59,9 @@ class EngineManager:
         self._ready = Event()
         self._lifecycle = Lock()
         self._stopping = False
+        # jUPWR: engines 1.. are started when a second analysis runs at the same
+        # time and stopped after a period without work
+        self._deferred = set()
         self._retiring = {}
         self._last_use = [monotonic()] * len(self._engines)
         self._trim_task = None
@@ -153,7 +156,10 @@ class EngineManager:
             log.debug('%s %s on %s', 'running', req_str(request), index)
             self._requests[index] = (request, stream)
             if index in self._retiring:
-                await shield(self._retiring[index])
+                try:
+                    await shield(self._retiring[index])
+                except Exception:
+                    pass  # logged by _trim_idle, start() below decides
                 if stream.done():
                     return
             if index in self._deferred:
@@ -174,8 +180,9 @@ class EngineManager:
                 self._requests[index] = None
                 self._last_use[index] = monotonic()
 
-    async def _run_engines(self, method):
-        tasks = [create_task(getattr(engine, method)()) for engine in self._engines]
+    async def _run_engines(self, method, skip=()):
+        tasks = [create_task(getattr(engine, method)())
+                 for index, engine in enumerate(self._engines) if index not in skip]
         try:
             results = await gather(*tasks, return_exceptions=True)
         except CancelledError:
@@ -238,8 +245,7 @@ class EngineManager:
             self._ready.clear()
             await self._cancel_analyses()
             try:
-                await self._run_engines('restart')
-                self._deferred.clear()
+                await self._run_engines('restart', skip=self._deferred)
                 self._last_use[:] = [monotonic()] * len(self._engines)
             except (Exception, CancelledError):
                 try:

@@ -389,6 +389,7 @@ wskazane dla niego w spisie. Nowe zadania i zmiany statusu wpisuj w
 | Lab 48 | Dołączenie wydania 1.6.0 do Lab | lab/, klient, serwer | zrobione na Windows, macOS otwarte |
 | Lab 49 | Ustawienia, moduły z pliku i PDF w Lab | lab/, klient | zrobione na Windows, macOS otwarte (bez PDF) |
 | Lab 50 | Instalator Lab dla Windows | lab/installer.nsi, lab/package_windows.ps1 | zrobione, próba na drugim komputerze otwarta |
+| Lab 51 | Zmiany z main po 1.6.0 w Lab | lab/, klient, serwer, moduły | zrobione na Windows, macOS otwarte |
 
 ### Spis zadań technicznych
 

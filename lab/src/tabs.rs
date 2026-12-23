@@ -552,6 +552,7 @@ pub fn run(start: impl FnOnce() -> Result<Start> + Send + 'static, documents: Do
                 .unwrap()
         })
         .setup(move |app| {
+            #[cfg_attr(not(target_os = "macos"), allow(unused_mut))]
             let Start {
                 home,
                 documents: mut opened,

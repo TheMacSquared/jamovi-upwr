@@ -191,3 +191,13 @@ test_that("duze licznosci bez notacji naukowej", {
     expect_true(grepl("N = 100 000 par", res$metody$content, fixed = TRUE))
     expect_false(grepl("e+", txt(res), fixed = TRUE))
 })
+
+test_that("exact binomial test: blank statistic and df, not NaN", {
+    t <- jCzest:::zalezne(data = pary, vars = c("przed", "po"), counts = "n", exact = TRUE)$tests
+    cell <- function(row, col) t$getCell(rowKey = row, col = col)$value
+    for (col in c("stat", "df")) {
+        expect_identical(cell("ex", col), "", info = col)
+        expect_true(is.finite(cell("mc", col)), info = col)
+    }
+    expect_true(is.finite(cell("ex", "p")))
+})
