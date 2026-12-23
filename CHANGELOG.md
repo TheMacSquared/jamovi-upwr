@@ -9,7 +9,8 @@ zgodności modułów opcjonalnych: [`packaging/MODULES.md`](packaging/MODULES.md
 
 - Analizy z dużym wynikiem nie zawieszają się. Dotąd wynik powyżej 4 MB
   ginął bez komunikatu, na przykład test permutacyjny ze wszystkimi
-  permutacjami dla 20 obserwacji i z wykresem. Teraz granica wynosi 64 MB,
+  permutacjami dla 20 obserwacji o czterech miejscach po przecinku
+  i z wykresem. Teraz granica wynosi 64 MB,
   a po jej przekroczeniu program pokazuje błąd przy analizie.
 - Testy t, eksploracja zmiennych i ANOVA nie rysują wykresów od nowa po zmianie
   opcji, która na wykres nie wpływa, na przykład po włączeniu opisu metod
