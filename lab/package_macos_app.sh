@@ -2,12 +2,12 @@
 # Build "LOS-stat Lab.app": the Lab program with its own server, Python and R.
 # The runtime is copied from a relocated LOS-stat.app (55-relocate.sh); that
 # app is only read. Run after "npm run build" in client.
-#   bash package_macos_app.sh [path/to/LOS-stat.app]
+#   bash package_macos_app.sh [path/to/LOS-stat.app [output folder]]
 set -euo pipefail
 cd "$(dirname "$0")"
 source_app="${1:-/Applications/LOS-stat.app}"
 from="$source_app/Contents"
-out=target/macos
+out="${2:-target/macos}"
 app="$out/LOS-stat Lab.app"
 to="$app/Contents"
 version="$(awk -F'"' '/^version/ {print $2; exit}' Cargo.toml)"
@@ -87,4 +87,4 @@ codesign --force --sign - "$to/MacOS/los-stat-lab"
 codesign --force --sign - "$app"
 codesign --verify --deep --strict "$app"
 du -sh "$app"
-echo "OK: $PWD/$app"
+echo "OK: $app"

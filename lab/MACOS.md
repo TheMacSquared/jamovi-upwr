@@ -65,3 +65,6 @@ plików .omv się nie zmienia. PDF drukuje WebKit na stronach A4.
 
 Próba PDF i otwierania pliku, po `cargo build --release --example export`:
 `bash proba-macos.command`. Wynik trafia do target/macos/proba.log.
+
+Obraz DMG z gotowej aplikacji: `bash package_macos_dmg.sh [folder z aplikacją]`.
+Plik LOS-stat-Lab-<wersja>-arm64.dmg i suma SHA-256 powstają obok aplikacji.
