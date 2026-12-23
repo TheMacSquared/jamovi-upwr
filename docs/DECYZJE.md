@@ -1628,3 +1628,20 @@ Test natywny macOS po przebudowie latest przeszedł w 5/5 cykli.
 Po 20 s od zakończenia Electrona w każdym cyklu zniknęły PID serwera
 i wszystkich czterech silników. Liczba silników wracała z 5 do 1.
 Istniejąca sesja jUPWR pozostała bez zmian.
+
+### Zadanie techniczne 18: Duże wyniki analiz i zbędne rysowanie wykresów
+- Pliki: `server/jamovi/server/engine.py`,
+  `server/jamovi/tests/test_analysis_lifecycle.py`,
+  `{jANOVA,jEksplor,jTestyT}/jamovi/*.r.yaml`,
+  `{jANOVA,jEksplor,jTestyT}/tests/testthat/test-cache.R`.
+- nanomsg odrzuca komunikat większy niż `RCVMAXSIZE` bez błędu po żadnej
+  stronie, dlatego limit gniazda jest wyłączony, a rozmiar sprawdza serwer
+  (`MAX_RESULTS_SIZE`, 64 MB). Za duży wynik końcowy kończy analizę błędem,
+  za duży wynik częściowy jest pomijany. Silnik R działa dalej bez restartu.
+- Tablica wykresów potrzebuje `clearWith` także w `template`: bez niego Image
+  ma domyślnie `*` i jest rysowany po każdej zmianie. Lista zawiera tylko to,
+  od czego zależy stan wykresu i funkcja rysująca. Nową opcję wpływającą na
+  wykres trzeba do niej dopisać, inaczej zostanie nieaktualny obraz.
+- Świadomie bez zmian: jperm i wykresy bootstrapu w jCI. Przy ziarnie 0 każde
+  przeliczenie losuje nową próbę, więc wykres musi powstać razem z tabelą.
+  jRol jest zamrożony.

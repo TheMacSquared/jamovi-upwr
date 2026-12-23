@@ -5,6 +5,16 @@ Do wersji 1.4.3 dystrybucja nazywała się jUPWR; od 1.5.0 nazywa się LOS-stat
 jamovi (plik `version`). Rejestr modułów i macierz
 zgodności modułów opcjonalnych: [`packaging/MODULES.md`](packaging/MODULES.md).
 
+## Niewydane (linia latest)
+
+- Analizy z dużym wynikiem nie zawieszają się. Dotąd wynik powyżej 4 MB
+  ginął bez komunikatu, na przykład test permutacyjny ze wszystkimi
+  permutacjami dla 20 obserwacji i z wykresem. Teraz granica wynosi 64 MB,
+  a po jej przekroczeniu program pokazuje błąd przy analizie.
+- Testy t, eksploracja zmiennych i ANOVA nie rysują wykresów od nowa po zmianie
+  opcji, która na wykres nie wpływa, na przykład po włączeniu opisu metod
+  lub dodatkowej statystyki (jTestyT 0.4.10, jEksplor 0.1.14, jANOVA 0.5.10).
+
 ## 1.6.0 — 2026-12-22 (linia latest, jamovi 28.17 z poprawkami z 28.18–28.19)
 
 Stan buildów: 2026-12-22 dołączono zmiany Notatnika, karty dokumentów

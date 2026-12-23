@@ -793,3 +793,39 @@ async def test_cancelled_request_still_running_after_grace_interrupts():
     await asyncio.wait_for(task, 2)
     engine._interrupt.assert_awaited_once()
     assert not engine._results_queue._getters
+
+
+@pytest.mark.asyncio
+async def test_too_large_results_end_with_an_error(monkeypatch):
+    monkeypatch.setattr(engine_module, 'MAX_RESULTS_SIZE', 1000)
+    engine = active_engine()
+    engine._interrupt = AsyncMock()
+    engine._recover = AsyncMock()
+    req = request()
+    large = response(req)
+    large.ns, large.name = req.ns, req.name
+    large.results.title = 'x' * 2000
+    messages = [
+        pb.ComsMessage(payload=large.SerializeToString(), status=status).SerializeToString()
+        for status in (pb.IN_PROGRESS, pb.COMPLETE)]
+    abandoned = threading.Event()
+
+    def recv():
+        if len(messages) == 1:
+            abandoned.set()
+        return messages.pop(0)
+
+    stream = ProgressStream()
+    task = asyncio.create_task(engine.run(req, stream))
+    await until(lambda: bool(engine._results_queue._getters))
+    await asyncio.to_thread(engine._run_loop, SimpleNamespace(recv=recv, close=Mock()),
+                            SimpleNamespace(returncode=None), threading.Event(), abandoned)
+    result = await asyncio.wait_for(stream, 2)
+    await task
+    assert result.status == pb.ANALYSIS_ERROR
+    assert (result.name, result.revision) == (req.name, req.revision)
+    assert 'zbyt duże' in result.results.error.message
+    assert len(result.SerializeToString()) < 1000
+    # the worker finished its calculation, so it needs no restart
+    engine._interrupt.assert_not_awaited()
+    engine._recover.assert_not_awaited()
