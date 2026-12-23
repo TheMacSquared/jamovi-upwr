@@ -46,3 +46,18 @@ bez obsługi content-visibility pozostaje standardowe rysowanie wyników.
 Pakiet przygotowano na Windows, więc test wykonania na macOS pozostaje
 do przeprowadzenia.
 
+## Samodzielna aplikacja
+
+Z katalogu lab na Macu z Node.js i Rust
+
+```bash
+(cd ../client && npm ci && npm run build)
+bash package_macos_app.sh /ścieżka/do/LOS-stat.app
+```
+
+Powstaje target/macos/LOS-stat Lab.app z własnym serwerem, Pythonem i R.
+Środowisko pochodzi ze wskazanej aplikacji LOS-stat (domyślnie
+/Applications/LOS-stat.app), po 55-relocate.sh i w tej samej wersji jamovi.
+Skrypt jej nie zmienia. Program uruchomiony przez cargo run nadal korzysta
+z /Applications/LOS-stat.app. Podpis jest lokalny (ad hoc), bez notaryzacji.
+Na macOS nie działa eksport do PDF ani otwieranie plików z Findera.

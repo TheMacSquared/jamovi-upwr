@@ -66,9 +66,20 @@ impl Drop for Server {
     }
 }
 
+/// The Contents folder of our own bundle, when it carries the runtime.
+#[cfg(not(windows))]
+fn bundle() -> Option<PathBuf> {
+    let exe = std::env::current_exe().ok()?.canonicalize().ok()?;
+    let root = exe.parent()?.parent()?;
+    root.join("Resources/env.conf")
+        .is_file()
+        .then(|| root.to_path_buf())
+}
+
 #[cfg(not(windows))]
 fn command() -> io::Result<(Command, std::path::PathBuf)> {
-    let root = Path::new("/Applications/LOS-stat.app/Contents");
+    // Without a bundle (cargo run) the installed LOS-stat supplies the runtime.
+    let root = bundle().unwrap_or_else(|| "/Applications/LOS-stat.app/Contents".into());
     let bin = root.join("MacOS");
     let home = std::env::var_os("HOME").ok_or(io::Error::other("Brak HOME"))?;
     let recovery =
@@ -76,6 +87,9 @@ fn command() -> io::Result<(Command, std::path::PathBuf)> {
     std::fs::create_dir_all(&recovery)?;
     let mut cmd = Command::new(root.join("Resources/jamovi/python/bin/python3"));
     cmd.current_dir(&bin).env_clear().env("HOME", home);
+    if let Some(temp) = std::env::var_os("TMPDIR") {
+        cmd.env("TMPDIR", temp);
+    }
     for line in std::fs::read_to_string(root.join("Resources/env.conf"))?.lines() {
         let Some((key, value)) = line.split_once('=') else {
             continue;
@@ -168,7 +182,10 @@ fn command() -> io::Result<(Command, std::path::PathBuf)> {
 
 // The runtime supplies the platform-specific core, R and generated protobuf.
 fn use_shared_sources(cmd: &mut Command) -> io::Result<()> {
+    #[cfg(windows)]
     let adjacent = std::env::current_exe()?.with_file_name("shared");
+    #[cfg(not(windows))]
+    let adjacent = bundle().unwrap_or_default().join("Resources/shared");
     let shared = if adjacent.is_dir() {
         adjacent
     } else {
