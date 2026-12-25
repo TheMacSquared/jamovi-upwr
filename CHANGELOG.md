@@ -7,6 +7,11 @@ zgodności modułów opcjonalnych: [`packaging/MODULES.md`](packaging/MODULES.md
 
 ## Niewydane (linia latest)
 
+- Analizy można umieszczać między blokami tekstu. W Notatniku **Dodaj tekst** dzieli
+  wklejoną treść, na przykład listę zadań, na bloki widoczne w spisie obok analiz.
+  Bloki i analizy przeciąga się lub przesuwa strzałkami, a **Dodaj analizę poniżej**
+  wstawia następną analizę pod wybranym blokiem. Tekst wpisany wcześniej w wynikach
+  można podzielić na bloki.
 - Analizy z dużym wynikiem nie zawieszają się. Dotąd wynik powyżej 4 MB
   ginął bez komunikatu, na przykład test permutacyjny ze wszystkimi
   permutacjami dla 20 obserwacji o czterech miejscach po przecinku

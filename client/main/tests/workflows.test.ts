@@ -2,6 +2,7 @@
 
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { setupWorkflows } from '../workflows';
+import { readFlow } from '../flow';
 
 function analysis(id: number, name: string) {
     const values: Record<string, any> = {};
@@ -19,6 +20,8 @@ function analysis(id: number, name: string) {
 let list: ReturnType<typeof analysis>[];
 let handlers: Record<string, (...args: any[]) => void>;
 let selected: unknown;
+let insertBelow: unknown;
+let arranged: any[];
 let review: { follow: ReturnType<typeof vi.fn>, onPick?: (a: any) => boolean };
 
 const panel = () => document.getElementById('los-workflow')!;
@@ -29,30 +32,36 @@ const action = (text: string) =>
     Array.from(document.querySelectorAll('button')).find(b => b.textContent === text)!;
 
 function write(text: string) {
-    const input = panel().querySelector('textarea')!;
+    const input = panel().querySelector<HTMLTextAreaElement>('.los-toc-add textarea') || panel().querySelector('textarea')!;
     input.value = text;
     input.dispatchEvent(new Event('input'));
 }
 
 beforeEach(() => {
+    Element.prototype.scrollIntoView = vi.fn();
     document.body.innerHTML = '<header><button class="jmv-ribbon-help"></button></header><div id="split"></div>';
     list = ['A', 'B', 'C'].map((name, i) => analysis(i + 1, name));
     handlers = {};
     selected = null;
     const analyses = {
-        movable: () => list,
+        flow: () => readFlow(list as any),
         get: (id: number) => list.find(a => a.id === id),
         on: (names: string, fn: () => void) => names.split(' ').forEach(name => handlers[name] = fn),
     };
     const instance = {
         analyses: () => analyses,
         get: () => selected,
-        set: (_: string, value: unknown) => selected = value,
+        set: (name: string, value: unknown) => name === 'insertBelow' ? insertBelow = value : selected = value,
         on: vi.fn(),
-        moveAnalysis: (id: number, target: number) => {
+        moveItem: (key: string, target: number) => {
+            const id = Number(key.slice(1));
             const from = list.findIndex(a => a.id === id);
             list.splice(target, 0, ...list.splice(from, 1));
             handlers.analysesReordered(id);
+        },
+        arrange: async (change: (items: any[]) => any[]) => {
+            arranged = change(readFlow(list as any));
+            return true;
         },
     };
     const ribbon = { $header: document.querySelector('header'), model: { set: vi.fn() }, addEventListener: vi.fn() };
@@ -166,5 +175,33 @@ describe('notebook table of contents', () => {
         action('Standardowy').click();
         expect(review.onPick!(list[1])).toBe(false);
         expect(panel().querySelector('.los-toc-item')).toBeNull();
+    });
+
+    it('shows blocks of text between the analyses, without numbering them', () => {
+        const note = Object.assign(analysis(9, 'empty'), { ns: 'jmv' });
+        note.setOptions({ 'results//topText': { ops: [{ insert: '1. Zadanie' }, { insert: '\n', attributes: { 'los-block': '1' } }] } });
+        list[0].dependents.push(note as never);
+        handlers.analysisCreated();
+        expect(titles().map(t => t.textContent)).toEqual(['A', '1. Zadanie', 'B', 'C']);
+        titles()[1].click();
+        expect(panel().querySelector('.los-toc-details textarea')).toBeNull();
+        action('Dodaj analizę poniżej').click();
+        expect(insertBelow).toBe('b1');
+        expect(panel().querySelector('.los-toc-item')).toBeNull();
+    });
+
+    it('adds pasted text as blocks and says how many', async () => {
+        action('Dodaj tekst').click();
+        write('1. Raz\n2. Dwa');
+        expect(panel().querySelector('.los-toc-add [role=status]')!.textContent).toMatch(/^Liczba bloków: 2\./);
+        write('1. Raz\n2. Dwa\n\n3. Trzy');
+        expect(panel().querySelector<HTMLInputElement>('.los-toc-check input')!.checked).toBe(false);
+        titles()[1].click();
+        expect(panel().querySelector<HTMLTextAreaElement>('.los-toc-add textarea')!.value).toMatch(/Trzy$/);
+        action('Dodaj do raportu').click();
+        await Promise.resolve();
+        await Promise.resolve();
+        expect(arranged.map(i => i.key)).toEqual(['a1', 'a2', 'a3', 'b1', 'b2']);
+        expect(panel().querySelector('.los-toc-add')).toBeNull();
     });
 });

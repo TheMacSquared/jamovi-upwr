@@ -1526,6 +1526,37 @@ do latest.
 - Pasek ma `focusOnNavigation: false`. Bez tego po wczytaniu w nowym oknie
   przejmował fokus klawiatury od dokumentu.
 
+### Zadanie 43 — Analizy między blokami tekstu (1.6.0)
+- Prośba użytkownika z 2026-12-23: analizy między punktami wklejonej listy, ale
+  mechanizm niezwiązany z listą, tylko z blokami tekstu.
+- `client/main/flow.ts` traktuje raport jako jeden ciąg analiz i bloków. Tekst nadal
+  leży w adnotacjach (nagłówek i pole po każdej analizie), bez zmian w serwerze
+  i formacie `.omv`. Bloki wyróżnia format akapitu `los-block`
+  (`client/common/textblocks.ts`); nie zmieniać nazwy, bo jest zapisana w plikach.
+- Akapity bez oznaczenia bezpośrednio pod analizą to jej komentarz i przesuwają się
+  z nią. Nieoznaczone akapity pod blokiem należą do bloku.
+- Wszystkie zmiany układu idą przez `Instance.arrange` (kolejka): najpierw
+  `AnalysisRequest.MOVE`, potem teksty adnotacji. Jeśli trwa pisanie w wynikach,
+  operacja czeka na zapis pola, żeby nie zdublować ani nie zgubić tekstu.
+- „Dodaj analizę poniżej” ustawia `insertBelow` dla jednej następnej analizy. Trafia
+  ona na miejsce, gdy serwer utworzy jej adnotację. Bez wyboru analiza jest na końcu.
+- Podział listy zamienia numery na tekst, bo numeracja zaczynałaby się od nowa.
+- Lab ma osobny serwer: po przeniesieniu sprawdzić tam obsługę `MOVE`.
+
+### Zadanie 44 — Źródła zbioru znikają z bibliografii (OTWARTE)
+- Zauważone 2026-12-25 w podglądzie gałęzi `bloki-tekstu`. Po zapisaniu Pingwinów
+  z Biblioteki jako `.omv` i ponownym otwarciu w bibliografii brakuje dwóch źródeł
+  zbioru: Gorman i in. 2014 oraz Horst i in. 2022.
+- Przyczyna i moment powstania niezbadane. Punkt wyjścia: `_updateDatasetRefs`
+  w `client/main/resultspanel.ts` i `findDataset` w `client/main/datasetdocs`.
+- Oczekiwane: źródła zbioru z Biblioteki zostają po zapisie i otwarciu pliku.
+
+### Zadanie 45 — Ucięta etykieta osi na histogramie (OTWARTE)
+- Zauważone 2026-12-25 w podglądzie: histogram masy ciała według gatunku
+  (Pingwiny) ma uciętą przy prawej krawędzi ostatnią etykietę osi, „6500”.
+- Przyczyna i moment powstania niezbadane.
+- Oczekiwane: cała etykieta mieści się na wykresie, także w eksporcie.
+
 ## Zadania techniczne
 
 ### Zadanie techniczne 8: Niezawodność obsługi analiz po merge 28.17
@@ -1932,3 +1963,10 @@ test_analysis_lifecycle.py: 49 testów przeszło, 1 pominięty. Nie przechodzi
 test_start_failure_after_spawn_cleans_process, bo podstawia uruchamianie
 procesu używane tylko poza Windows. Limitu 64 MB nie sprawdzano na żywo.
 Instalator 0.1.0 powstał wcześniej i tych zmian nie ma.
+
+### Zadanie Lab 52 — analizy między blokami tekstu w Lab (2026-12-25)
+
+Do Lab dołączono main 1d2575c7 (zadanie 43). Zmienia się tylko klient.
+Serwer Lab ma już przenoszenie analiz (`MOVE`) i pole `analysisOrder`,
+dlatego katalogu runtime nie trzeba odświeżać. Wystarczy zbudować klienta,
+przygotować shared i skompilować Lab.
