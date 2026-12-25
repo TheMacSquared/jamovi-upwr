@@ -8,6 +8,7 @@ import { IPreformatted } from './hydrate';
 import { IText } from './hydrate';
 import { ITextChunk } from './hydrate';
 import { html2Chunks } from './hydrate';
+import { ITextImage, parseDataUrl, VIEW_TEXT_WIDTH } from './hydrate';
 import { IReference } from '../references';
 
 export interface ILatexifyOptions {
@@ -631,11 +632,22 @@ function formatHTML(html: string): string {
     return html2Chunks(html).map(formatAttr).join('');
 }
 
-function formatAttr(chunk: ITextChunk): string {
-    // the bundle's figures are written by the server, which only has those of
-    // the analyses, so an image within text is marked instead
-    if (chunk.image)
+// an image within text. its data stands in for the file name, and the server
+// moves it to a file of its own (see server/utils/latexify.py). its width is
+// relative to the text, as in the results view
+function formatImage(image: ITextImage, link?: string): string {
+    const file = parseDataUrl(image.src);
+    if (file === null || file.type === 'gif' || ! image.width)
         return '\\textit{[Image]}';
+    const width = Math.min(1, Math.round(image.width / VIEW_TEXT_WIDTH * 100) / 100);
+    const output = '\\includegraphics[width=' + width + '\\linewidth,height=0.8\\textheight,keepaspectratio]{${' +
+        image.src.replace(/^data:image\/jpg;/i, 'data:image/jpeg;').replace(/^[^,]*/, (type) => type.toLowerCase()) + '}}';
+    return link ? '\\href{' + link + '}{' + output + '}' : output;
+}
+
+function formatAttr(chunk: ITextChunk): string {
+    if (chunk.image)
+        return formatImage(chunk.image, chunk.attributes?.link);
 
     let output = chunk.content;
     if (!hasAttr(chunk, 'formula')) {

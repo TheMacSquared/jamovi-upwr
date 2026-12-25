@@ -1561,7 +1561,7 @@ do latest.
 - Prośba Maćka 2026-12-25: zrzuty wklejane do wyników były przycinane, bez
   możliwości zmiany rozmiaru.
 - Pliki: `client/resultsview/annotation.ts` (`ImageResizer`), `annotation.css`,
-  `main.ts`, `test/resize.test.ts`. Serwer i format .omv bez zmian.
+  `main.ts`, `test/resize.test.ts`. Format .omv bez zmian.
 - Obraz szerszy od tekstu jest zmniejszany w CSS (`max-width: 100%`), także
   w starszych plikach. Mniejszych nie powiększamy, żeby się nie rozmywały.
 - Kliknięcie obrazu pokazuje uchwyt w rogu. W treści zapisywana jest tylko
@@ -1578,8 +1578,11 @@ do latest.
 - PDF drukuje powłoka programu (Electron lub Tauri w Lab). W przeglądarce nikt nie
   odpowiadał na żądanie serwera i eksport czekał bez końca, także bez obrazów.
   `printsToPdf` w `client/main/host.ts` pokazuje tam komunikat zamiast czekać.
-- LaTeX i Markdown mają w miejscu obrazu napis `[Image]`: pliki do paczki LaTeX
-  dokłada serwer (`server/jamovi/server/utils/latexify.py`), którego nie zmieniano.
+- LaTeX (zmiana serwera na polecenie Maćka 2026-12-25): klient wpisuje dane obrazu
+  w `\includegraphics`, a `server/jamovi/server/utils/latexify.py` zapisuje je
+  w paczce jako `image_N.png` lub `.jpg`. Test: `server/jamovi/tests/test_latexify.py`.
+  Lab bierze ten plik z LOS-stat, z którego jest budowany, a nie ze swojej gałęzi.
+- Markdown (schowek jako zwykły tekst) ma w miejscu obrazu napis `[Image]`.
 
 ## Zadania techniczne
 

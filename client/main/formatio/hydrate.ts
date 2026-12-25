@@ -334,7 +334,7 @@ function createImageChunk(src: string, attributes?: { [name: string]: any }): IT
 
 // the width of the text in the results view, which an image without a width
 // of its own doesn't exceed (cf. resultsview/annotation.css)
-const VIEW_TEXT_WIDTH = 580;
+export const VIEW_TEXT_WIDTH = 580;
 
 // the size an image has in the results view
 export function textImageSize(image: ITextImage, naturalWidth: number, naturalHeight: number): { width: number, height: number } {
@@ -344,25 +344,25 @@ export function textImageSize(image: ITextImage, naturalWidth: number, naturalHe
 
 // fills in the size of the images in an element's text, and makes each a data
 // url of a type every document format takes. one which can't be loaded is
-// left as it is
-export async function measureTextImages(element: IElement | null): Promise<void> {
+// left as it is. LaTeX doesn't take gifs, so there they're converted too
+export async function measureTextImages(element: IElement | null, gifs: boolean = true): Promise<void> {
     if (element === null)
         return;
     if (element.type === 'group') {
         for (const item of element.items)
-            await measureTextImages(item);
+            await measureTextImages(item, gifs);
     }
     else if (element.type === 'text') {
         for (const paragraph of element.paragraphs) {
             for (const { image } of paragraph.chunks) {
                 if (image)
-                    await measureTextImage(image);
+                    await measureTextImage(image, gifs);
             }
         }
     }
 }
 
-async function measureTextImage(image: ITextImage): Promise<void> {
+async function measureTextImage(image: ITextImage, gifs: boolean): Promise<void> {
     try {
         const loaded = new Image();
         loaded.crossOrigin = 'anonymous';
@@ -370,7 +370,8 @@ async function measureTextImage(image: ITextImage): Promise<void> {
         await loaded.decode();
         if ( ! loaded.naturalWidth || ! loaded.naturalHeight)
             return;
-        if (parseDataUrl(image.src) === null) {
+        const file = parseDataUrl(image.src);
+        if (file === null || file.type === 'gif' && ! gifs) {
             const canvas = document.createElement('canvas');
             canvas.width = loaded.naturalWidth;
             canvas.height = loaded.naturalHeight;

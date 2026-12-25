@@ -1048,8 +1048,10 @@ class ResultsPanel extends EventDistributor {
         }
     }
 
-    getAsLatex() {
+    async getAsLatex(): Promise<string> {
         const { items, references } = this._hydrateAll();
+        for (const item of items)
+            await measureTextImages(item.element, false);
         const fragments = items
             .map(({ element }) => latexify(element))
             .filter(latex => latex !== null && latex !== '');
