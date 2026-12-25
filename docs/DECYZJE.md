@@ -2068,3 +2068,9 @@ Dołączono main do d901bba (zadanie techniczne 23). Zmiana dotyczy tylko klient
 (`client/main/splitpanel.ts`), runtime bez zmian. Usterka występowała też w Lab
 na Windows. Do sprawdzenia w oknie Lab: wąskie okno z opcjami analizy,
 potem powiększenie bez ruszania separatora.
+
+Windows x64 (41749068): testy klienta 498/498, Rust 15/15, test_shared.py 5/5.
+W zbudowanym Lab okno 950 px z nową ANOVA dwukrotnie powiększono do 1850 px:
+arkusz pojawiał się od razu, z wartościami w komórkach. Nie sprawdzano
+przeciągania krawędzi myszą ani maksymalizacji. Na macOS nie budowano.
+Wersja Lab podniesiona potem do 0.2.0; instalatory 0.1.0 tej zmiany nie mają.
