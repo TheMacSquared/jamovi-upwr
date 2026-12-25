@@ -139,12 +139,21 @@ https://github.com/quilljs/quill/issues/1157
     color: #333333;
 }
 
-/* LOS-stat: pasted images never exceed the width of the text, and keep their
-   proportions whatever size they were pasted with */
+/* LOS-stat: pasted images don't exceed the width of the text, unless widened
+   by hand, and always keep their proportions */
 .jmv-annotation .ql-editor img {
     max-width: 100%;
     height: auto;
     cursor: pointer;
+}
+
+.jmv-annotation .ql-editor img[width] {
+    max-width: none;
+}
+
+/* quill's own is a scrolling box, which cuts off images wider than the text */
+.jmv-annotation .ql-editor:has(img) {
+    overflow: visible;
 }
 
 /* the frame marks the selected image, so its content can stay readable */

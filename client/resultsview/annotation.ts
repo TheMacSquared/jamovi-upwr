@@ -76,13 +76,14 @@ Quill.register(FormulaBlot, true);
 Quill.register(new Parchment.Attributor.Class(BLOCK_FORMAT, 'ql-' + BLOCK_FORMAT, { scope: Parchment.Scope.BLOCK }), true);
 
 const MIN_IMAGE_WIDTH = 40;
+const MAX_IMAGE_WIDTH = 2000;  // as for the plots
 const IMAGE_KEY_STEP = 10;
 
 // LOS-stat: the frame around the image clicked in an annotation, with a handle
 // for changing its width. Only the width is stored, as quill's own image
 // format, so the proportions are always kept and older versions can read it;
 // an image without a width takes its natural size, up to that of the text
-// (see annotation.css).
+// (see annotation.css). An image given a width can be wider than the text.
 class ImageResizer {
 
     image: HTMLImageElement | null = null;
@@ -130,6 +131,7 @@ class ImageResizer {
             return;
         this.observer.disconnect();
         this.image.style.width = '';
+        this.image.style.maxWidth = '';
         this.image = null;
         this.frame.remove();
     }
@@ -142,20 +144,30 @@ class ImageResizer {
         return this.image.closest('p, li, h1, h2, h3, h4, h5, h6, blockquote') ?? this.editor.root;
     }
 
-    maxWidth(): number {
+    textWidth(): number {
         const block = this.block();
         const style = getComputedStyle(block);
         return Math.floor(block.clientWidth - (parseFloat(style.paddingLeft) || 0) - (parseFloat(style.paddingRight) || 0));
     }
 
-    // the image grows away from the side it's aligned to, so that's where the
-    // handle is; a centred one grows to both sides at once
-    growth(): number {
+    maxWidth(): number {
+        // right-to-left text would push the image out past the left edge of
+        // the results, where it can't be scrolled to
+        if (getComputedStyle(this.block()).direction === 'rtl')
+            return this.textWidth();
+        return MAX_IMAGE_WIDTH;
+    }
+
+    // where the handle is: the image grows away from the side it's aligned to,
+    // but once as wide as the text, only to the right, whatever its alignment
+    side(): 'left' | 'right' | 'centre' {
         const { textAlign, direction } = getComputedStyle(this.block());
+        const rtl = direction === 'rtl';
+        if ( ! rtl && Math.round(this.image.getBoundingClientRect().width) >= this.textWidth())
+            return textAlign === 'center' ? 'centre' : 'right';
         if (textAlign === 'center')
-            return 2;
-        const atRight = textAlign === 'right' || textAlign === (direction === 'rtl' ? 'start' : 'end');
-        return atRight ? -1 : 1;
+            return 'centre';
+        return textAlign === 'right' || textAlign === (rtl ? 'start' : 'end') ? 'left' : 'right';
     }
 
     place() {
@@ -171,8 +183,9 @@ class ImageResizer {
         this.frame.style.top = `${ image.top - container.top }px`;
         this.frame.style.width = `${ image.width }px`;
         this.frame.style.height = `${ image.height }px`;
-        this.frame.classList.toggle('at-left', this.growth() < 0);
+        this.frame.classList.toggle('at-left', this.side() === 'left');
         this.size.textContent = `${ Math.round(image.width) } × ${ Math.round(image.height) }`;
+        this.container.dispatchEvent(new CustomEvent('annotation-image-resized', { bubbles: true }));
     }
 
     clamp(width: number): number {
@@ -201,15 +214,25 @@ class ImageResizer {
         const image = this.image;
         const startX = event.clientX;
         const startWidth = image.getBoundingClientRect().width;
-        const growth = this.growth();
+        const side = this.side();
+        const text = this.textWidth();
+        // a centred image grows to both sides until it's as wide as the text
+        const edge = side === 'centre' && startWidth < text ? (startWidth + text) / 2 : startWidth;
+        const widthAt = (x: number) => {
+            if (side === 'centre')
+                return x < text ? 2 * x - text : x;
+            return side === 'left' ? Math.min(x, text) : x;
+        };
         let width: number | null = null;
 
         const move = (event: PointerEvent) => {
             if (this.image !== image || event.clientX === startX && width === null)
                 return;
-            width = this.clamp(startWidth + (event.clientX - startX) * growth);
+            width = this.clamp(widthAt(edge + (event.clientX - startX) * (side === 'left' ? -1 : 1)));
             image.style.width = `${ width }px`;
+            image.style.maxWidth = 'none';
             this.place();
+            this.frame.classList.toggle('at-left', side === 'left');
         };
         const end = (event: PointerEvent) => {
             this.handle.removeEventListener('pointermove', move);
@@ -219,6 +242,7 @@ class ImageResizer {
             if (this.image !== image)
                 return;
             image.style.width = '';
+            image.style.maxWidth = '';
             if (width !== null && event.type === 'pointerup')
                 this.setWidth(width);
             this.place();
@@ -380,6 +404,20 @@ class Annotation extends HTMLElement implements IAnnotation {
 
         this.ql_editor = this.querySelector('.ql-editor');
         this.imageResizer = new ImageResizer(this.editor, this._editor);
+        this.editor.clipboard.addMatcher('IMG', (node: HTMLElement, delta) => {
+            // a size brought along from elsewhere mustn't exceed the text:
+            // that's only for images widened here
+            const width = node.getAttribute('width') ?? '';
+            if ( ! /^\d+(px)?$/.test(width) || parseInt(width) > this.ql_editor.clientWidth) {
+                for (const op of delta.ops) {
+                    if (op.attributes) {
+                        delete op.attributes.width;
+                        delete op.attributes.height;
+                    }
+                }
+            }
+            return delta;
+        });
         this.ql_editor.setAttribute('tabindex', '-1');
         this.ql_editor.setAttribute('role', 'document');
         this.ql_editor.setAttribute('aria-label', `${_('Annotation')}`);

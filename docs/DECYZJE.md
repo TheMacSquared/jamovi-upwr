@@ -1561,11 +1561,15 @@ do latest.
 - Prośba Maćka 2026-12-25: zrzuty wklejane do wyników były przycinane, bez
   możliwości zmiany rozmiaru.
 - Pliki: `client/resultsview/annotation.ts` (`ImageResizer`), `annotation.css`,
-  `test/resize.test.ts`. Serwer i format .omv bez zmian.
+  `main.ts`, `test/resize.test.ts`. Serwer i format .omv bez zmian.
 - Obraz szerszy od tekstu jest zmniejszany w CSS (`max-width: 100%`), także
   w starszych plikach. Mniejszych nie powiększamy, żeby się nie rozmywały.
 - Kliknięcie obrazu pokazuje uchwyt w rogu. W treści zapisywana jest tylko
   szerokość (atrybut `width` Quilla), więc proporcje są zawsze zachowane.
+  Obraz z zapisaną szerokością może być szerszy od tekstu (do 2000 px, prośba
+  Maćka 2026-12-25); ramka wyników rozszerza się wtedy jak przy szerokim wykresie
+  (`_reallyNotifyResize` w `main.ts`). Szerokość większa od tekstu, przyniesiona
+  ze schowka, jest pomijana, więc po wytnij–wklej taki obraz wraca do dopasowania.
   Dwukrotne kliknięcie uchwytu usuwa ją, Ctrl+strzałki zmieniają ją o 10 px.
 - Zauważone przy okazji, OTWARTE: obrazy z tekstu są pomijane w eksporcie
   i kopiowaniu, bo `delta2Paragraphs` w `client/main/formatio/hydrate.ts`

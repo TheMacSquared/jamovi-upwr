@@ -252,18 +252,19 @@ describe('images in annotations', () => {
         ] });
         const image = annotation.querySelector<HTMLImageElement>('.ql-editor img')!;
         const resizer = annotation.imageResizer;
-        vi.spyOn(resizer, 'maxWidth').mockReturnValue(580);
         const stored = () => annotation.getContents().ops.find(op => op.insert.image)!.attributes;
         return { annotation, image, resizer, stored };
     }
 
-    it('stores only the width, within the width of the text', async () => {
+    it('stores only the width, which can exceed that of the text', async () => {
         const { image, resizer, stored } = await annotate({ width: '900', height: '450' });
         resizer.select(image);
         resizer.setWidth(300);
         expect(stored()).toEqual({ width: '300' });
+        resizer.setWidth(900);
+        expect(stored()).toEqual({ width: '900' });
         resizer.setWidth(5000);
-        expect(stored()).toEqual({ width: '580' });
+        expect(stored()).toEqual({ width: '2000' });
         resizer.setWidth(-20);
         expect(stored()).toEqual({ width: '40' });
     });
@@ -277,6 +278,16 @@ describe('images in annotations', () => {
         expect(stored()).toEqual({ width: '300' });
         resizer.setWidth(null);
         expect(stored()).toBeUndefined();
+    });
+
+    it('leaves out a pasted size wider than the text', async () => {
+        const { annotation } = await annotate();
+        vi.spyOn(annotation.ql_editor, 'clientWidth', 'get').mockReturnValue(580);
+        const pasted = (size: string) => annotation.editor.clipboard
+            .convert(`<p><img src="${ picture }" ${ size }></p>`).ops.find(op => op.insert.image)!.attributes ?? {};
+        expect(pasted('width="1400" height="700"')).toEqual({});
+        expect(pasted('width="100%"')).toEqual({});
+        expect(pasted('width="300"')).toEqual({ width: '300' });
     });
 
     it('drops the frame when the image goes', async () => {
