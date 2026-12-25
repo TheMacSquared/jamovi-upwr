@@ -54,6 +54,13 @@ pytanie Autorecenzji o niezależność pomiarów w ANOVA.
   wczytują edytor dopiero po najechaniu, kliknięciu lub włączeniu edycji.
 - Analizy z dużymi tabelami szybciej reagują na zmianę opcji, na przykład
   macierz korelacji 10 zmiennych o około 0,3 s w pomiarze (jmvcore 28.3.7).
+- Źródła zbioru z Biblioteki zostają w bibliografii po zapisaniu pliku i ponownym
+  otwarciu, także w plikach zapisanych wcześniej. Program rozpoznaje zbiór po
+  zmiennych, więc działa to również po zmianie ich nazw.
+- Ostatnia etykieta osi na wykresach nie jest ucinana przy prawej krawędzi
+  (jmvcore 28.3.8).
+- Pusta notatka pod analizą przyjmuje tekst od pierwszego kliknięcia. Dotąd
+  kliknięcie bywało gubione, gdy notatka dopiero się otwierała.
 - Zrzuty ekranu i inne obrazy wklejone do tekstu w wynikach mieszczą się w szerokości
   bloku zamiast być przycinane. Po kliknięciu obrazu można zmienić jego rozmiar, ciągnąc
   uchwyt w rogu, także ponad szerokość bloku; dwukrotne kliknięcie uchwytu przywraca

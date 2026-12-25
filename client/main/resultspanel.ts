@@ -56,7 +56,10 @@ interface AnalysisResource {
     isEmpty: boolean,
     hasTitle: boolean,
     sized: boolean,
-    mountNote?: () => Promise<void>
+    mountNote?: () => Promise<void>,
+    // resolves once the editor of a blank note is on display, and so can be clicked
+    noteShown?: Promise<void>,
+    noteSized?: () => void
 }
 
 class ResultsPanel extends EventDistributor {
@@ -286,6 +289,7 @@ class ResultsPanel extends EventDistributor {
             src: `${ this.iframeUrl }${ this.model.instanceId() }/${ analysis.id }/`,
             class: 'analysis',
             sandbox: 'allow-scripts allow-same-origin',
+            allow: 'focus-without-user-activation',
             scrolling: 'no',
             style: 'border: 0 ; height : 0 ;'
         });
@@ -328,6 +332,7 @@ class ResultsPanel extends EventDistributor {
             $container.style.height = '24px';
             $container.style.width = '100%';
             resources.sized = true;
+            resources.noteShown = new Promise(resolve => resources.noteSized = resolve);
             let pending: Promise<void>;
             resources.mountNote = () => {
                 if (!pending) {
@@ -368,10 +373,15 @@ class ResultsPanel extends EventDistributor {
                 $container.setAttribute('tabindex', '0');
         }
         else {
+            let waiting = false;
             $cover.addEventListener('click', async event => {
                 const { offsetX, offsetY } = event;
-                if (resources.mountNote)
-                    await resources.mountNote();
+                // a double click must not select the note and deselect it again
+                if (waiting)
+                    return;
+                waiting = true;
+                await this._noteReady(resources);
+                waiting = false;
                 if (!iframe.isConnected)
                     return;
                 this._resultsClicked(event, analysis);
@@ -538,6 +548,12 @@ class ResultsPanel extends EventDistributor {
         }
     }
 
+    // A click sent any earlier would find nothing in the frame, and be lost.
+    private async _noteReady(resources: AnalysisResource) {
+        await resources.mountNote?.();
+        await resources.noteShown;
+    }
+
     // A blank spacer gets its editor once it holds text.
     private _mountUsedNote(resources: AnalysisResource) {
         if (resources.mountNote && Object.keys(resources.analysis.options.getValues()).length)
@@ -700,8 +716,7 @@ class ResultsPanel extends EventDistributor {
         let selected = this.model.attributes.selectedAnalysis;
         if ((selected === null && analysis !== null) || selected === analysis) {
             let resources = this.resources[analysis.id];
-            if (resources.mountNote)
-                await resources.mountNote();
+            await this._noteReady(resources);
             let iframe = resources.iframe;
             if (!iframe.isConnected)
                 return;
@@ -828,6 +843,7 @@ class ResultsPanel extends EventDistributor {
                     $container.style.height = `${height}px`;
 
                     resources.sized = true;
+                    resources.noteSized?.();
                     // Keep measured dimensions even when WebKit skips painting.
                     if (CSS.supports('content-visibility', 'auto'))
                         $container.style.setProperty('content-visibility', 'auto');

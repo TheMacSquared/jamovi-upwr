@@ -516,7 +516,9 @@ buildJupwrTheme <- function(variant, base_size, scale, palette) {
                                                  margin=ggplot2::margin(t=base_size)),
             plot.title.position = 'plot',
             plot.caption.position = 'plot',
-            plot.margin = ggplot2::margin(half, half, half, half),
+            # wider on the right: half of the last x axis label can stick out
+            # past the panel (5 digits of the mono font fit even at the very edge)
+            plot.margin = ggplot2::margin(half, base_size * 1.5, half, half),
             legend.position = 'top',
             legend.justification = 'left',
             legend.title = ggplot2::element_text(colour=v$ink_soft, size=ggplot2::rel(small)),
