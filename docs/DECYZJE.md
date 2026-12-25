@@ -2046,3 +2046,8 @@ Później dołączono z main poprawkę układu dużych obrazów w LaTeX.
 Do Lab dołączono main 84ddfb29 (zadania 44 i 45, zadanie techniczne 22).
 Dwie poprawki są w kliencie. Etykieta osi wymaga jmvcore 28.3.8 w runtime,
 którego nie odświeża `prepare_shared.py` (zob. lab/WINDOWS.md).
+
+Windows x64 (9e1c5b6c): jmvcore 28.3.8 w runtime, testy klienta 496/496,
+Rust 15/15, test_shared.py 5/5. W oknie Lab sprawdzono źródła Pingwinów po
+ponownym otwarciu .omv, etykietę „6500” i pisanie po jednym kliknięciu notatki.
+Nie sprawdzano eksportu wykresu ani instalatora. Na macOS nie budowano.

@@ -396,7 +396,7 @@ wskazane dla niego w spisie. Nowe zadania i zmiany statusu wpisuj w
 | Lab 51 | Zmiany z main po 1.6.0 w Lab | lab/, klient, serwer, moduły | zrobione na Windows, macOS otwarte |
 | Lab 52 | Analizy między blokami tekstu w Lab | klient | zrobione na Windows, macOS otwarte |
 | Lab 53 | Obrazy w tekście wyników w Lab | klient, lab/prepare_shared.py | zrobione na Windows, macOS otwarte |
-| Lab 54 | Bibliografia, etykieta osi i pusta notatka w Lab | klient, runtime (jmvcore) | OTWARTE: próba na Windows i macOS |
+| Lab 54 | Bibliografia, etykieta osi i pusta notatka w Lab | klient, runtime (jmvcore) | zrobione na Windows, macOS otwarte |
 
 ### Spis zadań technicznych
 

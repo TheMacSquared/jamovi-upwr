@@ -24,7 +24,7 @@ Resources/server/jamovi/server, bez formatio/__init__.py, który build zmienia,
 i uruchom na tym katalogu python -m compileall. jmvcore i moduły zbuduj
 poleceniami z kroków 4c i 4d w packaging/scripts/windows/build.ps1, podając
 Resources/modules jako cel. Potem przywróć jamovi/0000.yaml modułów i usuń
-utworzone R/00jmv.R. Obecny runtime odświeżono tak do main 87398c5a.
+utworzone R/00jmv.R. Obecny runtime odświeżono tak do main 84ddfb29.
 
 ## Kontrola działania
 
