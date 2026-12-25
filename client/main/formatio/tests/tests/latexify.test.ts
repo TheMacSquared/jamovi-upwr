@@ -37,3 +37,9 @@ describe('latexify tables', () => {
         expect(tex).toContain('$^{a}$~specific');
     });
 });
+
+describe('latexify images within text', () => {
+    it('marks the image, which the bundle cannot include', () => {
+        expect(latexify({ type: 'text', paragraphs: [ { chunks: [ { content: 'before ' }, { content: '', image: { src: 'data:image/png;base64,AAAA', width: 300, height: 150 } } ] } ] })).toContain('before \\textit{[Image]}');
+    });
+});

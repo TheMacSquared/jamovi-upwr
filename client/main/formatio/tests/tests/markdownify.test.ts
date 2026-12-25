@@ -204,3 +204,9 @@ describe('createDoc', () => {
         expect(md).not.toContain('[2]');
     });
 });
+
+describe('markdownify images within text', () => {
+    it('marks the image, rather than including its data', () => {
+        expect(markdownify({ type: 'text', paragraphs: [ { chunks: [ { content: 'before ' }, { content: '', image: { src: 'data:image/png;base64,AAAA', width: 300, height: 150 } } ] } ] })).toBe('before *[Image]*');
+    });
+});

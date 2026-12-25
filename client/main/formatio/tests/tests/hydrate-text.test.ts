@@ -2,7 +2,7 @@
 
 import { describe, it, expect } from 'vitest';
 
-import { hydrate, IText, IGroup, ITable, IVerbatimHtml } from '../../hydrate';
+import { hydrate, textImageSize, IText, IGroup, ITable, IVerbatimHtml } from '../../hydrate';
 
 // an annotation (a quill delta) is hydrated as the text above an element;
 // an empty group is the simplest thing to hang one off
@@ -193,5 +193,32 @@ describe('hydration of html tables', () => {
         const content = '<table class="gt_table"><tr><td style="color:red">x</td></tr></table>';
         const raw = hydrate({ name: 'h', visible: 0, html: { content } }, { verbatimHtml: true }) as IVerbatimHtml;
         expect(raw).toEqual({ type: 'html', content });
+    });
+});
+
+describe('images within annotations', () => {
+
+    it('keeps an image in its place, with the width given by hand', () => {
+        const text = fromDelta([
+            { insert: 'before ' },
+            { insert: { image: 'data:image/png;base64,AAAA' }, attributes: { width: '300', height: '20', alt: 'x' } },
+            { insert: ' after\n' },
+            { insert: { image: 'data:image/png;base64,BBBB' } },
+            { insert: '\n', attributes: { align: 'center' } },
+        ]);
+        expect(text.paragraphs).toEqual([
+            { chunks: [
+                { content: 'before ' },
+                { content: '', image: { src: 'data:image/png;base64,AAAA', width: 300 } },
+                { content: ' after' },
+            ] },
+            { chunks: [ { content: '', image: { src: 'data:image/png;base64,BBBB' } } ], attributes: { align: 'center' } },
+        ]);
+    });
+
+    it('sizes an image as the results view does', () => {
+        expect(textImageSize({ src: '' }, 1400, 700)).toEqual({ width: 580, height: 290 });
+        expect(textImageSize({ src: '' }, 200, 100)).toEqual({ width: 200, height: 100 });
+        expect(textImageSize({ src: '', width: 900 }, 1400, 700)).toEqual({ width: 900, height: 450 });
     });
 });

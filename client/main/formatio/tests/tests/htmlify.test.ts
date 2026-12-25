@@ -364,3 +364,13 @@ describe('createDoc', () => {
         expect(doc.querySelector('table + p')!.textContent).toBe('[jamovi]');
     });
 });
+
+describe('htmlify images within text', () => {
+    it('keeps the image in its line, at its size', () => {
+        const doc = new DOMParser().parseFromString(htmlify({ type: 'text', paragraphs: [ { chunks: [ { content: 'before ' }, { content: '', image: { src: 'data:image/png;base64,AAAA', width: 300, height: 150 } } ] } ] }), 'text/html');
+        const img = doc.querySelector('p > img') as HTMLImageElement;
+        expect(img.getAttribute('src')).toBe('data:image/png;base64,AAAA');
+        expect([ img.getAttribute('width'), img.getAttribute('height') ]).toEqual([ '300', '150' ]);
+        expect(img.style.display).toBe('inline-block');
+    });
+});

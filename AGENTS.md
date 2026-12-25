@@ -382,7 +382,7 @@ wskazane dla niego w spisie. Nowe zadania i zmiany statusu wpisuj w
 | 43 | Analizy między blokami tekstu | klient | zrobione w 1.6.0 |
 | 44 | Źródła zbioru znikają z bibliografii po ponownym otwarciu pliku | klient | OTWARTE: do zbadania |
 | 45 | Ucięta ostatnia etykieta osi na histogramie | do ustalenia | OTWARTE: do zbadania |
-| 46 | Rozmiar obrazów wklejonych do tekstu | klient | zrobione; OTWARTE: obrazy z tekstu w eksporcie |
+| 46 | Rozmiar obrazów wklejonych do tekstu | klient | zrobione (LaTeX: bez obrazów z tekstu) |
 
 ### Spis zadań technicznych
 

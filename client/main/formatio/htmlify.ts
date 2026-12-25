@@ -4,7 +4,7 @@
 // is styled inline, as that's all which survives a paste into word, gmail,
 // etc. the structure mirrors docxify.ts, so the two agree on what's produced
 
-import { IElement, ITable, IRow, ICell, IImage, IPreformatted, IText, IVerbatimHtml, ITextChunk } from './hydrate';
+import { IElement, ITable, IRow, ICell, IImage, IPreformatted, IText, IVerbatimHtml, ITextChunk, ITextImage } from './hydrate';
 import { html2Chunks } from './hydrate';
 import { IReference } from '../references';
 import { referenceAsHTML } from '../references';
@@ -529,11 +529,25 @@ function alignment(align: string): string {
     return align;
 }
 
+// an image within text. it stays in its line, so it's aligned with it
+function textImage(image: ITextImage): HTMLElement {
+    const img = document.createElement('img');
+    if (image.width)
+        img.width = image.width;
+    if (image.height)
+        img.height = image.height;
+    img.style.display = 'inline-block';
+    img.style.maxWidth = '100%';
+    img.style.height = 'auto';
+    img.src = image.src;
+    return img;
+}
+
 // chunks as nodes, each wrapped in the elements for its formatting
 function chunkNodes(chunks: Array<ITextChunk>): Array<Node> {
     return chunks.map((chunk) => {
         const attrs = chunk.attributes || {};
-        let node: Node = document.createTextNode(chunk.content);
+        let node: Node = chunk.image ? textImage(chunk.image) : document.createTextNode(chunk.content);
 
         // wraps the node so far; innermost first
         const wrap = (tag: string, style?: (el: HTMLElement) => void) => {

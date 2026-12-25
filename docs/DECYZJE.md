@@ -1571,9 +1571,12 @@ do latest.
   (`_reallyNotifyResize` w `main.ts`). Szerokość większa od tekstu, przyniesiona
   ze schowka, jest pomijana, więc po wytnij–wklej taki obraz wraca do dopasowania.
   Dwukrotne kliknięcie uchwytu usuwa ją, Ctrl+strzałki zmieniają ją o 10 px.
-- Zauważone przy okazji, OTWARTE: obrazy z tekstu są pomijane w eksporcie
-  i kopiowaniu, bo `delta2Paragraphs` w `client/main/formatio/hydrate.ts`
-  przepuszcza tylko tekst i wzory.
+- Eksport i kopiowanie (decyzja Maćka 2026-12-25): `hydrate.ts` przenosi obraz jako
+  `ITextChunk.image`, a `measureTextImages` przed zapisem ustala rozmiar i zamienia
+  nietypowe formaty na PNG. W Wordzie i ODT przelicznik jest taki jak dla wykresów,
+  a obraz szerszy od strony jest do niej zmniejszany.
+- LaTeX i Markdown mają w miejscu obrazu napis `[Image]`: pliki do paczki LaTeX
+  dokłada serwer (`server/jamovi/server/utils/latexify.py`), którego nie zmieniano.
 
 ## Zadania techniczne
 

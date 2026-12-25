@@ -12,6 +12,10 @@ zgodności modułów opcjonalnych: [`packaging/MODULES.md`](packaging/MODULES.md
   uchwyt w rogu, także ponad szerokość bloku; dwukrotne kliknięcie uchwytu przywraca
   dopasowanie automatyczne.
   Zrzuty w plikach zapisanych wcześniej też mieszczą się w bloku.
+- Obrazy wklejone do tekstu trafiają do eksportu PDF, HTML, Word i ODT oraz
+  do schowka, w rozmiarze ustawionym w wynikach. Dotąd były pomijane.
+  Eksport LaTeX zaznacza ich miejsce napisem.
+- W eksporcie Word otwartym w LibreOffice wykresy nie są ucinane do wysokości wiersza.
 - Analizy można umieszczać między blokami tekstu. W Notatniku **Dodaj tekst** dzieli
   wklejoną treść, na przykład listę zadań, na bloki widoczne w spisie obok analiz.
   Bloki i analizy przeciąga się lub przesuwa strzałkami, a **Dodaj analizę poniżej**

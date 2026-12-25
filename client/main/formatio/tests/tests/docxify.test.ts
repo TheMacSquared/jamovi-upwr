@@ -287,3 +287,24 @@ describe('createDoc', () => {
             expect(pkg.files).toContain(name);
     });
 });
+
+describe('images within text', () => {
+    const image = (props = {}): IText => ({ type: 'text', paragraphs: [ { chunks: [
+        { content: 'before ' },
+        { content: '', image: { src: 'data:image/png;base64,' + PNG.toString('base64'), ...props } },
+    ] } ] });
+
+    it('embeds the image, no wider than the page', async () => {
+        const pkg = await build([ image({ width: 90, height: 45 }), image({ width: 900, height: 450 }) ]);
+        expect(pkg.files.some((file) => /^word\/media\/.*\.png$/.test(file))).toBe(true);
+        const [ small, wide ] = Array.from(pkg.document.getElementsByTagNameNS('*', 'extent'));
+        expect(Number(small.getAttribute('cx'))).toBe(120 * 9525);
+        // the text of an a4 page, 15.92cm
+        expect(Number(wide.getAttribute('cx')) / 360000).toBeCloseTo(15.9, 1);
+    });
+
+    it('says so when the image could not be loaded', async () => {
+        const pkg = await build([ image() ]);
+        expect(pkg.text).toBe('before [the image could not be exported]');
+    });
+});

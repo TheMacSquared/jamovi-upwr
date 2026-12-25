@@ -632,6 +632,11 @@ function formatHTML(html: string): string {
 }
 
 function formatAttr(chunk: ITextChunk): string {
+    // the bundle's figures are written by the server, which only has those of
+    // the analyses, so an image within text is marked instead
+    if (chunk.image)
+        return '\\textit{[Image]}';
+
     let output = chunk.content;
     if (!hasAttr(chunk, 'formula')) {
       output = replace4LaTeX(output);
