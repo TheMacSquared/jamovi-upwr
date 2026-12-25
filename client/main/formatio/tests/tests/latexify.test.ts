@@ -43,12 +43,12 @@ describe('latexify images within text', () => {
 
     it('includes the image with its data, for the server to write to a file', () => {
         expect(image({ src: 'data:image/png;base64,AAAA', width: 290, height: 150 })).toContain(
-            'before \\includegraphics[width=0.5\\linewidth,height=0.8\\textheight,keepaspectratio]{${data:image/png;base64,AAAA}}');
-        // no wider than the text
-        expect(image({ src: 'data:image/jpeg;base64,AAAA', width: 900, height: 450 })).toContain('[width=1\\linewidth,');
+            'before \\hfil\\allowbreak\\hfilneg \\includegraphics[width=0.5\\linewidth,height=0.8\\textheight,keepaspectratio]{${data:image/png;base64,AAAA}}');
+        // no wider than the text, so on a line of its own
+        expect(image({ src: 'data:image/jpeg;base64,AAAA', width: 900, height: 450 })).toContain('before \\newline \\includegraphics[width=1\\linewidth,');
     });
 
     it('marks an image which could not be loaded', () => {
-        expect(image({ src: 'https://example.org/x.png' })).toContain('before \\textit{[Image]}');
+        expect(image({ src: 'https://example.org/x.png' })).toContain('before \\hfil\\allowbreak\\hfilneg \\textit{[Image]}');
     });
 });
