@@ -348,8 +348,8 @@ class ResultsPanel extends EventDistributor {
             $container.append(iframe);
 
         this.resources[analysis.id] = resources;
-        if (!isEmptyAnalysis)
-            this._updateMoveButtons();
+        // an annotation can bring blocks of text to move past
+        this._updateMoveButtons();
 
         iframe.addEventListener('load', () => {
             this._sendI18nDef(resources);
@@ -532,9 +532,16 @@ class ResultsPanel extends EventDistributor {
         if (sender !== this) {
             let resources = this.resources[analysis.id];
             resources.analysis = analysis;
+            this._mountUsedNote(resources);
             if (resources.loaded)
                 this._sendResults(resources);
         }
+    }
+
+    // A blank spacer gets its editor once it holds text.
+    private _mountUsedNote(resources: AnalysisResource) {
+        if (resources.mountNote && Object.keys(resources.analysis.options.getValues()).length)
+            resources.mountNote();
     }
 
     _analysisNameChanged(analysis: Analysis){
@@ -551,8 +558,7 @@ class ResultsPanel extends EventDistributor {
         this._updateRefs(analysis);
         let resources = this.resources[analysis.id];
         resources.analysis = analysis;
-        if (resources.mountNote && Object.keys(analysis.options.getValues()).length)
-            resources.mountNote();
+        this._mountUsedNote(resources);
         if (resources.loaded)
             this._sendResults(resources);
     }
