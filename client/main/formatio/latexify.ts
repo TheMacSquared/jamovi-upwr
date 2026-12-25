@@ -333,7 +333,7 @@ function generateText(text: IText, level: number): Array<string> {
 
     for (const paragraph of text.paragraphs) {
         const attrs = paragraph.attributes || {};
-        const content = paragraph.chunks.map(formatAttr).join('');
+        const content = attrs.header ? paragraph.chunks.map(formatAttr).join('') : formatChunks(paragraph.chunks);
 
         if (attrs.header) {
             closeList();
@@ -386,8 +386,9 @@ function generateText(text: IText, level: number): Array<string> {
             output.push(content + ' \\\\');
         }
         else {
-            // a paragraph, separated from the next by a blank line
-            output.push(content);
+            // a paragraph, separated from the next by a blank line. the
+            // paragraph's indent would push an image into the margin
+            output.push((paragraph.chunks[0]?.image ? '\\noindent ' : '') + content);
             output.push('');
         }
     }
@@ -632,6 +633,25 @@ function formatHTML(html: string): string {
     return html2Chunks(html).map(formatAttr).join('');
 }
 
+// the width of an image, as a proportion of the text's
+function imageWidth(image: ITextImage): number {
+    return Math.min(1, Math.round(image.width / VIEW_TEXT_WIDTH * 100) / 100);
+}
+
+// the chunks of a paragraph. as in the results view, an image which doesn't
+// fit beside what is before it goes on the next line. LaTeX only breaks a line
+// where it's told it may (the \hfil fills the line if it does), and one as
+// wide as the text never fits
+function formatChunks(chunks: Array<ITextChunk>): string {
+    return chunks.map((chunk, i) => {
+        const images = [ chunks[i - 1]?.image, chunk.image ].filter((image) => image);
+        if (i === 0 || images.length === 0)
+            return formatAttr(chunk);
+        const full = images.some((image) => imageWidth(image) === 1);
+        return (full ? '\\newline ' : '\\hfil\\allowbreak\\hfilneg ') + formatAttr(chunk);
+    }).join('');
+}
+
 // an image within text. its data stands in for the file name, and the server
 // moves it to a file of its own (see server/utils/latexify.py). its width is
 // relative to the text, as in the results view
@@ -639,8 +659,7 @@ function formatImage(image: ITextImage, link?: string): string {
     const file = parseDataUrl(image.src);
     if (file === null || file.type === 'gif' || ! image.width)
         return '\\textit{[Image]}';
-    const width = Math.min(1, Math.round(image.width / VIEW_TEXT_WIDTH * 100) / 100);
-    const output = '\\includegraphics[width=' + width + '\\linewidth,height=0.8\\textheight,keepaspectratio]{${' +
+    const output = '\\includegraphics[width=' + imageWidth(image) + '\\linewidth,height=0.8\\textheight,keepaspectratio]{${' +
         image.src.replace(/^data:image\/jpg;/i, 'data:image/jpeg;').replace(/^[^,]*/, (type) => type.toLowerCase()) + '}}';
     return link ? '\\href{' + link + '}{' + output + '}' : output;
 }

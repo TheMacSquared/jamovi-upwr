@@ -5,7 +5,24 @@ Do wersji 1.4.3 dystrybucja nazywała się jUPWR; od 1.5.0 nazywa się LOS-stat
 jamovi (plik `version`). Rejestr modułów i macierz
 zgodności modułów opcjonalnych: [`packaging/MODULES.md`](packaging/MODULES.md).
 
-## Niewydane (linia latest)
+## 1.6.0 — 2026-12-22 (linia latest, jamovi 28.17 z poprawkami z 28.18–28.19)
+
+Stan buildów: 2026-12-22 dołączono zmiany Notatnika, karty dokumentów
+i poprawki zapisu, więc paczki dla macOS i Windows trzeba zbudować ponownie. Poniższe buildy z 2026-12-21 ich nie
+zawierają i nie są przeznaczone do dystrybucji.
+
+2026-12-21 z commita `eee2ca97` zbudowano obraz Dockera, aplikację macOS arm64,
+DMG oraz pakiety jRISK 0.4.15 i jSpace 0.3.6 dla macOS. Sprawdzono integralność
+DMG i obu plików `.jmo` oraz sumy SHA-256. Na Windows x64 z commita
+`30283d55` zbudowano 2026-12-21 instalator NSIS, wersję portable i oba moduły
+w wersjach zgodnych z macOS. Sprawdzono integralność ZIP i obu plików
+`.jmo` oraz zgodność sześciu plików instalatora z ZIP. Instalatora nie uruchamiano.
+
+Na macOS arm64 i Windows x64 (portable) wykonano po pięć prób zamknięcia.
+W każdej próbie po 20 sekundach od wyjścia nie pozostał żaden proces
+testowego serwera Python ani silnika jamovi. Na Windows sprawdzono również
+arkusz, statystyki opisowe, histogram i zapis pliku OMV. Potwierdzono też
+pytanie Autorecenzji o niezależność pomiarów w ANOVA.
 
 - Analizy można umieszczać między blokami tekstu. W Notatniku **Dodaj tekst** dzieli
   wklejoną treść, na przykład listę zadań, na bloki widoczne w spisie obok analiz.
@@ -37,26 +54,6 @@ zgodności modułów opcjonalnych: [`packaging/MODULES.md`](packaging/MODULES.md
   wczytują edytor dopiero po najechaniu, kliknięciu lub włączeniu edycji.
 - Analizy z dużymi tabelami szybciej reagują na zmianę opcji, na przykład
   macierz korelacji 10 zmiennych o około 0,3 s w pomiarze (jmvcore 28.3.7).
-
-## 1.6.0 — 2026-12-22 (linia latest, jamovi 28.17 z poprawkami z 28.18–28.19)
-
-Stan buildów: 2026-12-22 dołączono zmiany Notatnika, karty dokumentów
-i poprawki zapisu, więc paczki dla macOS i Windows trzeba zbudować ponownie. Poniższe buildy z 2026-12-21 ich nie
-zawierają i nie są przeznaczone do dystrybucji.
-
-2026-12-21 z commita `eee2ca97` zbudowano obraz Dockera, aplikację macOS arm64,
-DMG oraz pakiety jRISK 0.4.15 i jSpace 0.3.6 dla macOS. Sprawdzono integralność
-DMG i obu plików `.jmo` oraz sumy SHA-256. Na Windows x64 z commita
-`30283d55` zbudowano 2026-12-21 instalator NSIS, wersję portable i oba moduły
-w wersjach zgodnych z macOS. Sprawdzono integralność ZIP i obu plików
-`.jmo` oraz zgodność sześciu plików instalatora z ZIP. Instalatora nie uruchamiano.
-
-Na macOS arm64 i Windows x64 (portable) wykonano po pięć prób zamknięcia.
-W każdej próbie po 20 sekundach od wyjścia nie pozostał żaden proces
-testowego serwera Python ani silnika jamovi. Na Windows sprawdzono również
-arkusz, statystyki opisowe, histogram i zapis pliku OMV. Potwierdzono też
-pytanie Autorecenzji o niezależność pomiarów w ANOVA.
-
 - Zrzuty ekranu i inne obrazy wklejone do tekstu w wynikach mieszczą się w szerokości
   bloku zamiast być przycinane. Po kliknięciu obrazu można zmienić jego rozmiar, ciągnąc
   uchwyt w rogu, także ponad szerokość bloku; dwukrotne kliknięcie uchwytu przywraca
