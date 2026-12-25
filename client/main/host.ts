@@ -402,11 +402,16 @@ export const toggleDevTools = etron.toggleDevTools || (() => {});
 
 export const isElectron = etron.isElectron || false;
 
+// a pdf is printed by the desktop shell (Electron, or the Tauri one of
+// LOS-stat Lab). in a browser nothing answers the server's request for one
+export const printsToPdf: boolean = isElectron || 'losLab' in window;
+
 export const maximizeWindow = etron.maximizeWindow || (() => { });
 export const minimizeWindow = etron.minimizeWindow || (() => { });
 
 export default {
     isElectron,
+    printsToPdf,
     version,
     nameAndVersion,
     baseUrl,

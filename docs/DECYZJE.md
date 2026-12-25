@@ -1575,6 +1575,9 @@ do latest.
   `ITextChunk.image`, a `measureTextImages` przed zapisem ustala rozmiar i zamienia
   nietypowe formaty na PNG. W Wordzie i ODT przelicznik jest taki jak dla wykresów,
   a obraz szerszy od strony jest do niej zmniejszany.
+- PDF drukuje powłoka programu (Electron lub Tauri w Lab). W przeglądarce nikt nie
+  odpowiadał na żądanie serwera i eksport czekał bez końca, także bez obrazów.
+  `printsToPdf` w `client/main/host.ts` pokazuje tam komunikat zamiast czekać.
 - LaTeX i Markdown mają w miejscu obrazu napis `[Image]`: pliki do paczki LaTeX
   dokłada serwer (`server/jamovi/server/utils/latexify.py`), którego nie zmieniano.
 

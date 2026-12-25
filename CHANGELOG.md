@@ -15,6 +15,8 @@ zgodności modułów opcjonalnych: [`packaging/MODULES.md`](packaging/MODULES.md
 - Obrazy wklejone do tekstu trafiają do eksportu PDF, HTML, Word i ODT oraz
   do schowka, w rozmiarze ustawionym w wynikach. Dotąd były pomijane.
   Eksport LaTeX zaznacza ich miejsce napisem.
+- Eksport do PDF w wersji przeglądarkowej (Docker) nie zawiesza się, tylko od razu
+  informuje, że działa w zainstalowanym programie, i podpowiada drogę przez HTML.
 - W eksporcie Word otwartym w LibreOffice wykresy nie są ucinane do wysokości wiersza.
 - Analizy można umieszczać między blokami tekstu. W Notatniku **Dodaj tekst** dzieli
   wklejoną treść, na przykład listę zadań, na bloki widoczne w spisie obok analiz.
