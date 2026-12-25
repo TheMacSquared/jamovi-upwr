@@ -1557,6 +1557,33 @@ do latest.
 - Przyczyna i moment powstania niezbadane.
 - Oczekiwane: cała etykieta mieści się na wykresie, także w eksporcie.
 
+### Zadanie 46 — Rozmiar obrazów wklejonych do tekstu
+- Prośba Maćka 2026-12-25: zrzuty wklejane do wyników były przycinane, bez
+  możliwości zmiany rozmiaru.
+- Pliki: `client/resultsview/annotation.ts` (`ImageResizer`), `annotation.css`,
+  `main.ts`, `test/resize.test.ts`. Format .omv bez zmian.
+- Obraz szerszy od tekstu jest zmniejszany w CSS (`max-width: 100%`), także
+  w starszych plikach. Mniejszych nie powiększamy, żeby się nie rozmywały.
+- Kliknięcie obrazu pokazuje uchwyt w rogu. W treści zapisywana jest tylko
+  szerokość (atrybut `width` Quilla), więc proporcje są zawsze zachowane.
+  Obraz z zapisaną szerokością może być szerszy od tekstu (do 2000 px, prośba
+  Maćka 2026-12-25); ramka wyników rozszerza się wtedy jak przy szerokim wykresie
+  (`_reallyNotifyResize` w `main.ts`). Szerokość większa od tekstu, przyniesiona
+  ze schowka, jest pomijana, więc po wytnij–wklej taki obraz wraca do dopasowania.
+  Dwukrotne kliknięcie uchwytu usuwa ją, Ctrl+strzałki zmieniają ją o 10 px.
+- Eksport i kopiowanie (decyzja Maćka 2026-12-25): `hydrate.ts` przenosi obraz jako
+  `ITextChunk.image`, a `measureTextImages` przed zapisem ustala rozmiar i zamienia
+  nietypowe formaty na PNG. W Wordzie i ODT przelicznik jest taki jak dla wykresów,
+  a obraz szerszy od strony jest do niej zmniejszany.
+- PDF drukuje powłoka programu (Electron lub Tauri w Lab). W przeglądarce nikt nie
+  odpowiadał na żądanie serwera i eksport czekał bez końca, także bez obrazów.
+  `printsToPdf` w `client/main/host.ts` pokazuje tam komunikat zamiast czekać.
+- LaTeX (zmiana serwera na polecenie Maćka 2026-12-25): klient wpisuje dane obrazu
+  w `\includegraphics`, a `server/jamovi/server/utils/latexify.py` zapisuje je
+  w paczce jako `image_N.png` lub `.jpg`. Test: `server/jamovi/tests/test_latexify.py`.
+  W Lab plik ten dołącza `lab/prepare_shared.py` (Lab 53).
+- Markdown (schowek jako zwykły tekst) ma w miejscu obrazu napis `[Image]`.
+
 ## Zadania techniczne
 
 ### Zadanie techniczne 8: Niezawodność obsługi analiz po merge 28.17
@@ -1977,3 +2004,10 @@ tekstu na bloki, wstawienie analizy pod blok, strzałki, przeciąganie, zapis
 i ponowne otwarcie .omv oraz przeniesienie karty do nowego okna. Nie
 sprawdzano systemowego okna zapisu ani przykładu transfer. Na macOS nie budowano.
 Zadanie 45 (ucięta etykieta osi) występuje też w Lab.
+
+### Zadanie Lab 53 — obrazy w tekście wyników w Lab (2026-12-25)
+
+Do Lab dołączono main 6a8ac2dc (zadanie 46): dopasowanie i zmianę rozmiaru
+obrazów oraz ich eksport. Zapis obrazów w paczce LaTeX wymaga serwera, dlatego
+`lab/prepare_shared.py` dołącza do shared także `utils/latexify.py` i pakiet
+`utils`. Katalogu runtime nie trzeba odświeżać.

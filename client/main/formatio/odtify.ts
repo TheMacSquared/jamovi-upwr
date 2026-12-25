@@ -32,6 +32,7 @@ import { ITextChunk } from './hydrate';
 import { IChunkAttributes } from './hydrate';
 import { html2Chunks } from './hydrate';
 import { codeLines } from './hydrate';
+import { ITextImage, parseDataUrl } from './hydrate';
 import { referenceAsHTML } from '../references';
 
 import type { IDocItem, IDocOptions, IFigure, IFigureSource } from './docxify';
@@ -234,10 +235,7 @@ async function generateFigure(figure: IImage, context: IContext): Promise<Array<
     // 'the picture can't be displayed' (LibreOffice manages either)
     const path = `Pictures/image${ n }.png`;
     context.pictures.push({ path, data: data.png });
-    const frame = `<draw:frame text:anchor-type="as-char" draw:style-name="Fr" draw:name="${ name }" svg:width="${ width }pt" svg:height="${ height }pt">` +
-        `<draw:image xlink:href="${ path }" xlink:type="simple" xlink:show="embed" xlink:actuate="onLoad"/></draw:frame>`;
-
-    output.push(`<text:p>${ frame }</text:p>`);
+    output.push(`<text:p>${ frameXml(name, path, width, height) }</text:p>`);
     output.push(...refNumbers(figure.refs, context));
     return output;
 }
@@ -657,8 +655,31 @@ function textStyleXml(id: string, props: IRunProps, parent?: string): string {
     return `<style:style style:name="${ id }" style:family="text"${ parentAttr }><style:text-properties ${ tp.join(' ') }/></style:style>`;
 }
 
+// an image within text, sized like the figures (see generateFigure()), so
+// their proportions to one another are as in the results view
+function imageXml(image: ITextImage, context: IContext): string {
+    const file = parseDataUrl(image.src);
+    if (file === null || ! image.width || ! image.height)
+        return textContent('[the image could not be exported]');
+    const scale = Math.min(1, TEXT_WIDTH_PT / image.width, TEXT_HEIGHT_PT * 0.8 / image.height);
+    const n = ++context.frameN;
+    const path = `Pictures/image${ n }.${ file.type }`;
+    context.pictures.push({ path, data: file.data });
+    return frameXml(`Image ${ n }`, path, round2(image.width * scale), round2(image.height * scale));
+}
+
+// (name is escaped already)
+function frameXml(name: string, path: string, width: number, height: number): string {
+    return `<draw:frame text:anchor-type="as-char" draw:style-name="Fr" draw:name="${ name }" svg:width="${ width }pt" svg:height="${ height }pt">` +
+        `<draw:image xlink:href="${ path }" xlink:type="simple" xlink:show="embed" xlink:actuate="onLoad"/></draw:frame>`;
+}
+
 function chunkXml(chunk: ITextChunk, context: IContext): string {
     const attrs = chunk.attributes || {};
+    if (chunk.image) {
+        const image = imageXml(chunk.image, context);
+        return attrs.link ? `<text:a xlink:href="${ escAttr(attrs.link) }" xlink:type="simple">${ image }</text:a>` : image;
+    }
     const props = chunkProps(attrs);
     const body = textContent(chunk.content);
 
@@ -823,6 +844,6 @@ function buildManifestXml(pictures: Array<string>): string {
         '<manifest:file-entry manifest:full-path="content.xml" manifest:media-type="text/xml"/>' +
         '<manifest:file-entry manifest:full-path="styles.xml" manifest:media-type="text/xml"/>' +
         '<manifest:file-entry manifest:full-path="meta.xml" manifest:media-type="text/xml"/>' +
-        pictures.map((path) => `<manifest:file-entry manifest:full-path="${ path }" manifest:media-type="image/png"/>`).join('') +
+        pictures.map((path) => `<manifest:file-entry manifest:full-path="${ path }" manifest:media-type="image/${ path.split('.').pop()!.replace('jpg', 'jpeg') }"/>`).join('') +
         '</manifest:manifest>';
 }

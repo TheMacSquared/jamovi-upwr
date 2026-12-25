@@ -16,6 +16,7 @@ import {
     HeadingLevel,
     ImageRun,
     LevelFormat,
+    LineRuleType,
     Packer,
     Paragraph,
     ShadingType,
@@ -39,6 +40,7 @@ import { IText } from './hydrate';
 import { ITextChunk } from './hydrate';
 import { html2Chunks } from './hydrate';
 import { codeLines } from './hydrate';
+import { ITextImage, parseDataUrl } from './hydrate';
 import { IReference } from '../references';
 import { referenceAsHTML } from '../references';
 
@@ -504,10 +506,31 @@ function alignment(align: string): (typeof AlignmentType)[keyof typeof Alignment
     return undefined;
 }
 
+// an image within text, sized like the figures (see generateFigure()), so
+// their proportions to one another are as in the results view
+function imageRun(image: ITextImage): ParagraphChild {
+    const file = parseDataUrl(image.src);
+    if (file === null || ! image.width || ! image.height)
+        return new TextRun('[the image could not be exported]');
+    const width = image.width * PX_PER_PT;
+    const height = image.height * PX_PER_PT;
+    const scale = Math.min(1, TEXT_WIDTH * PX_PER_TWIP / width, TEXT_HEIGHT * PX_PER_TWIP * 0.8 / height);
+    return new ImageRun({
+        type: file.type,
+        data: file.data,
+        transformation: { width: Math.round(width * scale), height: Math.round(height * scale) },
+        altText: { title: 'Image', description: '', name: 'Image' },
+    });
+}
+
 // chunks as runs, optionally with properties applied throughout
 function chunkRuns(chunks: Array<ITextChunk>, base: IRunOptions = {}): Array<ParagraphChild> {
     return chunks.map((chunk) => {
         const attrs = chunk.attributes || {};
+        if (chunk.image) {
+            const run = imageRun(chunk.image);
+            return attrs.link ? new ExternalHyperlink({ link: attrs.link, children: [ run ] }) : run;
+        }
         const props: IRunOptions = { ...base, text: chunk.content };
         if (attrs.bold)
             Object.assign(props, { bold: true });
@@ -565,7 +588,8 @@ function styles() {
 
     return {
         default: {
-            document: { run: { font: FONT, size: 22 }, paragraph: { spacing: { after: 160, line: 276 } } },
+            // (libreoffice needs the rule spelt out, or images are cut to the line)
+            document: { run: { font: FONT, size: 22 }, paragraph: { spacing: { after: 160, line: 276, lineRule: LineRuleType.AUTO } } },
             heading1: heading('Heading1', 'heading 1', 32, 480),
             heading2: heading('Heading2', 'heading 2', 28, 360),
             heading3: heading('Heading3', 'heading 3', 26, 240),

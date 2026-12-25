@@ -382,6 +382,7 @@ wskazane dla niego w spisie. Nowe zadania i zmiany statusu wpisuj w
 | 43 | Analizy między blokami tekstu | klient | zrobione w 1.6.0 |
 | 44 | Źródła zbioru znikają z bibliografii po ponownym otwarciu pliku | klient | OTWARTE: do zbadania |
 | 45 | Ucięta ostatnia etykieta osi na histogramie | do ustalenia | OTWARTE: do zbadania |
+| 46 | Obrazy wklejone do tekstu: rozmiar i eksport | klient, serwer (LaTeX) | zrobione |
 | Lab 41 | LOS-stat Lab w Tauri z lokalnym serwerem i Dockerem | lab/ | macOS przetestowany w zakresie opisanym w decyzjach, Windows otwarte |
 | Lab 42 | Przenoszenie WebView między oknami Tauri | lab/examples/transfer.* | macOS przetestowany w zakresie opisanym w decyzjach, Windows otwarte |
 | Lab 43 | Interaktywne karty Lab | lab/src/tabs.rs | macOS przetestowany w zakresie opisanym w decyzjach, Windows otwarte |
@@ -394,6 +395,7 @@ wskazane dla niego w spisie. Nowe zadania i zmiany statusu wpisuj w
 | Lab 50 | Instalator Lab dla Windows | lab/installer.nsi, lab/package_windows.ps1 | zrobione, próba na drugim komputerze otwarta |
 | Lab 51 | Zmiany z main po 1.6.0 w Lab | lab/, klient, serwer, moduły | zrobione na Windows, macOS otwarte |
 | Lab 52 | Analizy między blokami tekstu w Lab | klient | zrobione na Windows, macOS otwarte |
+| Lab 53 | Obrazy w tekście wyników w Lab | klient, lab/prepare_shared.py | w toku |
 
 ### Spis zadań technicznych
 

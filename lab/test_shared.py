@@ -1,11 +1,13 @@
 """Run with the LOS-stat runtime Python, after staging shared sources."""
 import asyncio
+import io
 import os
 from pathlib import Path
 import sys
 import unittest
 from unittest.mock import patch
 from types import SimpleNamespace
+from zipfile import ZipFile
 
 lab = Path(__file__).resolve().parent
 if sys.platform == 'darwin':
@@ -22,12 +24,13 @@ import jamovi.server.server
 from jamovi.server import enginemanager as pool, jamovi_pb2
 from jamovi.server.compute import functions
 from jamovi.server.pool import Pool
+from jamovi.server.instance import latexify
 from jamovi import core
 
 
 class SharedTests(unittest.TestCase):
     def test_module_paths(self):
-        for module in (pool, functions):
+        for module in (pool, functions, sys.modules[latexify.__module__]):
             self.assertTrue(Path(module.__file__).resolve().is_relative_to(shared))
         for module in (core, jamovi_pb2):
             self.assertTrue(Path(module.__file__).resolve().is_relative_to(payload.resolve()))
@@ -38,6 +41,17 @@ class SharedTests(unittest.TestCase):
         self.assertEqual(functions.Q3(values), 3.25)
         self.assertEqual(functions.RANK([4., 1., 1., 2.]), [4., 1.5, 1.5, 3.])
         self.assertTrue(0.6 < functions.VBOXCOXLAMBDA(values) < 0.8)
+
+    def test_latex_text_image(self):
+        async def export():
+            out = io.BytesIO()
+            content = r'\includegraphics[width=1\linewidth]{${data:image/png;base64,AAAA}}'
+            async for _ in latexify(content + '[--BIBTEX_FROM_HERE--]', out, None):
+                pass
+            return out
+        with ZipFile(asyncio.run(export())) as bundle:
+            self.assertEqual(bundle.read('image_1.png'), bytes(3))
+            self.assertIn(b'{image_1.png}', bundle.read('article.tex'))
 
 
 class Worker:

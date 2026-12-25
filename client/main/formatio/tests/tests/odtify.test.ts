@@ -285,3 +285,25 @@ describe('createDoc', () => {
         expect(pkg.mimetype).toBe('application/vnd.oasis.opendocument.text');
     });
 });
+
+describe('images within text', () => {
+    const image = (props = {}): IText => ({ type: 'text', paragraphs: [ { chunks: [
+        { content: 'before ' },
+        { content: '', image: { src: 'data:image/png;base64,' + PNG.toString('base64'), ...props } },
+    ] } ] });
+
+    it('embeds the image, no wider than the page', async () => {
+        const pkg = await build([ image({ width: 90, height: 45 }), image({ width: 900, height: 450 }) ]);
+        expect(pkg.files).toContain('Pictures/image1.png');
+        expect(pkg.manifest).toContain('manifest:full-path="Pictures/image2.png" manifest:media-type="image/png"');
+        const [ small, wide ] = Array.from(pkg.document.getElementsByTagNameNS('*', 'frame'));
+        expect(small.getAttribute('svg:width')).toBe('90pt');
+        expect(wide.getAttribute('svg:width')).toBe('451.3pt');
+        expect(wide.getAttribute('svg:height')).toBe('225.65pt');
+    });
+
+    it('says so when the image could not be loaded', async () => {
+        const pkg = await build([ image() ]);
+        expect(pkg.text).toContain('[the image could not be exported]');
+    });
+});

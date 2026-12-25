@@ -8,7 +8,8 @@ repo = lab.parent
 client = repo / 'client/dist'
 server = repo / 'server/jamovi/server'
 for file in (client / 'index.html', client / 'resultsview.html',
-             server / 'enginemanager.py', server / 'compute/functions.py'):
+             server / 'enginemanager.py', server / 'compute/functions.py',
+             server / 'utils/latexify.py'):
     if not file.is_file():
         raise SystemExit(f'Missing {file}. Run npm run build in client first.')
 
@@ -23,13 +24,14 @@ with tempfile.TemporaryDirectory(dir=lab) as temp:
     shutil.copy2(repo / 'version', root / 'client/version')
     package = root / 'server/jamovi'
     # Keep the host's format handlers and any platform-specific modules.
-    compute = package / 'server/compute'
-    compute.mkdir(parents=True)
+    for name in ['compute', 'utils']:
+        (package / 'server' / name).mkdir(parents=True)
     for folder in (package, package / 'server'):
         (folder / '__init__.py').write_text(namespace, encoding='utf8')
-    init = (server / 'compute/__init__.py').read_text(encoding='utf8')
-    (compute / '__init__.py').write_text(namespace + init, encoding='utf8')
-    for name in ['enginemanager.py', 'compute/functions.py']:
+    for name in ['compute', 'utils']:
+        init = (server / name / '__init__.py').read_text(encoding='utf8')
+        (package / 'server' / name / '__init__.py').write_text(namespace + init, encoding='utf8')
+    for name in ['enginemanager.py', 'compute/functions.py', 'utils/latexify.py']:
         shutil.copy2(server / name, package / 'server' / name)
     (root / '.lab-stage').write_text('LOS-stat Lab\n', encoding='utf8')
     old = Path(temp) / 'previous'

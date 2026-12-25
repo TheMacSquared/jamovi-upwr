@@ -808,6 +808,12 @@ export class Instance extends EventMap<IInstanceModel> implements IBackstageSupp
 
         return new ProgressStream<[number, number], any>(async (setProgress) => {
 
+            // (an image's pdf comes from the engine)
+            if (options.path.endsWith('.pdf') && options.partType !== 'image' && ! host.printsToPdf) {
+                throw new UserFacingError('Eksport do PDF działa tylko w zainstalowanym programie', {
+                    cause: 'W przeglądarce wyeksportuj wyniki jako stronę internetową (.html), otwórz ją i wydrukuj do pliku PDF.' });
+            }
+
             const app = await host.nameAndVersion;
 
             // Generate content if necessary

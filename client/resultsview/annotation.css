@@ -139,6 +139,76 @@ https://github.com/quilljs/quill/issues/1157
     color: #333333;
 }
 
+/* LOS-stat: pasted images don't exceed the width of the text, unless widened
+   by hand, and always keep their proportions */
+.jmv-annotation .ql-editor img {
+    max-width: 100%;
+    height: auto;
+    cursor: pointer;
+}
+
+.jmv-annotation .ql-editor img[width] {
+    max-width: none;
+}
+
+/* quill's own is a scrolling box, which cuts off images wider than the text */
+.jmv-annotation .ql-editor:has(img) {
+    overflow: visible;
+}
+
+/* the frame marks the selected image, so its content can stay readable */
+.jmv-annotation .ql-editor img::selection {
+    background-color: transparent;
+}
+
+/* the frame of the image being resized (see ImageResizer in annotation.ts) */
+.jmv-annotation .image-resize-frame {
+    position: absolute;
+    box-sizing: border-box;
+    outline: 2px solid var(--jupwr-bordo);
+    pointer-events: none;
+    z-index: 5;
+}
+
+.jmv-annotation .image-resize-handle {
+    position: absolute;
+    right: -7px;
+    bottom: -7px;
+    width: 14px;
+    height: 14px;
+    box-sizing: border-box;
+    border: 2px solid #FFFFFF;
+    border-radius: 3px;
+    background-color: var(--jupwr-bordo);
+    box-shadow: 0 0 3px rgba(0, 0, 0, 0.5);
+    cursor: nwse-resize;
+    pointer-events: auto;
+    touch-action: none;
+}
+
+.jmv-annotation .image-resize-frame.at-left .image-resize-handle {
+    right: auto;
+    left: -7px;
+    cursor: nesw-resize;
+}
+
+.jmv-annotation .image-resize-size {
+    position: absolute;
+    top: 6px;
+    left: 6px;
+    padding: 2px 6px;
+    border-radius: 3px;
+    color: #FFFFFF;
+    background-color: rgba(0, 0, 0, 0.7);
+    font-size: 11px;
+    white-space: nowrap;
+    visibility: hidden;
+}
+
+.jmv-annotation .image-resize-frame.resizing .image-resize-size {
+    visibility: visible;
+}
+
 .ql-container.ql-disabled .ql-tooltip {
   visibility: hidden;
 }

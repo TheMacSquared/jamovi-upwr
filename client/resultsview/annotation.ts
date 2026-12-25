@@ -75,6 +75,201 @@ Quill.register(FormulaBlot, true);
 // Keeps the marks of text blocks (see main/flow.ts) while the text is edited.
 Quill.register(new Parchment.Attributor.Class(BLOCK_FORMAT, 'ql-' + BLOCK_FORMAT, { scope: Parchment.Scope.BLOCK }), true);
 
+const MIN_IMAGE_WIDTH = 40;
+const MAX_IMAGE_WIDTH = 2000;  // as for the plots
+const IMAGE_KEY_STEP = 10;
+
+// LOS-stat: the frame around the image clicked in an annotation, with a handle
+// for changing its width. Only the width is stored, as quill's own image
+// format, so the proportions are always kept and older versions can read it;
+// an image without a width takes its natural size, up to that of the text
+// (see annotation.css). An image given a width can be wider than the text.
+class ImageResizer {
+
+    image: HTMLImageElement | null = null;
+    frame: HTMLElement;
+    handle: HTMLElement;
+    size: HTMLElement;
+    observer: ResizeObserver;
+
+    constructor(private editor: Quill, private container: HTMLElement) {
+        this.handle = h('div', {
+            class: 'image-resize-handle',
+            title: 'Przeciągnij, aby zmienić rozmiar. Dwukrotne kliknięcie przywraca dopasowanie automatyczne.',
+        });
+        this.size = h('div', { class: 'image-resize-size' });
+        this.frame = h('div', { class: 'image-resize-frame ignore-html' }, this.size, this.handle);
+
+        // the editor has to keep the focus, or the annotation closes
+        this.handle.addEventListener('mousedown', event => event.preventDefault());
+        this.handle.addEventListener('click', event => event.stopPropagation());
+        this.handle.addEventListener('dblclick', () => this.setWidth(null));
+        this.handle.addEventListener('pointerdown', event => this.startDrag(event));
+
+        editor.root.addEventListener('click', event => {
+            if (event.target instanceof HTMLImageElement)
+                this.select(event.target);
+            else
+                this.deselect();
+        });
+        editor.root.addEventListener('keydown', event => this.keyDown(event));
+        editor.on('text-change', () => this.place());
+    }
+
+    select(image: HTMLImageElement) {
+        this.deselect();
+        this.image = image;
+        this.editor.setSelection(this.index(), 1, Quill.sources.USER);
+        this.container.append(this.frame);
+        this.observer = new ResizeObserver(() => this.place());
+        this.observer.observe(image);
+        this.place();
+    }
+
+    deselect() {
+        if (this.image === null)
+            return;
+        this.observer.disconnect();
+        this.image.style.width = '';
+        this.image.style.maxWidth = '';
+        this.image = null;
+        this.frame.remove();
+    }
+
+    index(): number {
+        return Quill.find(this.image).offset(this.editor.scroll);
+    }
+
+    block(): Element {
+        return this.image.closest('p, li, h1, h2, h3, h4, h5, h6, blockquote') ?? this.editor.root;
+    }
+
+    textWidth(): number {
+        const block = this.block();
+        const style = getComputedStyle(block);
+        return Math.floor(block.clientWidth - (parseFloat(style.paddingLeft) || 0) - (parseFloat(style.paddingRight) || 0));
+    }
+
+    maxWidth(): number {
+        // right-to-left text would push the image out past the left edge of
+        // the results, where it can't be scrolled to
+        if (getComputedStyle(this.block()).direction === 'rtl')
+            return this.textWidth();
+        return MAX_IMAGE_WIDTH;
+    }
+
+    // where the handle is: the image grows away from the side it's aligned to,
+    // but once as wide as the text, only to the right, whatever its alignment
+    side(): 'left' | 'right' | 'centre' {
+        const { textAlign, direction } = getComputedStyle(this.block());
+        const rtl = direction === 'rtl';
+        if ( ! rtl && Math.round(this.image.getBoundingClientRect().width) >= this.textWidth())
+            return textAlign === 'center' ? 'centre' : 'right';
+        if (textAlign === 'center')
+            return 'centre';
+        return textAlign === 'right' || textAlign === (rtl ? 'start' : 'end') ? 'left' : 'right';
+    }
+
+    place() {
+        if (this.image === null)
+            return;
+        if ( ! this.editor.root.contains(this.image)) {
+            this.deselect();
+            return;
+        }
+        const image = this.image.getBoundingClientRect();
+        const container = this.container.getBoundingClientRect();
+        this.frame.style.left = `${ image.left - container.left }px`;
+        this.frame.style.top = `${ image.top - container.top }px`;
+        this.frame.style.width = `${ image.width }px`;
+        this.frame.style.height = `${ image.height }px`;
+        this.frame.classList.toggle('at-left', this.side() === 'left');
+        this.size.textContent = `${ Math.round(image.width) } × ${ Math.round(image.height) }`;
+        this.container.dispatchEvent(new CustomEvent('annotation-image-resized', { bubbles: true }));
+    }
+
+    clamp(width: number): number {
+        const max = this.maxWidth();
+        return Math.round(Math.max(Math.min(MIN_IMAGE_WIDTH, max), Math.min(max, width)));
+    }
+
+    // null returns the image to its automatic size
+    setWidth(width: number | null) {
+        if (this.image === null)
+            return;
+        this.image.style.width = '';
+        // a step of its own for undo
+        this.editor.history.cutoff();
+        this.editor.formatText(this.index(), 1, {
+            width: width === null ? false : String(this.clamp(width)),
+            height: false,
+        }, Quill.sources.USER);
+        this.editor.history.cutoff();
+        this.place();
+    }
+
+    startDrag(event: PointerEvent) {
+        if (event.button !== 0 || this.image === null)
+            return;
+        const image = this.image;
+        const startX = event.clientX;
+        const startWidth = image.getBoundingClientRect().width;
+        const side = this.side();
+        const text = this.textWidth();
+        // a centred image grows to both sides until it's as wide as the text
+        const edge = side === 'centre' && startWidth < text ? (startWidth + text) / 2 : startWidth;
+        const widthAt = (x: number) => {
+            if (side === 'centre')
+                return x < text ? 2 * x - text : x;
+            return side === 'left' ? Math.min(x, text) : x;
+        };
+        let width: number | null = null;
+
+        const move = (event: PointerEvent) => {
+            if (this.image !== image || event.clientX === startX && width === null)
+                return;
+            width = this.clamp(widthAt(edge + (event.clientX - startX) * (side === 'left' ? -1 : 1)));
+            image.style.width = `${ width }px`;
+            image.style.maxWidth = 'none';
+            this.place();
+            this.frame.classList.toggle('at-left', side === 'left');
+        };
+        const end = (event: PointerEvent) => {
+            this.handle.removeEventListener('pointermove', move);
+            this.handle.removeEventListener('pointerup', end);
+            this.handle.removeEventListener('pointercancel', end);
+            this.frame.classList.remove('resizing');
+            if (this.image !== image)
+                return;
+            image.style.width = '';
+            image.style.maxWidth = '';
+            if (width !== null && event.type === 'pointerup')
+                this.setWidth(width);
+            this.place();
+        };
+        this.handle.addEventListener('pointermove', move);
+        this.handle.addEventListener('pointerup', end);
+        this.handle.addEventListener('pointercancel', end);
+        this.handle.setPointerCapture(event.pointerId);
+        this.frame.classList.add('resizing');
+    }
+
+    keyDown(event: KeyboardEvent) {
+        if (this.image === null || ['Control', 'Shift', 'Alt', 'Meta'].includes(event.key))
+            return;
+        // as for the plots (see image.ts)
+        if (event.ctrlKey && (event.key === 'ArrowLeft' || event.key === 'ArrowRight')) {
+            const step = event.key === 'ArrowRight' ? IMAGE_KEY_STEP : -IMAGE_KEY_STEP;
+            this.setWidth(this.image.getBoundingClientRect().width + step);
+            event.preventDefault();
+            event.stopPropagation();
+        }
+        else if ( ! event.ctrlKey && ! event.metaKey) {
+            this.deselect();
+        }
+    }
+}
+
 class Annotation extends HTMLElement implements IAnnotation {
 
     path: string;
@@ -97,6 +292,7 @@ class Annotation extends HTMLElement implements IAnnotation {
     blotToRemove: any;
 
     editor: Quill;
+    imageResizer: ImageResizer;
 
     constructor(address, suffix, title) {
         super();
@@ -207,6 +403,21 @@ class Annotation extends HTMLElement implements IAnnotation {
         });
 
         this.ql_editor = this.querySelector('.ql-editor');
+        this.imageResizer = new ImageResizer(this.editor, this._editor);
+        this.editor.clipboard.addMatcher('IMG', (node: HTMLElement, delta) => {
+            // a size brought along from elsewhere mustn't exceed the text:
+            // that's only for images widened here
+            const width = node.getAttribute('width') ?? '';
+            if ( ! /^\d+(px)?$/.test(width) || parseInt(width) > this.ql_editor.clientWidth) {
+                for (const op of delta.ops) {
+                    if (op.attributes) {
+                        delete op.attributes.width;
+                        delete op.attributes.height;
+                    }
+                }
+            }
+            return delta;
+        });
         this.ql_editor.setAttribute('tabindex', '-1');
         this.ql_editor.setAttribute('role', 'document');
         this.ql_editor.setAttribute('aria-label', `${_('Annotation')}`);
@@ -283,6 +494,8 @@ class Annotation extends HTMLElement implements IAnnotation {
 
         this.editor.root.removeEventListener('blur', this._blur);
 
+        this.imageResizer.deselect();
+
         if (this.isFocused) {
             this.isFocused = false;
             this.classList.remove('focused');
@@ -352,6 +565,7 @@ class Annotation extends HTMLElement implements IAnnotation {
 
         this.finaliseBlur = setTimeout(() => {
             this.isFocused = false;
+            this.imageResizer.deselect();
             let length = this.editor.getLength();
             if (length <= 1) {
                 this.classList.remove('edited');

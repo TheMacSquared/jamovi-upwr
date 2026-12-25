@@ -132,7 +132,8 @@ umieść obok niego foldery shared i runtime. W drzewie źródeł program
 korzysta z katalogów w lab. Tryb --docker pomija oba foldery.
 
 Źródła optymalizacji to client/main/resultspanel.ts oraz moduły
-enginemanager.py i compute/functions.py w server/jamovi/server. Wspólne
+enginemanager.py i compute/functions.py w server/jamovi/server. Dołączony jest
+też utils/latexify.py, który zapisuje obrazy w paczce LaTeX. Wspólne
 moduły są pierwsze na ścieżce Pythona. Pozostałe moduły, w tym obsługa
 formatów danych, jamovi.core i protobuf, pochodzą z natywnej dystrybucji.
 Serwer dostępny w trybie --docker używa źródeł z obrazu kontenera.

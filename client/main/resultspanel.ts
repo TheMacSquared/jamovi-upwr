@@ -29,7 +29,7 @@ import { jupwr } from './references';
 import { referenceAsHTML } from './references';
 import { findDataset, datasetReferences } from './datasetdocs';
 
-import { hydrate, IElement } from './formatio/hydrate';
+import { hydrate, measureTextImages, IElement } from './formatio/hydrate';
 
 // how an exported document refers to its figures (see _fillImages())
 type ImageMode = 'inline' | 'resources';
@@ -1032,6 +1032,9 @@ class ResultsPanel extends EventDistributor {
             for (const item of element.items)
                 await this._fillImages(item, images);
         }
+        else if (element.type === 'text') {
+            await measureTextImages(element);
+        }
         else if (element.type === 'image') {
             if (images === 'resources') {
                 // a url: the paths have spaces in them ('3 anova/resources/…')
@@ -1045,8 +1048,10 @@ class ResultsPanel extends EventDistributor {
         }
     }
 
-    getAsLatex() {
+    async getAsLatex(): Promise<string> {
         const { items, references } = this._hydrateAll();
+        for (const item of items)
+            await measureTextImages(item.element, false);
         const fragments = items
             .map(({ element }) => latexify(element))
             .filter(latex => latex !== null && latex !== '');
@@ -1066,6 +1071,8 @@ class ResultsPanel extends EventDistributor {
         const { createDoc } = await import('./formatio/docxify');
 
         const { items, references } = this._hydrateAll(part);
+        for (const item of items)
+            await measureTextImages(item.element);
 
         // figures come from the results view, as it renders them: a png, and
         // the svg too for a vector plot
@@ -1089,6 +1096,8 @@ class ResultsPanel extends EventDistributor {
         const { createDoc } = await import('./formatio/odtify');
 
         const { items, references } = this._hydrateAll(part);
+        for (const item of items)
+            await measureTextImages(item.element);
 
         const figures = async (address: string): Promise<IFigure | null> => {
             const content = await this._getContent(unflatten(address), { });

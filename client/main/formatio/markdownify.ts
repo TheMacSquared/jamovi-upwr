@@ -384,7 +384,7 @@ function inline(chunks: Array<ITextChunk>): string {
     const merged: Array<ITextChunk> = [];
     for (const chunk of chunks) {
         const last = merged[merged.length - 1];
-        if (last && sameAttributes(last.attributes, chunk.attributes))
+        if (last && ! last.image && ! chunk.image && sameAttributes(last.attributes, chunk.attributes))
             last.content += chunk.content;
         else
             merged.push({ ...chunk });
@@ -404,6 +404,9 @@ function sameAttributes(a: IChunkAttributes = {}, b: IChunkAttributes = {}): boo
 // underline, colour and background have no markdown, and are dropped
 function inlineChunk(chunk: ITextChunk): string {
     const attrs = chunk.attributes || {};
+
+    if (chunk.image)  // marked, as in generateImage()
+        return link('*[Image]*', attrs);
 
     if (attrs.code) {
         // backticks inside the code take a longer run of them around it

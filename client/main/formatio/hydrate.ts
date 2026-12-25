@@ -104,9 +104,20 @@ export interface IChunkAttributes {
     background?: string;  // '#rrggbb'
 }
 
+// an image within text (one pasted into an annotation). hydration has only
+// its source, and the width it was given by hand, if any; the rest is filled
+// in by measureTextImages(), and without it the image can't be placed in a
+// document which needs its size
+export interface ITextImage {
+    src: string;
+    width?: number;    // css pixels, as in the results view
+    height?: number;
+}
+
 // a run of text with its inline formatting
 export interface ITextChunk {
-    content: string;
+    content: string;       // empty for an image
+    image?: ITextImage;
     attributes?: IChunkAttributes;
 }
 
@@ -246,6 +257,8 @@ function delta2Paragraphs(ops: Array<any>): Array<IParagraph> {
         if (typeof op.insert !== 'string') {
             if (op.insert && op.insert.formula)
                 chunks.push(createChunk(op.insert.formula, { ...deltaInlineAttrs(op.attributes), formula: true }));
+            else if (op.insert && typeof op.insert.image === 'string')
+                chunks.push(createImageChunk(op.insert.image, op.attributes));
             continue;
         }
         const lines: Array<string> = op.insert.split('\n');
@@ -307,6 +320,83 @@ function normaliseAlign(align?: string): IParagraphAttributes['align'] | undefin
     if (align === 'end')
         return 'right';
     return undefined;
+}
+
+function createImageChunk(src: string, attributes?: { [name: string]: any }): ITextChunk {
+    // the size belongs to the image, rather than being formatting
+    const { width, height, alt, ...rest } = attributes || {};
+    const chunk = createChunk('', deltaInlineAttrs(rest));
+    chunk.image = { src };
+    if (parseInt(width) > 0)
+        chunk.image.width = parseInt(width);
+    return chunk;
+}
+
+// the width of the text in the results view, which an image without a width
+// of its own doesn't exceed (cf. resultsview/annotation.css)
+export const VIEW_TEXT_WIDTH = 580;
+
+// the size an image has in the results view
+export function textImageSize(image: ITextImage, naturalWidth: number, naturalHeight: number): { width: number, height: number } {
+    const width = image.width ?? Math.min(naturalWidth, VIEW_TEXT_WIDTH);
+    return { width, height: Math.max(1, Math.round(width * naturalHeight / naturalWidth)) };
+}
+
+// fills in the size of the images in an element's text, and makes each a data
+// url of a type every document format takes. one which can't be loaded is
+// left as it is. LaTeX doesn't take gifs, so there they're converted too
+export async function measureTextImages(element: IElement | null, gifs: boolean = true): Promise<void> {
+    if (element === null)
+        return;
+    if (element.type === 'group') {
+        for (const item of element.items)
+            await measureTextImages(item, gifs);
+    }
+    else if (element.type === 'text') {
+        for (const paragraph of element.paragraphs) {
+            for (const { image } of paragraph.chunks) {
+                if (image)
+                    await measureTextImage(image, gifs);
+            }
+        }
+    }
+}
+
+async function measureTextImage(image: ITextImage, gifs: boolean): Promise<void> {
+    try {
+        const loaded = new Image();
+        loaded.crossOrigin = 'anonymous';
+        loaded.src = image.src;
+        await loaded.decode();
+        if ( ! loaded.naturalWidth || ! loaded.naturalHeight)
+            return;
+        const file = parseDataUrl(image.src);
+        if (file === null || file.type === 'gif' && ! gifs) {
+            const canvas = document.createElement('canvas');
+            canvas.width = loaded.naturalWidth;
+            canvas.height = loaded.naturalHeight;
+            canvas.getContext('2d')!.drawImage(loaded, 0, 0);
+            image.src = canvas.toDataURL('image/png');
+        }
+        Object.assign(image, textImageSize(image, loaded.naturalWidth, loaded.naturalHeight));
+    }
+    catch (e) {
+        console.log(e);
+    }
+}
+
+// an image's data url as its type and bytes; null if it isn't one, or isn't
+// of a type every document format takes
+export function parseDataUrl(url: string): { type: 'png' | 'jpg' | 'gif', data: Uint8Array } | null {
+    const match = /^data:image\/(png|jpeg|jpg|gif);base64,/i.exec(url);
+    if (match === null)
+        return null;
+    const binary = atob(url.substring(match[0].length));
+    const data = new Uint8Array(binary.length);
+    for (let i = 0; i < binary.length; i++)
+        data[i] = binary.charCodeAt(i);
+    const type = match[1].toLowerCase();
+    return { type: (type === 'jpeg' ? 'jpg' : type) as 'png' | 'jpg' | 'gif', data };
 }
 
 function createChunk(content: string, attributes?: IChunkAttributes): ITextChunk {

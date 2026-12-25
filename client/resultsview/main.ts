@@ -204,7 +204,11 @@ class Main {  // this is constructed at the bottom
 
     _reallyNotifyResize() {
         let rect = this.$results.getBoundingClientRect();
-        let width = rect.width + 40;
+        // LOS-stat: images widened past the text stick out of the results
+        let right = rect.right;
+        for (const image of this.$results.querySelectorAll('.jmv-annotation .ql-editor img'))
+            right = Math.max(right, image.getBoundingClientRect().right);
+        let width = right - rect.left + 40;
         let height = rect.height;
         let scrollIntoView = true;
         let $focusedAnnotations = document.querySelectorAll('.jmv-annotation.focused');
@@ -613,6 +617,8 @@ class Main {  // this is constructed at the bottom
             this.$body.addEventListener('annotation-format-changed', this.onAnnotationFormatChanged);
 
             this.$body.addEventListener('annotation-changed', this.onAnnotationChanged);
+
+            this.$body.addEventListener('annotation-image-resized', this._reallyNotifyResize);
 
             ready(() => {
                 if (navigator.platform === 'Win32')
