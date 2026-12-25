@@ -233,3 +233,57 @@ describe('result resize adapters', () => {
         }
     });
 });
+
+describe('images in annotations', () => {
+    const picture = 'data:image/png;base64,iVBORw0KGgo=';
+
+    async function annotate(attributes?: Record<string, string>) {
+        // quill needs these, and jsdom has neither
+        Range.prototype.getBoundingClientRect ??= () => new DOMRect();
+        vi.stubGlobal('getParam', () => null);
+        document.execCommand ??= () => false;
+        const { default: Annotation } = await import('../annotation');
+        const annotation = new Annotation([], 'topText', 'Annotation');
+        document.body.append(annotation);
+        annotation.setContents({ ops: [
+            { insert: 'before ' },
+            { insert: { image: picture }, ...(attributes && { attributes }) },
+            { insert: '\n' },
+        ] });
+        const image = annotation.querySelector<HTMLImageElement>('.ql-editor img')!;
+        const resizer = annotation.imageResizer;
+        vi.spyOn(resizer, 'maxWidth').mockReturnValue(580);
+        const stored = () => annotation.getContents().ops.find(op => op.insert.image)!.attributes;
+        return { annotation, image, resizer, stored };
+    }
+
+    it('stores only the width, within the width of the text', async () => {
+        const { image, resizer, stored } = await annotate({ width: '900', height: '450' });
+        resizer.select(image);
+        resizer.setWidth(300);
+        expect(stored()).toEqual({ width: '300' });
+        resizer.setWidth(5000);
+        expect(stored()).toEqual({ width: '580' });
+        resizer.setWidth(-20);
+        expect(stored()).toEqual({ width: '40' });
+    });
+
+    it('returns to the automatic size, and undoes one change at a time', async () => {
+        const { annotation, image, resizer, stored } = await annotate();
+        resizer.select(image);
+        resizer.setWidth(300);
+        resizer.setWidth(200);
+        annotation.editor.history.undo();
+        expect(stored()).toEqual({ width: '300' });
+        resizer.setWidth(null);
+        expect(stored()).toBeUndefined();
+    });
+
+    it('drops the frame when the image goes', async () => {
+        const { annotation, image, resizer } = await annotate();
+        resizer.select(image);
+        expect(annotation.querySelector('.image-resize-frame')).not.toBeNull();
+        annotation.setContents(null);
+        expect(annotation.querySelector('.image-resize-frame')).toBeNull();
+    });
+});

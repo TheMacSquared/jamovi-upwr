@@ -7,6 +7,10 @@ zgodności modułów opcjonalnych: [`packaging/MODULES.md`](packaging/MODULES.md
 
 ## Niewydane (linia latest)
 
+- Zrzuty ekranu i inne obrazy wklejone do tekstu w wynikach mieszczą się w szerokości
+  bloku zamiast być przycinane. Po kliknięciu obrazu można zmienić jego rozmiar, ciągnąc
+  uchwyt w rogu; dwukrotne kliknięcie uchwytu przywraca dopasowanie automatyczne.
+  Dotyczy to także obrazów w plikach zapisanych wcześniej.
 - Analizy można umieszczać między blokami tekstu. W Notatniku **Dodaj tekst** dzieli
   wklejoną treść, na przykład listę zadań, na bloki widoczne w spisie obok analiz.
   Bloki i analizy przeciąga się lub przesuwa strzałkami, a **Dodaj analizę poniżej**

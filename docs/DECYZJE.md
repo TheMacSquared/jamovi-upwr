@@ -1557,6 +1557,20 @@ do latest.
 - Przyczyna i moment powstania niezbadane.
 - Oczekiwane: cała etykieta mieści się na wykresie, także w eksporcie.
 
+### Zadanie 46 — Rozmiar obrazów wklejonych do tekstu
+- Prośba Maćka 2026-12-25: zrzuty wklejane do wyników były przycinane, bez
+  możliwości zmiany rozmiaru.
+- Pliki: `client/resultsview/annotation.ts` (`ImageResizer`), `annotation.css`,
+  `test/resize.test.ts`. Serwer i format .omv bez zmian.
+- Obraz szerszy od tekstu jest zmniejszany w CSS (`max-width: 100%`), także
+  w starszych plikach. Mniejszych nie powiększamy, żeby się nie rozmywały.
+- Kliknięcie obrazu pokazuje uchwyt w rogu. W treści zapisywana jest tylko
+  szerokość (atrybut `width` Quilla), więc proporcje są zawsze zachowane.
+  Dwukrotne kliknięcie uchwytu usuwa ją, Ctrl+strzałki zmieniają ją o 10 px.
+- Zauważone przy okazji, OTWARTE: obrazy z tekstu są pomijane w eksporcie
+  i kopiowaniu, bo `delta2Paragraphs` w `client/main/formatio/hydrate.ts`
+  przepuszcza tylko tekst i wzory.
+
 ## Zadania techniczne
 
 ### Zadanie techniczne 8: Niezawodność obsługi analiz po merge 28.17
