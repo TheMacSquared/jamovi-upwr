@@ -1970,3 +1970,10 @@ Do Lab dołączono main 1d2575c7 (zadanie 43). Zmienia się tylko klient.
 Serwer Lab ma już przenoszenie analiz (`MOVE`) i pole `analysisOrder`,
 dlatego katalogu runtime nie trzeba odświeżać. Wystarczy zbudować klienta,
 przygotować shared i skompilować Lab.
+
+Windows x64: testy klienta 473/473, Rust 15/15, test_shared.py 4/4. W oknie
+WebView2 na Pingwinach sprawdzono (skryptem przez port debugowania) podział
+tekstu na bloki, wstawienie analizy pod blok, strzałki, przeciąganie, zapis
+i ponowne otwarcie .omv oraz przeniesienie karty do nowego okna. Nie
+sprawdzano systemowego okna zapisu ani przykładu transfer. Na macOS nie budowano.
+Zadanie 45 (ucięta etykieta osi) występuje też w Lab.
