@@ -1543,6 +1543,20 @@ do latest.
 - Podział listy zamienia numery na tekst, bo numeracja zaczynałaby się od nowa.
 - Lab ma osobny serwer: po przeniesieniu sprawdzić tam obsługę `MOVE`.
 
+### Zadanie 44 — Źródła zbioru znikają z bibliografii (OTWARTE)
+- Zauważone 2026-12-25 w podglądzie gałęzi `bloki-tekstu`. Po zapisaniu Pingwinów
+  z Biblioteki jako `.omv` i ponownym otwarciu w bibliografii brakuje dwóch źródeł
+  zbioru: Gorman i in. 2014 oraz Horst i in. 2022.
+- Przyczyna i moment powstania niezbadane. Punkt wyjścia: `_updateDatasetRefs`
+  w `client/main/resultspanel.ts` i `findDataset` w `client/main/datasetdocs`.
+- Oczekiwane: źródła zbioru z Biblioteki zostają po zapisie i otwarciu pliku.
+
+### Zadanie 45 — Ucięta etykieta osi na histogramie (OTWARTE)
+- Zauważone 2026-12-25 w podglądzie: histogram masy ciała według gatunku
+  (Pingwiny) ma uciętą przy prawej krawędzi ostatnią etykietę osi, „6500”.
+- Przyczyna i moment powstania niezbadane.
+- Oczekiwane: cała etykieta mieści się na wykresie, także w eksporcie.
+
 ## Zadania techniczne
 
 ### Zadanie techniczne 8: Niezawodność obsługi analiz po merge 28.17
