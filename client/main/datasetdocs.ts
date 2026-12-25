@@ -69,14 +69,19 @@ interface ModuleDefinition {
 export interface FoundDataset {
     module: string;
     dataset: DatasetDefinition;
+    // recognised by its variables: the file has a name of its own
+    ownFile?: boolean;
 }
 
 const LIBRARY_PATH = /^\{\{Examples\}\}\/([^/]+)\/([^/]+)$/;
 const INSTALLED_PATH = /(?:^|\/)modules\/([^/]+)\/data\/([^/]+)$/;
 
-// data sets saved elsewhere are only recognised by their title, and only
-// those of jDane (as before other modules had documented data sets)
+// data sets saved elsewhere are recognised by their title, only those of jDane
+// (as before other modules had documented data sets), or by their variables
 const TITLE_MODULE = 'jDane';
+const MIN_VARIABLES = 3;
+const MIN_VARIABLES_PARTIAL = 6;
+const MIN_SHARE = 0.75;
 
 const modules = new Map<string, Promise<ModuleDefinition | null>>();
 
@@ -95,7 +100,41 @@ function loadModule(name: string): Promise<ModuleDefinition | null> {
     return module;
 }
 
-export async function findDataset(instance: Instance): Promise<FoundDataset | null> {
+// The names the columns had when they were imported: these are kept in a .omv,
+// and survive renaming.
+function importNames(instance: Instance): Set<string> {
+    const names = new Set<string>();
+    for (const column of instance.dataSetModel().attributes.columns) {
+        if (column.importName)
+            names.add(column.importName);
+    }
+    return names;
+}
+
+// The data set a file was made from, by the variables it holds. All of them,
+// or most in a larger set (some may have been deleted). A wrong citation is
+// worse than a missing one, so only data sets which have something to cite are
+// considered, and when two fit equally well, neither is taken.
+export function matchVariables<T extends { dataset: DatasetDefinition }>(names: Set<string>, candidates: T[]): T | null {
+    let best: T | null = null;
+    let bestCount = 0;
+    for (const candidate of candidates) {
+        const documentation = candidate.dataset.documentation;
+        if ( ! documentation?.citations?.length || ! documentation.variables)
+            continue;
+        const total = documentation.variables.length;
+        const count = documentation.variables.filter(variable => names.has(variable.name)).length;
+        const fits = count === total ? count >= MIN_VARIABLES
+            : count >= MIN_VARIABLES_PARTIAL && count >= MIN_SHARE * total;
+        if ( ! fits || count < bestCount)
+            continue;
+        best = count === bestCount ? null : candidate;
+        bestCount = count;
+    }
+    return best;
+}
+
+async function matchPathOrTitle(instance: Instance): Promise<FoundDataset | null> {
     const filePath = (instance.attributes.path || '').replace(/\\/g, '/');
     const title = instance.attributes.title || '';
     const match = LIBRARY_PATH.exec(filePath) || INSTALLED_PATH.exec(filePath);
@@ -109,6 +148,31 @@ export async function findDataset(instance: Instance): Promise<FoundDataset | nu
     if ( ! dataset?.documentation)
         return null;
     return { module: moduleName, dataset };
+}
+
+async function installedModules(instance: Instance): Promise<string[]> {
+    const modules = instance.modules();
+    if (modules.get('modules').length === 0)
+        await new Promise<void>(resolve => modules.once('change:modules', () => resolve()));
+    return modules.get('modules').map(module => module.name);
+}
+
+export async function findDataset(instance: Instance): Promise<FoundDataset | null> {
+    const found = await matchPathOrTitle(instance);
+    if (found !== null || importNames(instance).size < MIN_VARIABLES)
+        return found;
+
+    // a file of the user's own
+    const candidates: FoundDataset[] = [ ];
+    for (const name of await installedModules(instance)) {
+        const module = await loadModule(name);
+        for (const dataset of module?.datasets ?? [ ])
+            candidates.push({ module: name, dataset, ownFile: true });
+    }
+
+    // another file may have been opened in the meantime
+    return await matchPathOrTitle(instance)
+        ?? matchVariables(importNames(instance), candidates);
 }
 
 export function datasetReferences(found: FoundDataset | null): IReference[] {

@@ -54,7 +54,7 @@ export function setupCardHeaders(instance: Instance, dataSetModel: DataSetModel,
 
     const updateDataset = async () => {
         const found = await findDataset(instance);
-        datasetName = found !== null ? found.dataset.name : '';
+        datasetName = found !== null && ! found.ownFile ? found.dataset.name : '';
         update();
     };
 

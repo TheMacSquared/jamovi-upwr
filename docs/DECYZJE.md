@@ -494,8 +494,8 @@ cytowanie warunkowe; polski APA; zbiory danych — wariant B2):
   `{{Examples}}/<moduł>/<plik>` i dopisuje pozycje po jUPWR/jamovi/R.
   Eksport/schowek (`resultspanel._hydrateAll`) bierze tę samą listę,
   duplikaty usuwa po treści, nie po kluczu.
-- Ograniczenia: zbiór zapisany jako własny .omv traci cytowanie (poza jDane,
-  rozpoznawanym po tytule); pozycje jmv (angielskie) i nasze (polskie) tego
+- Zbiór zapisany jako własny .omv: zob. zadanie 44.
+- Ograniczenia: pozycje jmv (angielskie) i nasze (polskie) tego
   samego pakietu pojawiają się dwa razy; literatura metod (Wobbrock,
   Johansen, Newcombe, Bonett-Wright) — nie dodana.
 
@@ -1543,19 +1543,28 @@ do latest.
 - Podział listy zamienia numery na tekst, bo numeracja zaczynałaby się od nowa.
 - Lab ma osobny serwer: po przeniesieniu sprawdzić tam obsługę `MOVE`.
 
-### Zadanie 44 — Źródła zbioru znikają z bibliografii (OTWARTE)
-- Zauważone 2026-12-25 w podglądzie gałęzi `bloki-tekstu`. Po zapisaniu Pingwinów
-  z Biblioteki jako `.omv` i ponownym otwarciu w bibliografii brakuje dwóch źródeł
-  zbioru: Gorman i in. 2014 oraz Horst i in. 2022.
-- Przyczyna i moment powstania niezbadane. Punkt wyjścia: `_updateDatasetRefs`
-  w `client/main/resultspanel.ts` i `findDataset` w `client/main/datasetdocs`.
-- Oczekiwane: źródła zbioru z Biblioteki zostają po zapisie i otwarciu pliku.
+### Zadanie 44 — Źródła zbioru znikają z bibliografii (1.6.0)
+- Zauważone 2026-12-25: po zapisaniu Pingwinów z Biblioteki jako `.omv`
+  i ponownym otwarciu brakowało w bibliografii źródeł zbioru.
+- Przyczyna: `findDataset` (`client/main/datasetdocs.ts`) rozpoznawał zbiór po
+  ścieżce z Biblioteki, a w jDane także po tytule. Zapisany plik ma własne.
+- Teraz własny plik jest rozpoznawany po nazwach zmiennych z chwili importu
+  (`importName`, zapisane w .omv, odporne na zmianę nazwy w arkuszu). Format .omv
+  i serwer bez zmian, więc działa to też dla plików zapisanych wcześniej.
+- Warunek: są wszystkie opisane zmienne (co najmniej 3) albo co najmniej 6
+  i 75% z nich. Przy remisie zbiorów nie dodajemy źródeł, bo błędne cytowanie
+  jest gorsze niż brak. Pod uwagę brane są tylko zbiory, które mają źródła.
+- W takim pliku działa też „O zbiorze”, ale nagłówek danych pokazuje nazwę
+  pliku, nie zbioru (`ownFile`). Test: `client/main/tests/datasetdocs.test.ts`.
 
-### Zadanie 45 — Ucięta etykieta osi na histogramie (OTWARTE)
-- Zauważone 2026-12-25 w podglądzie: histogram masy ciała według gatunku
-  (Pingwiny) ma uciętą przy prawej krawędzi ostatnią etykietę osi, „6500”.
-- Przyczyna i moment powstania niezbadane.
-- Oczekiwane: cała etykieta mieści się na wykresie, także w eksporcie.
+### Zadanie 45 — Ucięta etykieta osi na histogramie (1.6.0)
+- Zauważone 2026-12-25: histogram masy ciała według gatunku (Pingwiny) miał
+  uciętą ostatnią etykietę osi, „6500”.
+- Przyczyna: motywy LOS-stat miały z prawej margines 8 pt, a połowa etykiety
+  przy krawędzi osi wystaje bardziej. Dotyczyło to wykresów bez legendy po prawej,
+  we wszystkich modułach.
+- Prawy margines w `jmvcore/R/themes.R` to teraz 1,5 rozmiaru pisma: mieści
+  5 cyfr nawet na samej krawędzi. Test: `test-themes.R`; jmvcore 28.3.8.
 
 ### Zadanie 46 — Rozmiar obrazów wklejonych do tekstu
 - Prośba Maćka 2026-12-25: zrzuty wklejane do wyników były przycinane, bez
@@ -1758,3 +1767,17 @@ Istniejąca sesja jUPWR pozostała bez zmian.
   trwa 1,7 i 1,4 s, a w teście t bez różnicy.
 - Zysk jest niewielki, a jmvcore bardziej odbiega od jamovi. Mimo to Maciek
   zdecydował o dołączeniu.
+
+### Zadanie techniczne 22: Kliknięcie pustej notatki ginęło
+- Objaw: po kliknięciu pustego miejsca pod analizą notatka się otwierała, ale nie
+  przyjmowała tekstu, a widok potrafił przeskoczyć.
+- Przyczyna 1: puste notatki wczytują edytor dopiero przy użyciu (zadanie
+  techniczne 20). Kliknięcie docierało do ramki o zerowej wysokości,
+  `elementFromPoint` zwracało `null` i kliknięcie przepadało z błędem.
+- Przyczyna 2: Chromium 159 nie pozwala ramce z innego adresu samej przejąć
+  fokusu. Ramki wyników mają teraz `allow: focus-without-user-activation`.
+- Teraz `_noteReady` w `resultspanel.ts` czeka, aż notatka zostanie narysowana,
+  a `resultsview/main.ts` kieruje kliknięcie w dowolne miejsce notatki do pola
+  tekstu. Podwójne kliknięcie nie odznacza notatki.
+- Notatka traci fokus, gdy w tej samej chwili powstaje nowa analiza, bo program
+  ją zaznacza i do niej przewija. Zostawione bez zmian.

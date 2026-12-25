@@ -348,8 +348,14 @@ class Main {  // this is constructed at the bottom
         }
         else if (hostEvent.type === 'click') {
             let el = document.elementFromPoint(hostEvent.pageX, hostEvent.pageY);
-            if (el === document.body)
+            if (el === null || el === document.body || el === document.documentElement)
                 el = this.$results;
+            if (el === null)
+                return;
+            // a note is entered by a click anywhere in it, also when its frame
+            // is only just opening, and there's nothing under the pointer yet
+            if (el === this.$results && this.resultsDefn.isEmpty && hostEvent.button !== 2)
+                el = Annotations.controls.find(control => control.suffix !== 'heading') ?? el;
             const clickEvent = new MouseEvent('click', {
                 view: window,
                 bubbles: true,

@@ -380,8 +380,8 @@ wskazane dla niego w spisie. Nowe zadania i zmiany statusu wpisuj w
 | 41 | Kopiowanie i eksport wykresu bez tła | klient, jmvcore | zrobione w 1.6.0 |
 | 42 | Karty dokumentów na pasku tytułowym | Electron, klient | zrobione w 1.6.0 |
 | 43 | Analizy między blokami tekstu | klient | zrobione w 1.6.0 |
-| 44 | Źródła zbioru znikają z bibliografii po ponownym otwarciu pliku | klient | OTWARTE: do zbadania |
-| 45 | Ucięta ostatnia etykieta osi na histogramie | do ustalenia | OTWARTE: do zbadania |
+| 44 | Źródła zbioru znikają z bibliografii po ponownym otwarciu pliku | klient | zrobione w 1.6.0 |
+| 45 | Ucięta ostatnia etykieta osi na histogramie | jmvcore | zrobione w 1.6.0 |
 | 46 | Obrazy wklejone do tekstu: rozmiar i eksport | klient, serwer (LaTeX) | zrobione |
 
 ### Spis zadań technicznych
