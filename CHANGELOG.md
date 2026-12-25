@@ -11,7 +11,7 @@ zgodności modułów opcjonalnych: [`packaging/MODULES.md`](packaging/MODULES.md
   bloku zamiast być przycinane. Po kliknięciu obrazu można zmienić jego rozmiar, ciągnąc
   uchwyt w rogu, także ponad szerokość bloku; dwukrotne kliknięcie uchwytu przywraca
   dopasowanie automatyczne.
-  Dotyczy to także obrazów w plikach zapisanych wcześniej.
+  Zrzuty w plikach zapisanych wcześniej też mieszczą się w bloku.
 - Analizy można umieszczać między blokami tekstu. W Notatniku **Dodaj tekst** dzieli
   wklejoną treść, na przykład listę zadań, na bloki widoczne w spisie obok analiz.
   Bloki i analizy przeciąga się lub przesuwa strzałkami, a **Dodaj analizę poniżej**
