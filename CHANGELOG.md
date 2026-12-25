@@ -7,16 +7,6 @@ zgodności modułów opcjonalnych: [`packaging/MODULES.md`](packaging/MODULES.md
 
 ## Niewydane (linia latest)
 
-- Zrzuty ekranu i inne obrazy wklejone do tekstu w wynikach mieszczą się w szerokości
-  bloku zamiast być przycinane. Po kliknięciu obrazu można zmienić jego rozmiar, ciągnąc
-  uchwyt w rogu, także ponad szerokość bloku; dwukrotne kliknięcie uchwytu przywraca
-  dopasowanie automatyczne.
-  Zrzuty w plikach zapisanych wcześniej też mieszczą się w bloku.
-- Obrazy wklejone do tekstu trafiają do eksportu PDF, HTML, Word, ODT i LaTeX oraz
-  do schowka, w rozmiarze ustawionym w wynikach. Dotąd były pomijane.
-- Eksport do PDF w wersji przeglądarkowej (Docker) nie zawiesza się, tylko od razu
-  informuje, że działa w zainstalowanym programie, i podpowiada drogę przez HTML.
-- W eksporcie Word otwartym w LibreOffice wykresy nie są ucinane do wysokości wiersza.
 - Analizy można umieszczać między blokami tekstu. W Notatniku **Dodaj tekst** dzieli
   wklejoną treść, na przykład listę zadań, na bloki widoczne w spisie obok analiz.
   Bloki i analizy przeciąga się lub przesuwa strzałkami, a **Dodaj analizę poniżej**
@@ -67,6 +57,16 @@ testowego serwera Python ani silnika jamovi. Na Windows sprawdzono również
 arkusz, statystyki opisowe, histogram i zapis pliku OMV. Potwierdzono też
 pytanie Autorecenzji o niezależność pomiarów w ANOVA.
 
+- Zrzuty ekranu i inne obrazy wklejone do tekstu w wynikach mieszczą się w szerokości
+  bloku zamiast być przycinane. Po kliknięciu obrazu można zmienić jego rozmiar, ciągnąc
+  uchwyt w rogu, także ponad szerokość bloku; dwukrotne kliknięcie uchwytu przywraca
+  dopasowanie automatyczne.
+  Zrzuty w plikach zapisanych wcześniej też mieszczą się w bloku.
+- Obrazy wklejone do tekstu trafiają do eksportu PDF, HTML, Word, ODT i LaTeX oraz
+  do schowka, w rozmiarze ustawionym w wynikach. Dotąd były pomijane.
+- Eksport do PDF w wersji przeglądarkowej (Docker) nie zawiesza się, tylko od razu
+  informuje, że działa w zainstalowanym programie, i podpowiada drogę przez HTML.
+- W eksporcie Word otwartym w LibreOffice wykresy nie są ucinane do wysokości wiersza.
 - Karty dokumentów w aplikacji na macOS i Windows: dokumenty otwierają się
   w kartach na pasku tytułowym. Kartę można przeciągnąć, aby zmienić
   kolejność, wyciągnąć do nowego okna albo dołączyć do innego. Dane, wyniki
