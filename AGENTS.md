@@ -397,6 +397,7 @@ wskazane dla niego w spisie. Nowe zadania i zmiany statusu wpisuj w
 | Lab 52 | Analizy między blokami tekstu w Lab | klient | zrobione na Windows, macOS otwarte |
 | Lab 53 | Obrazy w tekście wyników w Lab | klient, lab/prepare_shared.py | zrobione na Windows, macOS otwarte |
 | Lab 54 | Bibliografia, etykieta osi i pusta notatka w Lab | klient, runtime (jmvcore) | zrobione na Windows, macOS otwarte |
+| Lab 55 | Pusty arkusz po powiększeniu okna w Lab | klient | OTWARTE: próba na Windows i macOS |
 
 ### Spis zadań technicznych
 

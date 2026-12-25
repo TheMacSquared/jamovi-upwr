@@ -1782,6 +1782,16 @@ Istniejąca sesja jUPWR pozostała bez zmian.
 - Notatka traci fokus, gdy w tej samej chwili powstaje nowa analiza, bo program
   ją zaznacza i do niej przewija. Zostawione bez zmian.
 
+### Zadanie techniczne 23: Pusty arkusz po powiększeniu okna
+- Objaw: w wąskim oknie widać tylko opcje i wyniki, a po powiększeniu okna miejsce
+  arkusza jest puste, dopóki nie przesunie się separatora.
+- Przyczyna: `checkDockConditions` w `splitpanel.ts` ustawia panelowi węższemu niż
+  40 px `opacity: 0`. Po zmianie rozmiaru okna `_applyShare` przywracało arkuszowi
+  szerokość, ale nie widoczność.
+- Teraz widoczność obu skrajnych paneli ustala `_updateOpacity`, wywoływane także
+  po zmianie rozmiaru okna i po każdym podziale szerokości.
+- Test: `client/main/tests/splitpanel.test.ts`.
+
 ## LOS-stat Lab
 
 Zadania Lab mają własną numerację z przedrostkiem „Lab”, bo numery 41 i 42
@@ -2051,3 +2061,10 @@ Windows x64 (9e1c5b6c): jmvcore 28.3.8 w runtime, testy klienta 496/496,
 Rust 15/15, test_shared.py 5/5. W oknie Lab sprawdzono źródła Pingwinów po
 ponownym otwarciu .omv, etykietę „6500” i pisanie po jednym kliknięciu notatki.
 Nie sprawdzano eksportu wykresu ani instalatora. Na macOS nie budowano.
+
+### Zadanie Lab 55 — pusty arkusz po powiększeniu okna w Lab (2026-12-25)
+
+Dołączono main do d901bba (zadanie techniczne 23). Zmiana dotyczy tylko klienta
+(`client/main/splitpanel.ts`), runtime bez zmian. Usterka występowała też w Lab
+na Windows. Do sprawdzenia w oknie Lab: wąskie okno z opcjami analizy,
+potem powiększenie bez ruszania separatora.
