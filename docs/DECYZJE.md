@@ -2011,3 +2011,9 @@ Do Lab dołączono main 6a8ac2dc (zadanie 46): dopasowanie i zmianę rozmiaru
 obrazów oraz ich eksport. Zapis obrazów w paczce LaTeX wymaga serwera, dlatego
 `lab/prepare_shared.py` dołącza do shared także `utils/latexify.py` i pakiet
 `utils`. Katalogu runtime nie trzeba odświeżać.
+
+Windows x64 (13db7d41): testy klienta 490/490, Rust 15/15, test_shared.py 5/5.
+W oknie WebView2 skryptem sprawdzono dopasowanie obrazu, uchwyt, zapis i ponowne
+otwarcie .omv oraz eksport do PDF, HTML, DOCX i LaTeX. Nie sprawdzano wklejania
+z systemowego schowka ani okna zapisu. Na macOS nie budowano.
+Później dołączono z main poprawkę układu dużych obrazów w LaTeX.
