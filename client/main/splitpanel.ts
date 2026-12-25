@@ -54,7 +54,17 @@ export class SplitPanel extends EventDistributor {
 
     onWindowResize() {
         this._applyShare();
+        this._updateOpacity();
         this._saveWidths();
+    }
+
+    // LOS-stat: a pane squeezed to nothing is made transparent, and has to be
+    // shown again whenever it gets its width back, not only after a splitter
+    // was dragged: a wider window gives the data its share back too
+    _updateOpacity() {
+        const columns = getComputedStyle(this).gridTemplateColumns.split(' ').map(x => parseInt(x));
+        this.getSection(0).style.opacity = columns[0] <= 40 ? '0' : '';
+        this.getSection(-1).style.opacity = columns[columns.length - 1] <= 40 ? '0' : '';
     }
 
     // LOS-stat: the results keep their share of the width when the window
@@ -104,6 +114,7 @@ export class SplitPanel extends EventDistributor {
             const columns = getComputedStyle(this).gridTemplateColumns.split(' ');
             this._otherWidth = parseInt(columns[0]) + parseInt(columns[1]) + parseInt(columns[2]);
         }
+        this._updateOpacity();
         this.onTransitioning();
     }
 
@@ -716,15 +727,7 @@ export class SplitPanel extends EventDistributor {
                 this._allResults = this.widths[0] <= 40 && (wideCount <= 1 || this._allResults);
                 this._allData = this.widths[this.widths.length-1] <= 40 && wideCount <= 1;
 
-                if (this.widths[0] <= 40)
-                    this._sectionsList[0].style.opacity = '0';
-                else
-                    this._sectionsList[0].style.opacity = '';
-
-                if (this.widths[this.widths.length-1] <= 40)
-                    this._sectionsList[this._sectionsList.length-1].style.opacity = '0';
-                else
-                    this._sectionsList[this._sectionsList.length-1].style.opacity = '';
+                this._updateOpacity();
 
                 if (updateMode) {
                     if (this._allResults)

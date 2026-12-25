@@ -61,6 +61,9 @@ pytanie Autorecenzji o niezależność pomiarów w ANOVA.
   (jmvcore 28.3.8).
 - Pusta notatka pod analizą przyjmuje tekst od pierwszego kliknięcia. Dotąd
   kliknięcie bywało gubione, gdy notatka dopiero się otwierała.
+- Arkusz danych pojawia się od razu po powiększeniu okna, w którym wcześniej
+  mieściły się tylko opcje analizy i wyniki. Dotąd jego miejsce pozostawało puste
+  do czasu przesunięcia separatora.
 - Zrzuty ekranu i inne obrazy wklejone do tekstu w wynikach mieszczą się w szerokości
   bloku zamiast być przycinane. Po kliknięciu obrazu można zmienić jego rozmiar, ciągnąc
   uchwyt w rogu, także ponad szerokość bloku; dwukrotne kliknięcie uchwytu przywraca
