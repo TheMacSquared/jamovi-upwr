@@ -105,7 +105,7 @@ Output <- R6::R6Class('Output',
                     index <- 1
             } else {
                 index <- indexOf(key, private$.keys)
-                if ( ! is.na(index))
+                if (is.na(index))
                     return()
             }
             private$.descriptions[index] <- description
@@ -116,7 +116,7 @@ Output <- R6::R6Class('Output',
                     index <- 1
             } else {
                 index <- indexOf(key, private$.keys)
-                if ( ! is.na(index))
+                if (is.na(index))
                     return()
             }
             private$.titles[index] <- title
@@ -213,10 +213,10 @@ Output <- R6::R6Class('Output',
             bound <- self$getBoundVars(private$.itemsExpr)
             changes <- vChanges[vChanges %in% bound]
 
-            for (vChanged in changes) {
-                index <- indexOf(name, private$.names)
-                if ( ! is.na(index))
-                    private$.stales[index] <- TRUE
+            for (i in seq_along(private$.keys)) {
+                keyElems <- unlist(private$.keys[[i]], use.names=FALSE)
+                if (base::any(keyElems %in% changes))
+                    private$.stales[i] <- TRUE
             }
         },
         asProtoBuf=function(incAsText=FALSE, status=NULL, includeState=TRUE) {

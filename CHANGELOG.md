@@ -160,6 +160,24 @@ pytanie Autorecenzji o niezależność pomiarów w ANOVA.
   IMGW. Wbudowany raster NDVI jest inny, więc zapisana analiza rastra po
   ponownym obliczeniu da inne wyniki. „Porównanie grup satelitów” zniknęło
   z menu, bo to samo robi ANOVA; stare pliki działają.
+- Poprawki z jamovi 28.21–28.24. Przycisk „Wklej” w notatkach i nagłówkach
+  wyników znowu działa (Electron blokował dotychczasowy sposób wklejania).
+  Formuły w analizach są sprawdzane szczelniej, więc cudzy plik `.omv` nie
+  wykona przez nie ukrytego kodu. Długie tabele wyników budują się w czasie
+  liniowym (3000 wierszy w 0,6 s zamiast 248 s), a import zmiennej z wieloma
+  poziomami jest wielokrotnie szybszy. Eksport i kopiowanie wyników używają
+  formatu liczb i separatora dziesiętnego z ustawień, a z eksportu HTML
+  znikają skrypty i style. Poprawiono też równoczesne otwieranie plików,
+  wstawianie poziomów, przeliczanie `VMEAN(x, group_by=y)` po zmianie y,
+  komórki widoku danych po usunięciu kolumny, zamknięcie palety kolorów
+  w notatce, nieaktualne przypisy w tabelach i port serwera przy IPv4/IPv6
+  (jmvcore 28.3.9).
+- jmv 2.8.7: poprawki statystyczne z gałęzi 2.8 jmv, m.in. R² w regresji
+  logistycznej wielomianowej i porządkowej, korelacja cząstkowa, CFA,
+  MANCOVA (M Boxa), rzetelność i wagi w regresji logistycznej. Dotyczy
+  analiz jmv widocznych w menu i starych plików z ukrytymi analizami jmv.
+  W jANOVA i jTestyT porównanie nie wykazało odpowiedników poprawianych
+  błędów (SS modelu, eta² w RM, znak korelacji rangowo-dwuseryjnej).
 - Pozostałe moduły wbudowane i opcjonalne zachowują wersje z 1.5.2.
 
 ## 1.5.2 — wcześniejsze zmiany (linia latest, jamovi 28.17 z poprawkami z 28.18–28.19)
