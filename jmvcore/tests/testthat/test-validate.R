@@ -33,6 +33,36 @@ testthat::test_that('validateSafeFormula rejects calls to unnamed functions', {
     testthat::expect_silent(validateSafeFormula(y ~ stats::poly(x, 2) + (a + b)^2 + z[1, ]))
 })
 
+testthat::test_that('validateSafeFormula accepts variable names with brackets', {
+
+    for (fmla in c("y ~ `(kg) mass` + `(m) height`", "`(a) y` ~ `(b) x`",
+                   "y ~ x * `(kg) mass`", "y ~ `(a) b`:`(c) d` + (1 | `(e) f`)",
+                   "y ~ `a I(x$b) c`", "y ~ I(`mass (kg)`^2)", "y ~ log(`(kg) mass`)",
+                   "y ~ `a\\`b` + `(c) d`", "y ~ `system('ls')`")) {
+        testthat::expect_silent(validateSafeFormula(stats::as.formula(fmla)))
+        testthat::expect_silent(jmvcore::asFormula(fmla))
+    }
+
+    # the formula itself is unchanged
+    testthat::expect_equal(all.vars(jmvcore::asFormula("y ~ `(kg) mass` + `(m) height`")),
+                           c("y", "(kg) mass", "(m) height"))
+})
+
+testthat::test_that('RED TEAM: backticks in names and strings cannot hide calls', {
+
+    for (fmla in c("y ~ `\\`` + file.create('x') + `\\``",
+                   "y ~ log('`') + file.create('x') + log('`')",
+                   "y ~ cbind(`\\`` = file.create('x'), `\\`` = 1)",
+                   "y ~ `\\``(1)", "y ~ `a\\`b`(1)",
+                   "y ~ `(a) b` + `base:::system`('ls')",
+                   "y ~ `(a) b` + base::`system x`('ls')",
+                   "y ~ `(a) b` + system('ls') + `(c) d`",
+                   "y ~ I(`(a) b`$c)")) {
+        testthat::expect_error(validateSafeFormula(stats::as.formula(fmla)), "Security violation")
+        testthat::expect_error(jmvcore::asFormula(fmla), "Security violation")
+    }
+})
+
 testthat::test_that('validateSafeFormula accepts safe formulas', {
 
     # Basic formula syntax

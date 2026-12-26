@@ -547,9 +547,11 @@ function hydrateArray(arrayPB: any, target: IAddress, cursor: IAddress, context:
 function hydrateGroup(groupPB: any, target: IAddress, cursor: IAddress, context: IHydrateContext): IGroup | null {
 
     let title: string = groupPB.title;
-    if (context.top && cursor.length === 0) {
+    if (cursor.length === 0) {
+        // the analysis itself, whose heading the user can change
         title = context.values['results//heading'] || title;
-        return { type: 'group', title, items: [] };
+        if (context.top)
+            return { type: 'group', title, items: [] };
     }
 
     const items = hydrateElements(groupPB.group.elements, target, cursor, context);
