@@ -172,6 +172,12 @@ pytanie Autorecenzji o niezależność pomiarów w ANOVA.
   komórki widoku danych po usunięciu kolumny, zamknięcie palety kolorów
   w notatce, nieaktualne przypisy w tabelach i port serwera przy IPv4/IPv6
   (jmvcore 28.3.9).
+- Kopiowanie i eksport wyników zachowują własny nagłówek analizy. Dotąd zamiast
+  niego pojawiała się domyślna nazwa analizy.
+- Regresja i inne modele przyjmują kilka zmiennych o nazwach zaczynających się
+  od nawiasu, np. `(kg) masa` i `(m) wzrost`. Dotąd kończyły się błędem
+  „Security violation”. Apostrof odwrotny w nazwie lub tekście nie ukryje już
+  w formule wywołania funkcji.
 - Po sprawdzeniu tych poprawek: tekst wklejony lub wstawiony ze wstążki
   do nagłówka analizy nie ginie po zmianie ustawień, formuła nie może wywołać
   funkcji ukrytej w nawiasie, np. `(file.create)('x')`, a Autorecenzja ma pytania

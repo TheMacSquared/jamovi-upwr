@@ -11,6 +11,26 @@ function fromDelta(ops: Array<any>): IText {
     return hydrate(pb, { values: { 'results//topText': { ops } } }) as IText;
 }
 
+describe("an analysis's heading", () => {
+
+    const inner = { name: 'inner', title: 'Inner', visible: 0, group: { elements: [
+        { name: 't', title: 'Table', visible: 0, preformatted: 'x' } ] } };
+    const pb = { name: 'g', title: 'Default', visible: 0, group: { elements: [ inner ] } };
+    const values = { 'results//heading': 'My heading' };
+
+    it("is the user's own, if there's one", () => {
+        const group = hydrate(pb, { values }) as IGroup;
+        expect(group.title).toBe('My heading');
+        expect(group.items.map(item => (item as IGroup).title)).toEqual([ 'Inner' ]);
+        expect((hydrate(pb, { values, top: true }) as IGroup).title).toBe('My heading');
+        expect((hydrate(pb) as IGroup).title).toBe('Default');
+    });
+
+    it("isn't given to a group within the analysis", () => {
+        expect((hydrate(pb, { values, address: [ 'inner' ] }) as IGroup).title).toBe('Inner');
+    });
+});
+
 describe('hydration of annotations (quill deltas)', () => {
 
     it('splits lines into paragraphs, with inline formatting on chunks', () => {

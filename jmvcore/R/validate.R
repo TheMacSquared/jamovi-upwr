@@ -23,7 +23,9 @@ validateSafeFormula <- function(fmla, additional_allowed_functions = NULL) {
 
   .validate_call_heads(fmla)
 
-  formula_text <- paste(deparse(fmla, width.cutoff = 500), collapse = " ")
+  # The checks below scan text, so names such as `(kg) mass`, and backticks in
+  # names or strings, mustn't be able to be mistaken for code, or to hide it
+  formula_text <- paste(deparse(.mask_names(fmla), width.cutoff = 500), collapse = " ")
 
   # Allowlist of safe functions
   allowed_functions <- c(
@@ -88,11 +90,8 @@ validateSafeFormula <- function(fmla, additional_allowed_functions = NULL) {
          call. = FALSE)
   }
 
-  # Strip backtick-quoted variable names (e.g. `Marker Level (ng/ml)`) before
-  # scanning for function calls.  Their internal content can contain '(' which
-  # would otherwise be mis-identified as a function call by the regex below.
-  # Only variable-use backtick tokens remain at this point (calls were blocked
-  # above).
+  # Variable names were masked above, so this strips what backtick-quoted
+  # tokens remain, such as the names of function parameters.
   formula_text_stripped <- gsub("`[^`]+`", "", formula_text)
 
   # Extract function calls
@@ -132,6 +131,9 @@ validateSafeFormula <- function(fmla, additional_allowed_functions = NULL) {
     named <- is.symbol(head) ||
       (is.call(head) && (identical(head[[1]], quote(`::`)) ||
                          identical(head[[1]], quote(`:::`))))
+    # a backtick in the name would upset the matching of those around names
+    if (is.symbol(head) && grepl("`", as.character(head), fixed = TRUE))
+      named <- FALSE
     if (!named)
       stop("Security violation: Only named functions can be called in formulas.",
            call. = FALSE)
@@ -146,6 +148,39 @@ validateSafeFormula <- function(fmla, additional_allowed_functions = NULL) {
   }
 
   invisible(NULL)
+}
+
+#' Internal function to replace names which need backticks with a plain one
+#' Only variables and argument names are replaced; the names of the functions
+#' called, and the operands of `::`, are left to be checked. Backticks in
+#' strings are replaced too. A formula which is itself a string is left as is.
+#' @noRd
+.mask_names <- function(expr) {
+
+  if (is.symbol(expr)) {
+    name <- as.character(expr)
+    if (nzchar(name) && make.names(name) != name)
+      return(quote(masked))
+    return(expr)
+  }
+
+  if (is.call(expr)) {
+    if (identical(expr[[1]], quote(`::`)) || identical(expr[[1]], quote(`:::`)))
+      return(expr)
+    if (!is.null(names(expr))) {
+      masked <- nzchar(names(expr)) & make.names(names(expr)) != names(expr)
+      names(expr)[masked] <- "masked"
+    }
+    # by index, as an element can be the empty symbol, as in x[1, ]
+    for (i in seq_along(expr)[-1]) {
+      if (is.symbol(expr[[i]]) || is.call(expr[[i]]))
+        expr[[i]] <- .mask_names(expr[[i]])
+      else if (is.character(expr[[i]]))
+        expr[[i]] <- gsub("`", "'", expr[[i]], fixed = TRUE)
+    }
+  }
+
+  expr
 }
 
 #' Internal function to validate I() expression content
