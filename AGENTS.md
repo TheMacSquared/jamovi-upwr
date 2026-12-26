@@ -360,10 +360,10 @@ wskazane dla niego w spisie. Nowe zadania i zmiany statusu wpisuj w
 | 21 | Elementy wyników 28.4+ (Text, Svg, vector, File) | jmvcore, jEksplor, scatr | OTWARTE: vector w jEksplor i scatr zrobione; reszta do decyzji |
 | 22 | Audyt 2026-10-14 | serwer, klient, scatr | zrobione (3 zgłoszenia do upstreamu czekają na wysłanie) |
 | 23 | Motyw i paleta na wykresach | jCzest, jperm, jCI | zrobione |
-| 24 | Audyt zmiennej przekształconej | klient, serwer | OTWARTE: punkty 4, 7, 10 i drobniejsze |
+| 24 | Audyt zmiennej przekształconej | klient, serwer | zrobione w 1.6.0 (punkt 4 świadomie bez zmian) |
 | 25 | Częstości naturalne | jRISK | zrobione |
 | 26 | RD i RR w zdarzeniach | jRISK | zrobione |
-| 27 | Audyt kodu 2026-11-05 | wszystkie | OTWARTE: lista pozostałych punktów |
+| 27 | Audyt kodu 2026-11-05 | wszystkie | zrobione w 1.6.0 |
 | 28 | Dane empiryczne obok rozkładu | distrACTION | zrobione |
 | 29 | Stabilizacja przed 1.4.1 | wiele | zrobione |
 | 30 | Audyt zmiennej przekształconej 2026-11-10 | klient, serwer | zrobione (2 poprawki; 2 punkty świadomie bez zmian; lista słabszych otwarta) |

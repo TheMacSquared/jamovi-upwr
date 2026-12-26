@@ -708,7 +708,7 @@ każdą własną skalę kolorów (manual, gradient) dodawać PO `+ ggtheme`.
 Celowo bez zmian: szare linie odniesienia, `theme_void()` w diagramach jRISK;
 kolory na sztywno w jPomiar i jWody (moduły wewnętrzne).
 
-### Zadanie 24: audyt zmiennej przekształconej (2026-10-18) — 1.1.2: 1–3, 5, 6, 8, 9, 11, 12 ZROBIONE
+### Zadanie 24: audyt zmiennej przekształconej (2026-10-18) — ZROBIONE (1.1.2 i 1.6.0)
 Trzy przeglądy (builder `conditionsbuilder.ts`, widget `recodedvarwidget.ts`,
 serwer `transform.py`/`compute/nodes.py`/`.omv`), kluczowe potwierdzone skryptami
 w obrazie Dockera. Ciche błędne wyniki / utrata reguł:
@@ -767,6 +767,28 @@ z apostrofem; `lastFormula` przenosi niedokończone wiersze między zmiennymi.
 Sprawdzone i poprawne: zapis/odczyt .omv, odwołania cykliczne, zależności,
 kolejność poziomów tekstowych, nawiasy i pierwszeństwo and/or, nazwy ze
 spacjami/polskimi literami.
+DOMKNIĘTE 2026-12-26 (1.6.0):
+- 4: bez zmian, decyzja z zadania 30.
+- 7: zmiana nazwy kolumny przepisuje nazwę w formułach przekształceń
+  (`Transform.rename_column`, `Parser.rename_column`; reguły i stare przekształcenia,
+  także przy cofaniu). Świadomie NIE w zmiennych obliczanych i filtrach: tam zostaje
+  zachowanie upstreamu. Etykiety poziomów dalej bez przepisywania (zadanie 30).
+- 10: kolumna z regułami zachowuje nazwę; przyrostek źródła dostają tylko
+  przekształcenia ze starego edytora (`_calc_column_name`).
+- Znalezione przy okazji: reguły wysłane razem z nowym przekształceniem nie były
+  parsowane, więc kolumna miała same braki do następnej edycji.
+- Drobniejsze: zapis reguł idzie kolejką (`_save` w `recodedvarwidget.ts`: jedno
+  utworzenie, potem ostatni stan, dla kolumny, w której edycję zaczęto);
+  nieużywane przekształcenia z regułami nie trafiają do `.omv`; `chooseSource`
+  nigdy nie bierze innej zmiennej przekształconej, a `is_parent_of` nie zapętla się;
+  zmiana samego typu w starym przekształceniu nie dobiera źródła; osłony w widgecie;
+  `Parser.QUOTED` obejmuje grawisy, a białe znaki w cudzysłowach zostają;
+  `setOwner` w kreatorze nie przenosi niedokończonych wierszy; kolumny `and`/`or`/`not`
+  i nazwy liczbowe działają w grawisach.
+- Świadomie bez zmian: Ctrl+Z pomija edycje reguł (semantyka upstreamu); kolumna
+  o nazwie `NA` jest czytana jako brak.
+- Testy: `server/jamovi/tests/test_jupwr_rule_names.py`,
+  `client/main/vareditor/tests/recodedvarwidget.test.ts`.
 
 
 ### Zadanie 25: jRISK — częstości naturalne w „Zdarzenia i warunkowanie" — ZROBIONE 2026-10-22 (jRISK 0.4.4)
@@ -847,7 +869,7 @@ zmian. Testy: `tests/testthat/test-utils-03.R`, `test-analyses-03.R`
 i `jrisk-pokrycie-zadan.md` (wskazanie na `eventtables`), klucz zad. 2.2
 (częstości na 10 000).
 
-### Zadanie 27: audyt kodu 2026-11-05 — pozostałe punkty — CZĘŚCIOWO (1.4.1)
+### Zadanie 27: audyt kodu 2026-11-05 — pozostałe punkty — ZROBIONE (1.4.1 i 1.6.0)
 Audyt 10 agentami (moduły kursu, klient/serwer, scatr, opcjonalne). Grupy 1–3
 (błędne wyniki, awarie, wydajność) ZROBIONE 2026-11-05 i wypchnięte; poprawki
 błędnych wyników przeniesione na `release/1.0` (wersje `x.y.z.1`, GVIF
@@ -890,7 +912,24 @@ korelacji zostaje dwustronny przy hipotezie jednostronnej (zdanie w opisie
 metod), panele macierzy rozrzutów z par kompletnych; jANOVA — w powtórzonych
 pomiarach jednostki bez pomiaru w każdej komórce są pomijane i liczone w nocie
 (wcześniej błąd „Dane niekompletne”). Poza zakresem tej tury: jSpace, klient/serwer.
-Pozostaje (priorytet zależy od wpływu na wynik i częstości użycia):
+Trzecia tura (2026-12-26, 1.6.0) domyka listę:
+- jSpace 0.3.7 — `clearWith` ze wszystkimi opcjami w tabelach z `addRow`; raster
+  z kolumn dostaje EPSG:4326 tylko przy x w ±180 i y w ±90 (siatka lokalna o małych
+  liczbach nadal wygląda jak stopnie); nota o k ograniczonym do zbioru treningowego;
+  komunikat kartogramu przy samych brakach. SGP4 na każdy krok ZMIERZONE i zostaje:
+  4321 punktów to 0,19 s (ISS) i 1,15 s (GOES-16).
+- Serwer — `Project.revision`: kopia odzyskiwania pomijana, gdy nic się nie
+  zmieniło i plik istnieje (wszystko, co zmienia dokument poza danymi, musi wołać
+  `touch()`); `websocketqueue.py` przepuszcza pojedynczą wiadomość ponad limit,
+  jedną naraz.
+- Klient — `datasetFinder` odrzuca spóźnione odpowiedzi, nieudane pobranie modułu
+  nie jest pamiętane; „Ustaw rozmiar” tylko przy `getResizeTarget() !== null`;
+  blokada przewijania tylko po zmianie rozmiaru.
+- Stable — 3 błędy testów jEksplor 0.1.4.2 potwierdzone na źródłach `release/1.0`:
+  test zakłada domyślnie włączone `missing` i `v`, a od 0.1.3 są wyłączone. Wyniki
+  modułu są poprawne; wystarczy dopisać `missing = TRUE, v = TRUE` w teście, jak na
+  latest. Na `release/1.0` nic nie zmieniono.
+Lista sprzed napraw (wszystkie punkty zamknięte, zachowana dla historii):
 - Wspólne: `format(x, big.mark = " ")` trafia w `jmvcore::format` i ignoruje
   separator („N = 1e+05”) — jperm `utils.R:195`, jCzest (tabela/zgodnosc/
   zalezne), jRISK (eventtables, relsystem, utils, fta); zamienić na `formatC`.
@@ -1032,6 +1071,8 @@ grawisy przy kolumnach; (2) zmiana etykiety poziomu w kolumnie użytej w regule
 wymaga ręcznego poprawienia reguły przez użytkownika (reguła ma starą etykietę
 i wszystko trafia do „w przeciwnym razie”) — bez przepisywania reguł i bez
 ostrzeżeń.
+(Od 1.6.0 nieaktualne są punkty o białych znakach, zmianie nazwy kolumny,
+automatycznej nazwie i kolumnach `and`/`or`/`not` — zadanie 24.)
 Otwarte, słabsze: porównanie niezgodnych typów nigdy nie pasuje i nie ostrzega
 (kolumna liczbowa z tekstem, np. „1 000”; tekstowa z liczbą); poziom „ciągła”
 z wartością tekstową daje braki bez komunikatu; `Transform.formula` zwija

@@ -135,7 +135,24 @@ pytanie Autorecenzji o niezależność pomiarów w ANOVA.
   tło. Motyw LOS-stat — jasny nie rysuje już własnego białego tła, więc
   w eksporcie do PPTX jego wykresy też są bez tła, jak w pozostałych jasnych
   motywach.
-- Moduły wbudowane i opcjonalne zachowują wersje z 1.5.2.
+- Zmienna przekształcona: po zmianie nazwy zmiennej użytej w regule reguła działa
+  dalej z nową nazwą. Dotąd wynikiem były same braki.
+- Zmienna przekształcona zachowuje swoją nazwę po wpisaniu pierwszej reguły
+  (wcześniej „T1” zmieniało się na „A - T1”) i od razu pokazuje wyniki.
+- Reguły działają dla zmiennych o nazwach `and`, `or`, `not` i takich jak `2024`.
+  Kilka spacji obok siebie w tekście w cudzysłowie zostaje bez zmian.
+- Szybka edycja reguł nie tworzy zbędnych przekształceń, a niedokończona reguła
+  nie przechodzi do innej zmiennej po zmianie zaznaczenia.
+- Kopia odzyskiwania zapisuje się tylko po zmianach w dokumencie, a nie co
+  5 minut także w bezczynnym programie.
+- Pojedynczy wynik większy niż 64 MB nie zrywa połączenia z programem.
+- „Ustaw rozmiar” jest w menu tylko tych elementów, których rozmiar można zmienić,
+  a kliknięcie wykresu nie wyłącza na chwilę przewijania do wyników.
+- jSpace 0.3.7: powtarzające się wiersze w tabelach po zmianie opcji, raster
+  z kolumn o współrzędnych w metrach bez opisu osi jako długości i szerokości
+  geograficznej, informacja o k większym od zbioru treningowego w k-NN oraz
+  komunikat zamiast błędu, gdy zmienna kartogramu nie ma żadnej wartości.
+- Pozostałe moduły wbudowane i opcjonalne zachowują wersje z 1.5.2.
 
 ## 1.5.2 — wcześniejsze zmiany (linia latest, jamovi 28.17 z poprawkami z 28.18–28.19)
 
