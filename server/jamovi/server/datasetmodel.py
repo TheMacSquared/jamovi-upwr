@@ -76,6 +76,8 @@ class DataSetModel:
     _reuseable_virtual_ids: deque
     _filters_visible: bool
     _is_edited: bool = False
+    # jUPWR: how many times the data set has been marked as edited
+    edit_count: int = 0
     _perms: Permissions
     _columns: list
     _transforms: list
@@ -273,12 +275,17 @@ class DataSetModel:
         raise KeyError('No such transform: ' + str(id))
 
     def is_parent_of(self, parent, column, deep):
-        if column.parent_id == parent.id:
-            return True
-        elif deep and column.parent_id > 0:
-            return self.is_parent_of(parent, self.get_column_by_id(column.parent_id), True)
-        else:
-            return False
+        # jUPWR: a loop further up (two columns which are each other's source)
+        # that does not include `parent` used to recurse forever
+        visited = set()
+        while column.parent_id > 0 and column.id not in visited:
+            if column.parent_id == parent.id:
+                return True
+            if not deep:
+                return False
+            visited.add(column.id)
+            column = self.get_column_by_id(column.parent_id)
+        return False
 
     def has_circular_parenthood(self, column):
         return self.is_parent_of(column, column, True)
@@ -842,6 +849,8 @@ class DataSetModel:
     @is_edited.setter
     def is_edited(self, edited: bool):
         self._is_edited = edited
+        if edited:
+            self.edit_count += 1
 
     @property
     def has_weights(self):

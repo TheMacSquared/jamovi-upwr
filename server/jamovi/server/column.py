@@ -1,6 +1,5 @@
 
 import ast
-import re
 from collections import namedtuple
 from typing import Iterable
 
@@ -356,9 +355,7 @@ class Column:
     def formula(self, formula):
         if self._child is None:
             self._create_child()
-        regex = re.compile(r'\s+')
-        formula = formula.strip()
-        formula = regex.sub(' ', formula)
+        formula = Parser.collapse_whitespace(formula.strip())
         if formula != self._child.formula:
             self._child.formula = formula
             self.set_needs_parse()

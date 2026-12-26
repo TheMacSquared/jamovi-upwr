@@ -24,6 +24,24 @@ export function isTransformShared(columns: Pick<Column, 'id' | 'transform'>[],
         && ! editedIds.includes(column.id));
 }
 
+// The column to set as the source of a variable with rules, or null to leave it
+// as it is. A source that is itself a transformed variable could make a loop.
+export function chooseSource(columns: Pick<Column, 'id' | 'columnType'>[],
+        editedIds: number[], currentId: number | null): number | null {
+    if (currentId && ! editedIds.includes(currentId) && columns.some(column => column.id === currentId))
+        return null;
+    const candidates = columns.filter(column => ! editedIds.includes(column.id));
+    const source = candidates.find(column => column.columnType === ColumnType.DATA)
+        ?? candidates.find(column => column.columnType === ColumnType.COMPUTED
+            || column.columnType === ColumnType.OUTPUT);
+    return source?.id ?? null;
+}
+
+interface PendingWrite {
+    ids: number[];
+    next: Partial<Transform> | null;    // what is still to be sent
+}
+
 class RecodedVarWidget extends HTMLElement {
 
     model: VariableModel;
@@ -47,6 +65,9 @@ class RecodedVarWidget extends HTMLElement {
     // guards the builder's onChange while we are the ones writing the formula
     _applying: boolean = false;
 
+    // changes on their way to the server, by the ids of the variables
+    _pending: Map<string, PendingWrite> = new Map();
+
     constructor(model: VariableModel) {
         super();
 
@@ -61,10 +82,8 @@ class RecodedVarWidget extends HTMLElement {
         this.append($top);
 
         // The source variable is kept out of sight too. It never reaches the
-        // result -- RECODE only falls back to it when there is no else branch,
-        // and the builder always writes one -- but the server blanks the
-        // formula when parentId is 0 (column.py, ColumnType.RECODED), so one
-        // still has to be set. _ensureParent picks it.
+        // result, but one is still set, for other builds of jamovi: see
+        // _ensureParent.
         let id1 = `transform-var-list-${instanceID}`;
         this.$variableIcon = h('div', { class: 'variable-type-icon single-variable-support' });
         this.$variableList = h('select', { id: id1, class: 'recoded-from single-variable-support' });
@@ -331,40 +350,24 @@ class RecodedVarWidget extends HTMLElement {
             this.$transformIcon.style.opacity = '0';
         else {
             let transform = this.model.dataset.getTransformById(transformId);
+            if (transform === undefined) {
+                this.$transformIcon.style.opacity = '0';
+                return;
+            }
             this.$transformIcon.style.backgroundColor = ColourPalette.get(transform.colourIndex);
             this.$transformIcon.style.opacity = '1';
         }
     }
 
-    // Write the builder's formula to this variable's transform, creating one on
-    // first use. A single-element formula array is deliberate: the server only
-    // prefixes the source column onto elements before the last one
-    // (transform.py produce_formula), so a lone element reaches the parser
-    // untouched and may reference any variable, not just $source.
-    // The source column is a formality (see the constructor), but it has to
-    // point somewhere or the server drops the formula. Anything real will do,
-    // so take the first data column that isn't this variable.
+    // The source column is a formality (see the constructor): the server reads
+    // the rules without it, but other builds of jamovi leave the variable empty
+    // when there is none. Any column with data will do.
     _ensureParent() {
-        // jUPWR: the model has no 'id' (that was always undefined, so this
-        // variable itself could become its own source); it edits 'ids'
-        let ids = this.model.get('ids');
-        let ownId = ids ? ids[0] : undefined;
-
-        let parentId = this.model.get('parentId');
-        if (parentId !== null && parentId !== 0 && parentId !== ownId
-                && this.model.dataset.getColumnById(parentId) !== undefined)
-            return;
-
-        let columns = this.model.dataset.get('columns') || [];
-        for (let column of columns) {
-            if (column.id === ownId)
-                continue;
-            if (column.columnType === ColumnType.FILTER
-                    || column.columnType === ColumnType.NONE)
-                continue;
-            this.model.set('parentId', column.id);
-            return;
-        }
+        const ids = this.model.get('ids') || [];
+        const columns = this.model.dataset.get('columns') || [];
+        const parentId = chooseSource(columns, ids, this.model.get('parentId'));
+        if (parentId !== null)
+            this.model.set('parentId', parentId);
     }
 
     // jUPWR: several variables with different rules are selected. The builder
@@ -378,32 +381,98 @@ class RecodedVarWidget extends HTMLElement {
         if (this._applying || this._isMixed())
             return;
 
-        this._ensureParent();
+        // A single-element formula array is deliberate: the server only
+        // prefixes the source column onto elements before the last one
+        // (transform.py produce_formula), so a lone element reaches the parser
+        // untouched and may reference any variable, not just $source.
+        this._save({ formula: [ formula ] });
+    }
 
-        let dataset = this.model.dataset;
-        let transformId = this.model.get('transform');
-        let transform = (transformId !== null && transformId !== 0)
-            ? dataset.getTransformById(transformId)
+    _currentTransform(): Transform | undefined {
+        const transformId = this.model.get('transform');
+        return (transformId !== null && transformId !== 0)
+            ? this.model.dataset.getTransformById(transformId)
             : undefined;
+    }
 
-        if (transform === undefined) {
-            this._createOwnTransform(formula);
+    _key(): string {
+        return (this.model.get('ids') || []).join();
+    }
+
+    // Write to this variable's transform, creating one on first use. One
+    // request at a time for a variable: changes made while the server is
+    // answering are sent afterwards, together. They used to go out at once,
+    // which made a second transform when the first was still being created,
+    // and each answer put an older state back into the builder.
+    _save(values: Partial<Transform>) {
+        const key = this._key();
+        const pending = this._pending.get(key);
+        if (pending !== undefined) {
+            pending.next = { ...pending.next, ...values };
             return;
         }
 
-        if (this._isShared(transform)) {
-            this._createOwnTransform(formula, transform.measureType);
-            return;
-        }
+        const transform = this._currentTransform();
+        // a transform from the old editor works on its source, so while it
+        // stays one, an arbitrary source would give arbitrary results
+        if (transform === undefined || transform.formula.length === 1 || 'formula' in values)
+            this._ensureParent();
 
-        dataset.setTransforms([ { id: transform.id, values: { formula: [ formula ] } } ])
-            .catch((error) => {
-                this._notifyEditProblem({
-                    title: error.message,
-                    message: error.cause,
-                    type: 'error',
-                });
+        const write: PendingWrite = { ids: (this.model.get('ids') || []).slice(), next: values };
+        this._pending.set(key, write);
+        this._send(write, transform).catch((error) => {
+            this._notifyEditProblem({
+                title: error.message,
+                message: error.cause,
+                type: 'error',
             });
+        }).finally(() => {
+            this._pending.delete(key);
+            if (this.attached && this._key() === key)
+                this._loadFromTransform();
+        });
+    }
+
+    async _send(write: PendingWrite, transform?: Transform) {
+        const dataset = this.model.dataset;
+        let transformId = 0;
+        if (transform !== undefined) {
+            if ( ! this._isShared(transform))
+                transformId = transform.id;
+            else  // a copy of one's own
+                write.next = { formula: transform.formula.slice(), measureType: transform.measureType, ...write.next };
+        }
+
+        while (write.next !== null) {
+            const values = write.next;
+            write.next = null;
+            if (transformId !== 0) {
+                await dataset.setTransforms([ { id: transformId, values } ]);
+                continue;
+            }
+
+            // it is not meant to be picked from the transform list, so it
+            // carries the variable's name and no suffix (the server makes the
+            // name unique). New rules start as nominal (there is no 'Auto').
+            await dataset.setTransforms([ { id: 0, values: {
+                name: dataset.getColumnById(write.ids[0])?.name ?? '',
+                description: '',
+                suffix: '',
+                formula: [ '' ],
+                measureType: MeasureType.NOMINAL,
+                ...values,
+            } } ]);
+            const transforms = dataset.get('transforms');
+            transformId = transforms[transforms.length - 1].id;
+
+            // another variable may have been selected in the meantime
+            if (this._key() === write.ids.join())
+                this.model.set('transform', transformId);
+            else
+                await dataset.changeColumns(write.ids
+                    .filter(id => dataset.getColumnById(id) !== undefined)
+                    .map(id => ({ id, values: { transform: transformId } })));
+        }
     }
 
     _isShared(transform: Transform): boolean {
@@ -411,38 +480,17 @@ class RecodedVarWidget extends HTMLElement {
             transform.id, this.model.get('ids') || []);
     }
 
-    // a transform owned by this variable alone; it is not meant to be picked
-    // from the transform list, so it carries the variable's name and no suffix
-    // (the server makes the name unique). A string array keeps an old
-    // multi-element formula intact when only the type is changed.
-    _createOwnTransform(formula: string | string[], measureType?: MeasureType) {
-        let dataset = this.model.dataset;
-        let values: Partial<Transform> = {
-            name: this.model.get('name'),
-            description: '',
-            suffix: '',
-            formula: Array.isArray(formula) ? formula.slice() : [ formula ],
-        };
-        // jUPWR: new rules start as nominal (there is no 'Auto' to fall back on)
-        values.measureType = measureType !== undefined ? measureType : MeasureType.NOMINAL;
-        dataset.setTransforms([ { id: 0, values: values } ]).then(() => {
-            let transforms = dataset.get('transforms');
-            let transformId = transforms[transforms.length - 1].id;
-            this.model.set('transform', transformId);
-        }).catch((error) => {
-            this._notifyEditProblem({
-                title: error.message,
-                message: error.cause,
-                type: 'error',
-            });
-        });
-    }
-
     // Pull the transform's state into the builder and the measure-type control.
     // Formulas written by the old transform editor are multi-element arrays of
     // source-relative fragments; those cannot be shown as rules, so the builder
     // falls back to its "cannot be shown as conditions" warning.
     _loadFromTransform() {
+        // the builder is ahead of the server; _save loads when that is over
+        if (this._pending.has(this._key()))
+            return;
+
+        this.builder.setOwner(this._key());
+
         let mixed = this._isMixed();
         this.classList.toggle('mixed', mixed);
         this.builder.$addRow.disabled = mixed;
@@ -539,32 +587,7 @@ class RecodedVarWidget extends HTMLElement {
             this.$measureList.value = measureType;
             this.$measureIcon.setAttribute('measure-type', measureType);
 
-            // the type can be picked before any rule exists, so there may be
-            // no transform to write to yet
-            this._ensureParent();
-            let transformId = this.model.get('transform');
-            let transform = (transformId !== null && transformId !== 0)
-                ? this.model.dataset.getTransformById(transformId)
-                : undefined;
-
-            if (transform === undefined) {
-                this._createOwnTransform('', measureType);
-                return;
-            }
-
-            if (this._isShared(transform)) {
-                this._createOwnTransform(transform.formula, measureType);
-                return;
-            }
-
-            this.model.dataset.setTransforms([ { id: transform.id, values: { measureType: measureType } } ])
-                .catch((error) => {
-                    this._notifyEditProblem({
-                        title: error.message,
-                        message: error.cause,
-                        type: 'error',
-                    });
-                });
+            this._save({ measureType });
         });
     }
 
@@ -603,9 +626,12 @@ class RecodedVarWidget extends HTMLElement {
         if (this.attached === false)
             return;
 
-        let currentColumnId = this.model.attributes.ids[0];
+        let currentColumnId = this.model.attributes.ids?.[0];
         let dataset = this.model.dataset;
-        let currentColumnName = dataset.getColumnById(currentColumnId).name;
+        // the variable may have been deleted while the editor is still up
+        let currentColumnName = dataset.getColumnById(currentColumnId)?.name;
+        if (currentColumnName === undefined)
+            return;
         if (event && event.changed.length === 1 && event.changed[0] === currentColumnName)
             return;
         
@@ -653,7 +679,7 @@ class RecodedVarWidget extends HTMLElement {
             let transformId = this.model.get('transform');
             if (transformId !== null && transformId !== 0) {
                 let transform = this.model.dataset.getTransformById(transformId);
-                for (let msg of transform.formulaMessage) {
+                for (let msg of transform?.formulaMessage ?? [ ]) {
                     if (msg !== '') {
                         errorMsg = _('The selected transform is in error and should be edited.');
 

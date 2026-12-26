@@ -68,8 +68,9 @@ Podział wieku na kategorie:
   (np. `M or K`),
 - **Zaznaczone zmienne mają różne reguły; edytuj je pojedynczo**.
 
-Reguły zapisane w pliku nie zmieniają się po zmianie nazwy zmiennej ani
-etykiet jej poziomów; regułę trzeba wtedy poprawić ręcznie.
+Po zmianie nazwy zmiennej jej nazwa w regułach zmienia się automatycznie.
+Zmiana etykiet poziomów nie zmienia reguł; regułę trzeba wtedy poprawić
+ręcznie.
 
 ## Przekształcenia z wcześniejszych wersji
 

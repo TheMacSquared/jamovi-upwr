@@ -464,7 +464,7 @@ class DataSetController:
                     child.parent_id = 0
                     to_reparse.add(child)
                     new_column_name = self._calc_column_name(child, parent_name, transform_name)
-                    self._apply_column_name(child, new_column_name, None, to_reparse)
+                    self._apply_column_name(child, new_column_name, None, to_reparse, tf_reparse)
 
             for transform in self._data.transforms:
                 if column in transform.dependencies:
@@ -510,6 +510,16 @@ class DataSetController:
             changes['transforms'].add(transform)
 
     def _calc_column_name(self, column, old_parent_name, old_transform_name):
+
+        # jUPWR: the rules belong to the column, and its source is only a
+        # formality picked by the client (recodedvarwidget.ts), so a name made
+        # of the two ("wiek - T1") would say something untrue. New columns get
+        # their source first and the rules afterwards.
+        if column.transform > 0:
+            if self._data.get_transform_by_id(column.transform).is_rules:
+                return column.name
+        elif old_parent_name == '' and old_transform_name == '':
+            return column.name
 
         pass_test = False
 
@@ -576,7 +586,7 @@ class DataSetController:
 
         return column.name
 
-    def _apply_column_name(self, column, new_column_name, cols_changed, reparse):
+    def _apply_column_name(self, column, new_column_name, cols_changed, reparse, trans_renamed):
         if new_column_name != column.name:
             is_circular = self._data.has_circular_parenthood(column)
 
@@ -587,6 +597,14 @@ class DataSetController:
                 cols_changed.add(column)
             reparse.update(column.dependents)
 
+            # jUPWR: rules refer to other columns by name, so the new name goes
+            # into them as well; the caller parses these transforms once all
+            # of the names are in place
+            for transform in self._data.transforms:
+                if transform.rename_column(old_name, column.name):
+                    trans_renamed.add(transform)
+                    reparse.update(transform.dependents)
+
             if is_circular is False:
                 for check_column in self._data:
                     if check_column.parent_id == column.id:
@@ -595,7 +613,7 @@ class DataSetController:
                             transform = self._data.get_transform_by_id(check_column.transform)
                             transform_name = transform.get_suffix()
                         next_column_name = self._calc_column_name(check_column, old_name, transform_name)
-                        self._apply_column_name(check_column, next_column_name, cols_changed, reparse)
+                        self._apply_column_name(check_column, next_column_name, cols_changed, reparse, trans_renamed)
 
     def _on_dataset_mod_cols(self, request, response, changes):
 
@@ -627,6 +645,9 @@ class DataSetController:
         cols_changed = set()
         trans_changed = set()
 
+        # transforms which refer to a column that is being renamed
+        trans_renamed = set()
+
         for trans_pb in request.schema.transforms:
 
             trans_id = trans_pb.id
@@ -640,6 +661,9 @@ class DataSetController:
                 transform.description = trans_pb.description
                 transform.suffix = trans_pb.suffix
                 transform.measure_type = MeasureType(trans_pb.measureType)
+                # jUPWR: rules arrive complete with the new transform; without
+                # this they had no effect until they were edited again
+                transform.parse_formula()
 
                 trans_changed.add(transform)
 
@@ -670,7 +694,7 @@ class DataSetController:
                                 parent_name = parent.name
                             new_column_name = self._calc_column_name(column, parent_name, old_transform_name)
                             old_name = column.name
-                            self._apply_column_name(column, new_column_name, cols_changed, reparse)
+                            self._apply_column_name(column, new_column_name, cols_changed, reparse, trans_renamed)
                             if old_name != column.name:
                                 changes['columns_renamed'][old_name] = column.name
 
@@ -789,7 +813,7 @@ class DataSetController:
 
                 if old_type == ColumnType.NONE and column.column_type == ColumnType.RECODED:
                     new_column_name = 'T' + str(self._data.get_column_count_by_type(ColumnType.RECODED))
-                    self._apply_column_name(column, new_column_name, cols_changed, reparse)
+                    self._apply_column_name(column, new_column_name, cols_changed, reparse, trans_renamed)
                 elif column_pb.name != '':
                     new_column_name = column_pb.name
                     if column_pb.transform != old_transform or column_pb.parentId != old_parent_id:
@@ -802,8 +826,11 @@ class DataSetController:
                             parent = self._data.get_column_by_id(old_parent_id)
                             parent_name = parent.name
 
-                        new_column_name = self._calc_column_name(column, parent_name, transform_name)
-                    self._apply_column_name(column, new_column_name, cols_changed, reparse)
+                        auto_name = self._calc_column_name(column, parent_name, transform_name)
+                        # jUPWR: a name typed along with the change is kept
+                        if auto_name != column.name:
+                            new_column_name = auto_name
+                    self._apply_column_name(column, new_column_name, cols_changed, reparse, trans_renamed)
 
                 cols_changed.add(column)
                 if old_name != column.name:
@@ -868,7 +895,11 @@ class DataSetController:
                             parent = self._data.get_column_by_id(column.parent_id)
                             parent_name = parent.name
                         new_column_name = self._calc_column_name(column, parent_name, removed_transform.get_suffix())
-                        self._apply_column_name(column, new_column_name, cols_changed, reparse)
+                        self._apply_column_name(column, new_column_name, cols_changed, reparse, trans_renamed)
+
+        for trans in trans_renamed:
+            trans.parse_formula()
+            trans_changed.add(trans)
 
         # dependent columns need to be reparsed too
         dependents = set()

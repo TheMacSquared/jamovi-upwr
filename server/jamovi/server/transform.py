@@ -1,6 +1,4 @@
 
-import re
-
 from jamovi.core import MeasureType
 
 from .compute import Parser
@@ -9,12 +7,6 @@ from .compute import Messages
 from .compute import FormulaStatus
 
 from ast import NodeVisitor
-
-
-# jUPWR: quoted text in a formula (taken literally up to the closing quote,
-# as the parser reads it); a "$source" inside it is just text, not a
-# reference to the source column
-_QUOTED = re.compile(r'"[^"]*"|\'[^\']*\'')
 
 
 class Transform:
@@ -39,11 +31,10 @@ class Transform:
 
     @formula.setter
     def formula(self, formulas):
-        regex = re.compile(r'\s+')
         for i in range(0, len(formulas)):
             formula = formulas[i]
             formula = formula.strip()
-            formula = regex.sub(' ', formula)
+            formula = Parser.collapse_whitespace(formula)
             formulas[i] = formula
         self._formula = formulas
 
@@ -131,9 +122,18 @@ class Transform:
     def is_rules(self):
         # jUPWR: the rule builder writes the whole IF chain as a single
         # element and never refers to $source; upstream transforms are
-        # source-relative fragments (and a lone '$source' when empty)
+        # source-relative fragments (and a lone '$source' when empty). A
+        # "$source" in quotes is just text.
         return (len(self._formula) == 1
-                and '$source' not in _QUOTED.sub('', self._formula[0]))
+                and '$source' not in Parser.QUOTED.sub('', self._formula[0]))
+
+    def rename_column(self, old_name, new_name):
+        # jUPWR: keeps the rules working when a column they use is renamed;
+        # returns whether anything changed
+        formula = [ Parser.rename_column(f, old_name, new_name) for f in self._formula ]
+        changed = formula != self._formula
+        self._formula = formula
+        return changed
 
     def produce_formula(self, parent):
         if self.is_rules:
