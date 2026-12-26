@@ -51,6 +51,9 @@ export const JUPWR_HIDDEN_ANALYSES: ReadonlySet<string> = new Set([
     'jmv::corrMatrix',
     'jmv::linReg',
     'jmv::logRegBin',
+    // jSpace: comparing groups of satellites is an ordinary one-way ANOVA,
+    // which jANOVA does with post-hoc tests (decision 2026-12-26).
+    'jSpace::satgroups',
     // Plots tab (scatr): the parallel coordinates plot is hard to read in the
     // basic course; the means profile and the slope chart cover its uses
     // (decision 2026-10-22). The analysis stays, so saved files still open.

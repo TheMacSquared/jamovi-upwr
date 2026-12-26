@@ -96,6 +96,9 @@ satclassifyClass <- if (requireNamespace('jmvcore', quietly = TRUE)) R6::R6Class
                 "Trafność (accuracy): %.1f%% (%d z %d poprawnie)",
                 100 * trafnosc, sum(diag(cm)), sum(cm)))
 
+            private$.wypelnijTrafnosc(klasa, pred, trenY, testY,
+                                      sum(diag(cm)))
+
             for (p in poziomy) {
                 nTest <- sum(cm[p, ])
                 nPred <- sum(cm[, p])
@@ -118,6 +121,45 @@ satclassifyClass <- if (requireNamespace('jmvcore', quietly = TRUE)) R6::R6Class
                     testY = as.character(testY),
                     nazwy = names(pred)[1:2],
                     metoda = metoda))
+        },
+
+        # accuracy next to two points of reference: always naming the most
+        # frequent class, and cross-validation, which does not depend on one
+        # random split
+        .wypelnijTrafnosc = function(klasa, pred, trenY, testY, trafne) {
+            tab <- self$results$trafnosc
+            wiersz <- function(klucz, ocena, dobre, n, ci) {
+                gr <- if (ci) przedzialWilsona(dobre, n) else c(NA, NA)
+                tab$addRow(rowKey = klucz, values = list(
+                    ocena = ocena, n = n, trafnosc = dobre / n,
+                    dolna = gr[1], gorna = gr[2]))
+            }
+            nTest <- length(testY)
+            wiersz("test", "Zbiór testowy", trafne, nTest, TRUE)
+
+            if (self$options$walidacja) {
+                czesci <- min(self$options$czesci, length(klasa))
+                nr <- podzialNaCzesci(klasa, czesci)
+                dobre <- vapply(seq_len(czesci), function(i) {
+                    t <- nr != i
+                    sum(przewidzKlasy(pred[t, , drop = FALSE], klasa[t],
+                                      pred[!t, , drop = FALSE],
+                                      self$options$metoda, self$options$k) ==
+                        as.character(klasa[!t]))
+                }, numeric(1))
+                wiersz("walidacja",
+                       sprintf("Walidacja krzyżowa (%d części)", czesci),
+                       sum(dobre), length(klasa), FALSE)
+                wCzesciach <- 100 * dobre / tabulate(nr, czesci)
+                tab$setNote("walidacja", sprintf(
+                    "Trafność w poszczególnych częściach: od %.1f%% do %.1f%%.",
+                    min(wCzesciach), max(wCzesciach)))
+            }
+
+            najcz <- names(which.max(table(trenY)))
+            wiersz("najczestsza",
+                   sprintf("Zawsze najczęstsza klasa (%s)", najcz),
+                   sum(testY == najcz), nTest, FALSE)
         },
 
         .granicaPlot = function(image, ggtheme, theme, ...) {

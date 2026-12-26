@@ -38,6 +38,42 @@ items:
           title: Klasa prawdziwa
           type: text
 
+    - name: trafnosc
+      title: Trafność
+      type: Table
+      rows: 0
+      clearWith:
+        - klasa
+        - predyktory
+        - metoda
+        - k
+        - procTren
+        - ziarno
+        - granica
+        - walidacja
+        - czesci
+      columns:
+        - name: ocena
+          title: ''
+          type: text
+        - name: n
+          title: N
+          type: integer
+        - name: trafnosc
+          title: Trafność
+          type: number
+          format: pc
+        - name: dolna
+          title: Dolna
+          superTitle: 95% przedział ufności
+          type: number
+          format: pc
+        - name: gorna
+          title: Górna
+          superTitle: 95% przedział ufności
+          type: number
+          format: pc
+
     - name: miary
       title: Jakość klasyfikacji (zbiór testowy)
       type: Table

@@ -383,6 +383,7 @@ wskazane dla niego w spisie. Nowe zadania i zmiany statusu wpisuj w
 | 44 | Źródła zbioru znikają z bibliografii po ponownym otwarciu pliku | klient | zrobione w 1.6.0 |
 | 45 | Ucięta ostatnia etykieta osi na histogramie | jmvcore | zrobione w 1.6.0 |
 | 46 | Obrazy wklejone do tekstu: rozmiar i eksport | klient, serwer (LaTeX) | zrobione |
+| 47 | Autokorelacja przestrzenna, prawdziwe dane, ocena klasyfikacji | jSpace | zrobione |
 | Lab 41 | LOS-stat Lab w Tauri z lokalnym serwerem i Dockerem | lab/ | macOS przetestowany w zakresie opisanym w decyzjach, Windows otwarte |
 | Lab 42 | Przenoszenie WebView między oknami Tauri | lab/examples/transfer.* | macOS przetestowany w zakresie opisanym w decyzjach, Windows otwarte |
 | Lab 43 | Interaktywne karty Lab | lab/src/tabs.rs | macOS przetestowany w zakresie opisanym w decyzjach, Windows otwarte |

@@ -1,0 +1,100 @@
+title: Autokorelacja przestrzenna
+name: autokorelacja
+jus: '3.0'
+stage: 0
+compilerMode: tame
+children:
+  - type: VariableSupplier
+    persistentItems: false
+    stretchFactor: 1
+    children:
+      - type: TargetLayoutBox
+        label: Współrzędna x (lon)
+        children:
+          - type: VariablesListBox
+            name: x
+            isTarget: true
+            maxItemCount: 1
+      - type: TargetLayoutBox
+        label: Współrzędna y (lat)
+        children:
+          - type: VariablesListBox
+            name: y
+            isTarget: true
+            maxItemCount: 1
+      - type: TargetLayoutBox
+        label: Wartość
+        children:
+          - type: VariablesListBox
+            name: wartosc
+            isTarget: true
+            maxItemCount: 1
+      - type: TargetLayoutBox
+        label: Zmienne wyjaśniające (opcjonalnie)
+        children:
+          - type: VariablesListBox
+            name: trend
+            isTarget: true
+  - type: LayoutBox
+    margin: large
+    stretchFactor: 1
+    children:
+      - type: LayoutBox
+        cell:
+          column: 0
+          row: 0
+        stretchFactor: 1
+        children:
+          - type: Label
+            label: Sąsiedztwo
+            children:
+              - type: ComboBox
+                name: sasiedztwo
+              - type: TextBox
+                name: k
+                format: number
+                enable: (sasiedztwo:knn)
+              - type: TextBox
+                name: promien
+                format: number
+                enable: (sasiedztwo:promien)
+      - type: LayoutBox
+        cell:
+          column: 1
+          row: 0
+        stretchFactor: 1
+        children:
+          - type: Label
+            label: Wykresy
+            children:
+              - type: CheckBox
+                name: wykresMorana
+              - type: CheckBox
+                name: wykresWariogram
+  - type: CollapseBox
+    label: Zaawansowane
+    collapsed: true
+    margin: large
+    stretchFactor: 1
+    children:
+      - type: ComboBox
+        name: uklad
+      - type: TextBox
+        name: permutacje
+        format: number
+      - type: TextBox
+        name: ziarno
+        format: number
+      - type: TextBox
+        name: klasy
+        format: number
+        enable: (wykresWariogram)
+      - type: TextBox
+        name: maksOdl
+        format: number
+        enable: (wykresWariogram)
+  - type: LayoutBox
+    margin: large
+    children:
+      - type: CheckBox
+        name: metody

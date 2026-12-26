@@ -60,4 +60,16 @@ options:
       title: Wykres granicy decyzyjnej (2 pierwsze predyktory)
       type: Bool
       default: false
+
+    - name: walidacja
+      title: Walidacja krzyżowa
+      type: Bool
+      default: false
+
+    - name: czesci
+      title: Liczba części
+      type: Integer
+      min: 2
+      max: 20
+      default: 10
 ...
