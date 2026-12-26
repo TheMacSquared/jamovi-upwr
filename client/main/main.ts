@@ -62,7 +62,7 @@ window.n_ = I18ns.get('app')._n;
 window.interactionManager = interactionManager;
 
 // jUPWR: the loading screen with the logo (index.html)
-initSplash(host.version);
+initSplash();
 
 function ready(fn: () => void) {
     if (document.readyState !== 'loading')

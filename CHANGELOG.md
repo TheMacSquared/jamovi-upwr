@@ -182,6 +182,10 @@ pytanie Autorecenzji o niezależność pomiarów w ANOVA.
   analiz jmv widocznych w menu i starych plików z ukrytymi analizami jmv.
   W jANOVA i jTestyT porównanie nie wykazało odpowiedników poprawianych
   błędów (SS modelu, eta² w RM, znak korelacji rangowo-dwuseryjnej).
+- Ekran startowy i menu ustawień pokazują samą wersję LOS-stat z dopiskiem
+  „oparty na jamovi”, bez numeru wersji jamovi. Program przejmuje z jamovi tylko
+  wybrane poprawki, więc jeden numer nie opisywał już stanu. W danych pliku
+  wyeksportowanego do HTML jest teraz wersja LOS-stat zamiast numeru jamovi.
 - Pozostałe moduły wbudowane i opcjonalne zachowują wersje z 1.5.2.
 
 ## 1.5.2 — wcześniejsze zmiany (linia latest, jamovi 28.17 z poprawkami z 28.18–28.19)
