@@ -1,5 +1,4 @@
 
-const APP_NAME = 'LOS-stat';
 
 
 let dialogProvider;
@@ -29,10 +28,6 @@ const ipc = electron.ipcRenderer;
 const version = new Promise(async (resolve) => {
     let config = await ipc.invoke('get-config');
     resolve(config.version);
-});
-
-const nameAndVersion = version.then((version) => {
-    return `${ APP_NAME } ${ version }`;
 });
 
 // Requests of the tab manager (tabs/manager.js) about this document. The
@@ -343,7 +338,6 @@ contextBridge.exposeInMainWorld(
     {
         isElectron: true,
         version,
-        nameAndVersion,
         minimizeWindow,
         maximizeWindow,
         closeWindow,

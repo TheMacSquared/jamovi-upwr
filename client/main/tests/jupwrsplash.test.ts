@@ -16,12 +16,11 @@ afterEach(() => {
 
 describe('loading screen', () => {
 
-    it('shows both versions, then fades out and is removed', async () => {
+    it('shows the version, then fades out and is removed', async () => {
         const { initSplash, hideSplash } = await import('../jupwrsplash');
-        initSplash(Promise.resolve('28.17.0.0'));
-        await Promise.resolve();
+        initSplash();
         const splash = document.getElementById('jupwr-splash')!;
-        expect(splash.textContent).toMatch(/^LOS-stat \S+ \(jamovi 28\.17\.0\)$/);
+        expect(splash.textContent).toMatch(/^LOS-stat \d+\.\d+\.\d+$/);
         hideSplash();
         expect(splash.classList.contains('done')).toBe(true);
         expect(document.getElementById('jupwr-splash')).not.toBeNull();
@@ -33,7 +32,7 @@ describe('loading screen', () => {
 
     it('goes away by itself if the app never reports ready', async () => {
         const { initSplash } = await import('../jupwrsplash');
-        initSplash(new Promise(() => { }));
+        initSplash();
         vi.advanceTimersByTime(59000);
         expect(document.getElementById('jupwr-splash')!.classList.contains('done')).toBe(false);
         vi.advanceTimersByTime(2000);

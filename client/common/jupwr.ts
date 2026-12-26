@@ -2,7 +2,9 @@
 
 // Single source of truth for the jUPWR distribution version.
 // Independent of the upstream jamovi version (which lives in the root `version`
-// file and is shown separately in the UI). Bump on each jUPWR release:
+// file, for checking modules and .omv files, and isn't shown in the UI: only
+// selected upstream fixes are ported, so one number wouldn't describe the
+// base). Bump on each jUPWR release:
 //   MAJOR — curriculum-defining / breaking changes
 //   MINOR — new modules or features
 //   PATCH — fixes
@@ -12,6 +14,10 @@ export const JUPWR_VERSION = '1.6.0';
 // Internal identifiers keep the jupwr/JUPWR prefix on purpose: palette and
 // theme keys are stored in .omv files and in the user's settings.
 export const APP_NAME = 'LOS-stat';
+
+// Shown on the loading screen and in the settings menu, and named as the
+// generator in exported documents.
+export const APP_VERSION_TEXT = `${ APP_NAME } ${ JUPWR_VERSION }`;
 
 // Upstream jmv analyses hidden from the ribbon menus in jUPWR. The analyses
 // still exist (files saved elsewhere open and re-run), they are only not

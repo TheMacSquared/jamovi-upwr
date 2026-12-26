@@ -11,8 +11,7 @@ import { RibbonModel } from "../ribbon";
 import { Theme, defaultPaletteFor } from "../settings";
 import { sanitizeUiStyle } from '../../common/uistyle';
 import upwrLogo from '../../assets/upwr-logotyp-pl-poziomy.png';
-import { APP_NAME, JUPWR_VERSION } from '../../common/jupwr';
-import { shortVersion } from '../jupwrsplash';
+import { APP_VERSION_TEXT } from '../../common/jupwr';
 
 function selectOption(value: string, label: string) {
     return h('option', { value: value }, label);
@@ -350,17 +349,14 @@ export class AppMenuButton extends EventDistributor {
         });
 
         $menu.append(h('div', { class: 'jmv-ribbon-appmenu-spacer' }));
-        // jUPWR: the UPWr logo and both versions (the logo left the results)
+        // jUPWR: the UPWr logo and the version (the logo left the results)
         let $versionText = h('div', { class: 'jupwr-appmenu-version-text' });
         let $version = h('div', { class: 'jmv-ribbon-appmenu-version jupwr-appmenu-version' },
             h('img', { class: 'jupwr-appmenu-logo', src: upwrLogo, alt: 'UPWr' }),
             $versionText);
         $menu.append($version);
 
-        $versionText.innerText = `${ APP_NAME } ${ JUPWR_VERSION }`;
-        host.version.then(version => {
-            $versionText.innerText = `${ APP_NAME } ${ JUPWR_VERSION } (jamovi ${ shortVersion(version) })`;
-        });
+        $versionText.innerText = APP_VERSION_TEXT;
 
         $syntaxModeCheck.addEventListener('change', event => this.model.settings().setSetting('syntaxMode', $syntaxModeCheck.checked));
         this.$devModeCheck.addEventListener('change', event => {
