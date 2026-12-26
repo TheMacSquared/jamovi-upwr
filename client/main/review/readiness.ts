@@ -43,6 +43,7 @@ const modules: Record<string, Record<string, Rule>> = {
         relsystem: o => o.mode !== 'data' || !!o.relVar,
     },
     jSpace: {
+        autokorelacja: needs('x', 'y', 'wartosc'),
         geomap: needs('lon', 'lat'), satclassify: needs('klasa', 'predyktory'), satgroups: grouped,
         rasterstats: o => o.zrodlo !== 'kolumny' || needs('xKol', 'yKol', 'wartoscKol')(o),
         tleorbit: parameters,

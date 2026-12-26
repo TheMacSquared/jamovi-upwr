@@ -172,6 +172,10 @@ pytanie Autorecenzji o niezależność pomiarów w ANOVA.
   komórki widoku danych po usunięciu kolumny, zamknięcie palety kolorów
   w notatce, nieaktualne przypisy w tabelach i port serwera przy IPv4/IPv6
   (jmvcore 28.3.9).
+- Po sprawdzeniu tych poprawek: tekst wklejony lub wstawiony ze wstążki
+  do nagłówka analizy nie ginie po zmianie ustawień, formuła nie może wywołać
+  funkcji ukrytej w nawiasie, np. `(file.create)('x')`, a Autorecenzja ma pytania
+  do analizy „Autokorelacja przestrzenna” z jSpace.
 - jmv 2.8.7: poprawki statystyczne z gałęzi 2.8 jmv, m.in. R² w regresji
   logistycznej wielomianowej i porządkowej, korelacja cząstkowa, CFA,
   MANCOVA (M Boxa), rzetelność i wagi w regresji logistycznej. Dotyczy

@@ -260,7 +260,11 @@ export class Heading extends HTMLElement implements IAnnotation {
     }
 
     refocus() {
-        if (this.hasFocus() === false)
+        // the heading remains the active element of this document while the
+        // focus is on the ribbon (in the parent document). it has to get the
+        // focus back even so, otherwise there's no blur later on, and what the
+        // ribbon inserted is never stored
+        if (this.hasFocus() === false || document.hasFocus() === false)
             this.setfocus();
     }
 

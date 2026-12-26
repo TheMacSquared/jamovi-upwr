@@ -21,6 +21,8 @@
 #' }
 validateSafeFormula <- function(fmla, additional_allowed_functions = NULL) {
 
+  .validate_call_heads(fmla)
+
   formula_text <- paste(deparse(fmla, width.cutoff = 500), collapse = " ")
 
   # Allowlist of safe functions
@@ -114,6 +116,33 @@ validateSafeFormula <- function(fmla, additional_allowed_functions = NULL) {
   for (i_expr in i_expressions) {
     i_content <- gsub("^I\\s*\\((.+)\\)$", "\\1", i_expr)
     .validate_i_expression(i_content)
+  }
+
+  invisible(NULL)
+}
+
+#' Internal function to reject calls to anything other than a named function
+#' The names are checked in the deparsed text, where the function called in
+#' (file.create)('x') or list(f)[[1]]('x') isn't followed by a bracket
+#' @noRd
+.validate_call_heads <- function(expr) {
+
+  if (is.call(expr)) {
+    head <- expr[[1]]
+    named <- is.symbol(head) ||
+      (is.call(head) && (identical(head[[1]], quote(`::`)) ||
+                         identical(head[[1]], quote(`:::`))))
+    if (!named)
+      stop("Security violation: Only named functions can be called in formulas.",
+           call. = FALSE)
+  }
+
+  if (is.call(expr) || is.expression(expr) || is.pairlist(expr)) {
+    # by index, as an element can be the empty symbol, as in x[1, ]
+    for (i in seq_along(expr)) {
+      if (is.call(expr[[i]]) || is.pairlist(expr[[i]]))
+        .validate_call_heads(expr[[i]])
+    }
   }
 
   invisible(NULL)

@@ -555,6 +555,12 @@ moduły wewnętrzne i analizy ukryte. Umieszczenie modułu w spisie nie instaluj
 
 ## Moduł opcjonalny — jSpace
 
+### Autokorelacja przestrzenna `jSpace::autokorelacja`
+
+- Co znak i wielkość I Morana mówią o podobieństwie wartości w sąsiednich punktach?
+- Jak wybrana liczba sąsiadów lub promień wpływa na otrzymaną wartość I Morana?
+- Czy obserwacje można uznać za niezależne i co z tego wynika dla zwykłych testów na tych danych?
+
 ### Mapa punktowa i statystyki regionalne `jSpace::geomap`
 
 - Jak oceniasz zgodność położenia punktów na mapie ze znanymi miejscami pomiarów?
