@@ -53,7 +53,8 @@ Pole **Źródło rastra**:
 - **NDVI — okolice Wrocławia (przykład)** i **Elewacja — przykład
   z pakietu terra**: rastry wbudowane w moduł,
 - **Kolumny arkusza (x, y, wartość)**: raster zapisany jako tabela;
-  zmienne **Kolumna x (lon)**, **Kolumna y (lat)**, **Kolumna wartości**.
+  zmienne **Kolumna x (lon)**, **Kolumna y (lat)**, **Kolumna wartości**;
+  współrzędne spoza zakresu stopni (np. w metrach) mają na mapie osie x i y.
 
 Wyniki: **Statystyki opisowe rastra**; opcje: **Odsetek komórek powyżej
 progu** z polem **Próg**, **Histogram wartości** z **Liczba klas

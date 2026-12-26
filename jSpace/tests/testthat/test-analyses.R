@@ -168,3 +168,41 @@ test_that("geomap: a point on a border is counted once and does not shift others
   expect_equal(pl$n, 3)
   expect_equal(pl$mean, 3)
 })
+
+test_that("rasterstats: only coordinates in degrees make a geographic raster (audit 2026-11-05)", {
+  stan <- function(x, y) {
+    d <- expand.grid(x = x, y = y)
+    d$w <- seq_len(nrow(d))
+    res <- jSpace::rasterstats(data = d, zrodlo = "kolumny",
+                               xKol = "x", yKol = "y", wartoscKol = "w")
+    expect_equal(res$staty$asDF$n, nrow(d))
+    res$mapa$state
+  }
+  expect_true(stan(17 + 0:4 / 10, 51 + 0:3 / 10)$geograficzny)
+  # metres, as in the PL-1992 grid
+  expect_false(stan(360000 + 0:4 * 30, 350000 + 0:3 * 30)$geograficzny)
+})
+
+test_that("satclassify: k above the training set size is reported (audit 2026-11-05)", {
+  # 20 rows, 14 of them for training
+  d <- data.frame(klasa = factor(rep(c("a", "b"), 10)), x = 1:20, y = 20:1)
+  notki <- function(k)
+    jSpace::satclassify(data = d, klasa = "klasa", predyktory = c("x", "y"),
+                        k = k)$macierz$notes
+  expect_null(notki(14)$k)
+  expect_match(notki(15)$k$note, "k = 14")
+})
+
+test_that("geomap: a value with no data in any point is explained on the map (audit 2026-11-05)", {
+  d <- data.frame(lon = c(17, 20, 21), lat = c(51, 52, 52.5), w = NA_real_)
+  res <- jSpace::geomap(data = d, lon = "lon", lat = "lat", wartosc = "w",
+                        grupa = NULL, kartogram = TRUE)
+  expect_equal(sum(res$regiony$asDF$n), 3)
+  motyw <- list(color = c("#333333", "#7a1f2b"), fill = c("#ffffff", "#cccccc"),
+                gradient = c("#ffffff", "#7a1f2b"))
+  rysuj <- function(nazwa)
+    res$.__enclos_env__$private$.parent$.__enclos_env__$private[[nazwa]]
+  expect_error(rysuj(".kartogramPlot")(res$mapaKart, ggplot2::theme(), motyw),
+               "nie ma wartości w żadnym")
+  expect_s3_class(rysuj(".mapaPlot")(res$mapa, ggplot2::theme(), motyw), "ggplot")
+})

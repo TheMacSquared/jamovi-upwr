@@ -32,6 +32,7 @@ items:
         - k
         - procTren
         - ziarno
+        - granica
       columns:
         - name: prawdziwa
           title: Klasa prawdziwa
@@ -48,6 +49,7 @@ items:
         - k
         - procTren
         - ziarno
+        - granica
       columns:
         - name: klasa
           title: Klasa
@@ -89,4 +91,5 @@ items:
         - k
         - procTren
         - ziarno
+        - granica
 ...

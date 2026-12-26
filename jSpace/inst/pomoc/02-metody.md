@@ -120,7 +120,8 @@ $$
 
 Obserwacja testowa otrzymuje klasę najczęstszą wśród $k$ najbliższych
 (w odległości euklidesowej) obserwacji treningowych (remisy rozstrzygane
-losowo). Funkcja R: `class::knn()`.
+losowo). Funkcja R: `class::knn()`. Liczba $k$ nie może przekroczyć
+liczebności zbioru treningowego; większa jest do niej zmniejszana.
 
 ### Drzewo decyzyjne
 

@@ -11,6 +11,10 @@ items:
       clearWith:
         - dep
         - group
+        - testAnova
+        - testKruskal
+        - showPlot
+        - plotMeans
       columns:
         - name: grp
           title: Grupa
@@ -41,6 +45,8 @@ items:
         - group
         - testAnova
         - testKruskal
+        - showPlot
+        - plotMeans
       columns:
         - name: test
           title: Test
