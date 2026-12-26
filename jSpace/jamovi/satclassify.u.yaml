@@ -58,3 +58,10 @@ children:
                 format: number
               - type: CheckBox
                 name: granica
+              - type: CheckBox
+                name: walidacja
+                children:
+                  - type: TextBox
+                    name: czesci
+                    format: number
+                    enable: (walidacja)

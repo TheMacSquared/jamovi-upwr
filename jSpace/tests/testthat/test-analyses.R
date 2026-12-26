@@ -85,11 +85,12 @@ test_that("geomap: spatial join, regional stats and correlation", {
   reg <- res$regiony$asDF
   expect_equal(sum(reg$n), nrow(d))
   expect_true("Poland" %in% reg$panstwo)
-  # 4 Polish cities x 3 stations, minus whatever jitter pushed out
-  expect_true(reg$n[reg$panstwo == "Poland"] >= 9)
+  # the country in the file comes from the same borders
+  expect_equal(reg$n[reg$panstwo == "Poland"], sum(d$kraj == "Polska"))
 
   kor <- res$kor$asDF
-  expect_true(kor$r < -0.9)   # temperature falls with latitude by design
+  expect_equal(kor$r, cor(d$lat, d$temperatura), tolerance = 1e-9)
+  expect_true(kor$r < -0.8)   # temperature falls with latitude
   expect_true(kor$p < 1e-6)
   expect_equal(kor$df, sum(!is.na(d$temperatura)) - 2)
 })
@@ -205,4 +206,114 @@ test_that("geomap: a value with no data in any point is explained on the map (au
   expect_error(rysuj(".kartogramPlot")(res$mapaKart, ggplot2::theme(), motyw),
                "nie ma wartości w żadnym")
   expect_s3_class(rysuj(".mapaPlot")(res$mapa, ggplot2::theme(), motyw), "ggplot")
+})
+
+test_that("autokorelacja: Moran's I equals the matrix formula", {
+  d <- read.csv(daneSciezka("stacje_imgw.csv"))
+  res <- jSpace::autokorelacja(data = d, x = "lon", y = "lat",
+                               wartosc = "temperatura", trend = "wysokosc",
+                               k = 6, permutacje = 199)
+  t <- res$moran$asDF
+  expect_equal(nrow(t), 2)
+
+  rad <- pi / 180
+  D <- outer(seq_len(nrow(d)), seq_len(nrow(d)), function(i, j)
+    acos(pmin(1, sin(d$lat[i] * rad) * sin(d$lat[j] * rad) +
+                 cos(d$lat[i] * rad) * cos(d$lat[j] * rad) *
+                 cos((d$lon[i] - d$lon[j]) * rad))))
+  diag(D) <- Inf
+  W <- t(apply(D, 1, function(r) as.numeric(rank(r) <= 6) / 6))
+  moran <- function(v) {
+    z <- v - mean(v)
+    sum(z * (W %*% z)) / sum(z^2)
+  }
+  expect_equal(t$I[1], moran(d$temperatura), tolerance = 1e-9)
+  expect_equal(t$I[2], moran(resid(lm(temperatura ~ wysokosc, d))),
+               tolerance = 1e-9)
+  expect_equal(t$EI, rep(-1 / (nrow(d) - 1), 2), tolerance = 1e-9)
+
+  # the same seed gives the same p value
+  res2 <- jSpace::autokorelacja(data = d, x = "lon", y = "lat",
+                                wartosc = "temperatura", trend = "wysokosc",
+                                k = 6, permutacje = 199)
+  expect_equal(res2$moran$asDF, t)
+})
+
+test_that("autokorelacja: radius neighbours on a grid and points without neighbours", {
+  d <- expand.grid(x = 1:6 * 100 + 1000, y = 1:6 * 100 + 1000)
+  d$w <- (d$x + d$y) / 100
+  # rook neighbours: a radius equal to the spacing
+  r <- jSpace::autokorelacja(data = d, x = "x", y = "y", wartosc = "w",
+                             sasiedztwo = "promien", promien = 100)$moran
+  D <- as.matrix(dist(d[1:2]))
+  W <- (D > 0 & D < 101) * 1
+  W <- W / rowSums(W)
+  z <- d$w - mean(d$w)
+  expect_equal(r$asDF$I, sum(z * (W %*% z)) / sum(z^2), tolerance = 1e-9)
+
+  d <- rbind(d, data.frame(x = 9000, y = 9000, w = 1))
+  r <- jSpace::autokorelacja(data = d, x = "x", y = "y", wartosc = "w",
+                             sasiedztwo = "promien", promien = 100)$moran
+  expect_match(r$notes$bez$note, "1")
+  expect_error(jSpace::autokorelacja(data = d, x = "x", y = "y", wartosc = "w",
+                                     sasiedztwo = "promien", promien = 1),
+               "nie ma sąsiada")
+  d$w <- 1
+  expect_error(jSpace::autokorelacja(data = d, x = "x", y = "y", wartosc = "w"),
+               "tę samą wartość")
+})
+
+test_that("autokorelacja: variogram classes match a direct calculation", {
+  set.seed(3)
+  d <- data.frame(x = runif(60, 500, 900), y = runif(60, 500, 900), w = rnorm(60))
+  res <- jSpace::autokorelacja(data = d, x = "x", y = "y", wartosc = "w",
+                               klasy = 5, maksOdl = 200, metody = TRUE)
+  wg <- res$wykresW$state$wg
+  D <- as.matrix(dist(d[1:2]))
+  G <- outer(d$w, d$w, function(a, b) (a - b)^2 / 2)
+  dolny <- lower.tri(D) & D <= 200
+  kl <- ceiling(D[dolny] / 40)
+  expect_equal(wg$n, as.vector(table(kl)))
+  expect_equal(wg$gamma, as.vector(tapply(G[dolny], kl, mean)), tolerance = 1e-9)
+  expect_match(res$metody$content, "permutacyjnym")
+})
+
+test_that("autokorelacja: the whole NDVI raster runs and both plots draw", {
+  d <- read.csv(daneSciezka("ndvi_tabela.csv"))
+  res <- jSpace::autokorelacja(data = d, x = "x", y = "y", wartosc = "ndvi",
+                               permutacje = 99)
+  t <- res$moran$asDF
+  expect_equal(t$n, nrow(d))
+  expect_true(t$I > 0.5 && t$p == 0.01)
+  motyw <- list(color = c("#333333", "#7a1f2b"), fill = c("#ffffff", "#cccccc"))
+  rysuj <- res$.__enclos_env__$private$.parent$.__enclos_env__$private
+  for (p in list(rysuj$.moranPlot(res$wykresM, ggplot2::theme_minimal(), motyw),
+                 rysuj$.wariogramPlot(res$wykresW, ggplot2::theme_minimal(), motyw))) {
+    expect_s3_class(p, "ggplot")
+    expect_silent(ggplot2::ggplot_build(p))
+  }
+})
+
+test_that("satclassify: accuracy next to the most frequent class and cross-validation", {
+  d <- read.csv(daneSciezka("landsat_probki.csv"))
+  d$klasa <- factor(d$klasa)
+  licz <- function(...) jSpace::satclassify(
+    data = d, klasa = "klasa",
+    predyktory = c("zielony", "czerwony", "nir1", "nir2"), ...)
+  bez <- licz()
+  t <- bez$trafnosc$asDF
+  expect_equal(nrow(t), 2)
+  m <- as.matrix(bez$macierz$asDF[, -1])
+  expect_equal(t$trafnosc[1], sum(diag(m)) / sum(m), tolerance = 1e-9)
+  ci <- prop.test(sum(diag(m)), sum(m), correct = FALSE)$conf.int
+  expect_equal(c(t$dolna[1], t$gorna[1]), as.vector(ci), tolerance = 1e-6)
+  expect_true(t$trafnosc[2] < 0.4)
+
+  for (metoda in c("knn", "drzewo")) {
+    cv <- licz(metoda = metoda, walidacja = TRUE, czesci = 5)$trafnosc$asDF
+    expect_equal(cv$n[2], nrow(d))
+    expect_true(cv$trafnosc[2] > 0.7 && cv$trafnosc[2] < 0.95)
+  }
+  # cross-validation does not change the results of the main split
+  expect_equal(licz(walidacja = TRUE)$macierz$asDF, bez$macierz$asDF)
 })

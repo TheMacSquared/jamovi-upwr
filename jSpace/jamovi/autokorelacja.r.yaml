@@ -1,0 +1,91 @@
+---
+name: autokorelacja
+title: Autokorelacja przestrzenna
+jrs: '1.1'
+
+items:
+    - name: moran
+      title: I Morana
+      type: Table
+      rows: 0
+      clearWith:
+        - x
+        - y
+        - wartosc
+        - trend
+        - uklad
+        - sasiedztwo
+        - k
+        - promien
+        - permutacje
+        - ziarno
+        - wykresMorana
+        - wykresWariogram
+        - klasy
+        - maksOdl
+        - metody
+      columns:
+        - name: zmienna
+          title: ''
+          type: text
+        - name: n
+          title: N
+          type: integer
+        - name: I
+          title: I Morana
+          type: number
+        - name: EI
+          title: Wartość oczekiwana
+          type: number
+        - name: sd
+          title: SD permutacji
+          type: number
+        - name: z
+          title: z
+          type: number
+        - name: p
+          title: p
+          type: number
+          format: zto,pvalue
+
+    - name: wykresM
+      title: Wykres Morana
+      type: Image
+      refs: ggplot2
+      visible: (wykresMorana)
+      width: 600
+      height: 450
+      renderFun: .moranPlot
+      clearWith:
+        - x
+        - y
+        - wartosc
+        - trend
+        - uklad
+        - sasiedztwo
+        - k
+        - promien
+
+    - name: wykresW
+      title: Wariogram empiryczny
+      type: Image
+      refs: ggplot2
+      visible: (wykresWariogram)
+      width: 600
+      height: 420
+      renderFun: .wariogramPlot
+      clearWith:
+        - x
+        - y
+        - wartosc
+        - trend
+        - uklad
+        - ziarno
+        - klasy
+        - maksOdl
+
+    - name: metody
+      title: Zastosowane metody
+      type: Html
+      visible: (metody)
+...

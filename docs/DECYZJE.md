@@ -1634,6 +1634,25 @@ do latest.
   Lab bierze ten plik z LOS-stat, z którego jest budowany, a nie ze swojej gałęzi.
 - Markdown (schowek jako zwykły tekst) ma w miejscu obrazu napis `[Image]`.
 
+### Zadanie 47 — jSpace: autokorelacja przestrzenna i prawdziwe dane (jSpace 0.4.0)
+Decyzja Maćka z 2026-12-26.
+- `jSpace::autokorelacja` (`R/autokorelacja.b.R`, `R/przestrzen.R`): I Morana
+  z testem permutacyjnym, wykres Morana, wariogram empiryczny; ze zmiennymi
+  wyjaśniającymi także dla reszt. Czysty R, bez spdep i gstat. Własne szukanie
+  sąsiadów, bo `terra::nearby` dla 32 000 komórek trwa ok. 90 s, a własne 0,1 s.
+  Duże dane: wariogram z 2000 wylosowanych punktów, wykres Morana z 5000.
+- Dane: `ndvi_*` z Sentinel-2 (S2A_33UXS_20260814_1_L2A, komórki 150 m, UTM 33N),
+  `stacje_pomiarowe.csv` z GHCN-Monthly v4 (te same nazwy plików), nowy
+  `stacje_imgw.csv`. Regulamin IMGW-PIB wymaga dwóch zdań o źródle
+  i przetworzeniu danych; są w polu `source` w `0000.yaml` i muszą tam zostać.
+- `satclassify`: tabela „Trafność” (Wilson, najczęstsza klasa) i opcja
+  `walidacja`. Losowania do walidacji są po podziale głównym, więc nie zmieniają
+  dotychczasowych wyników.
+- `jSpace::satgroups` ukryte w `JUPWR_HIDDEN_ANALYSES`; kod zostaje dla starych `.omv`.
+- Świadomie pominięte: dopasowanie modelu wariogramu, kriging, LISA, kalkulator
+  przelotów. Możliwe później: własny GeoTIFF, zapis trasy orbity do arkusza.
+- Testy: `packaging/scripts/test-jspace.sh`.
+
 ## Zadania techniczne
 
 ### Zadanie techniczne 8: Niezawodność obsługi analiz po merge 28.17

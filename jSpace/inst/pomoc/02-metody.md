@@ -81,6 +81,48 @@ państwa: liczba punktów, średnia i SD wartości. Funkcja R:
 **Kartogram (państwa)** – państwa wypełnione kolorem według **Agregacji**:
 średnia, mediana albo liczba punktów.
 
+## Autokorelacja przestrzenna
+
+$n$ punktów, wartości $x_i$, $z_i = x_i - \bar{x}$. Dla współrzędnych
+geograficznych odległość mierzona jest po powierzchni kuli (promień 6371 km),
+dla płaskich jest euklidesowa.
+
+**I Morana** z wagami $w_{ij} = 1/k_i$ dla $k_i$ sąsiadów punktu $i$ i 0 dla
+pozostałych; $n_0$ – liczba punktów, które mają sąsiadów:
+
+$$
+I = \frac{n}{n_0} \cdot \frac{\sum_i \sum_j w_{ij} z_i z_j}{\sum_i z_i^2},
+\qquad E(I) = -\frac{1}{n - 1}
+$$
+
+Wartości większe od $E(I)$ – sąsiedzi są do siebie podobni; mniejsze – sąsiedzi
+różnią się bardziej niż przypadkowe punkty.
+
+**Test permutacyjny** – wartości są $B$ razy losowo przestawiane między
+punktami; $z$ to różnica $I - E(I)$ podzielona przez SD z permutacji, a wartość
+p jest dwustronna:
+
+$$
+p = \frac{1 + \#\{b : \lvert I_b - E(I) \rvert \ge \lvert I - E(I) \rvert\}}{B + 1}
+$$
+
+**Zmienne wyjaśniające** – te same obliczenia dla reszt z regresji liniowej.
+Przestawiane są reszty, więc wartość p jest przybliżona.
+
+**Wykres Morana** – $z_i$ i średnia $z_j$ u sąsiadów, z prostą regresji. Gdy
+każdy punkt ma sąsiadów, nachylenie prostej równa się $I$.
+
+**Wariogram empiryczny** – dla par punktów w klasie odległości $h$, $N(h)$ – ich
+liczba:
+
+$$
+\hat\gamma(h) = \frac{1}{2 N(h)} \sum_{(i,j) \in h} (x_i - x_j)^2
+$$
+
+Klasy mają równą szerokość do **Największej odległości**, domyślnie do jednej
+trzeciej największej odległości między punktami. Linia przerywana to wariancja
+wartości. Przy ponad 2000 punktów wariogram liczony jest z 2000 wylosowanych.
+
 ## Statystyki rastra (NDVI)
 
 Wskaźnik NDVI (znormalizowany różnicowy wskaźnik wegetacji) z odbicia
@@ -147,6 +189,17 @@ $$
 \text{precyzja}_c = \frac{m_{cc}}{\sum_{c'} m_{c'c}}
 $$
 
+**Przedział ufności trafności** – 95% przedział Wilsona dla proporcji poprawnych
+klasyfikacji w zbiorze testowym.
+
+**Zawsze najczęstsza klasa** – trafność w zbiorze testowym, gdy każdej
+obserwacji przypisuje się klasę najczęstszą w zbiorze treningowym.
+
+**Walidacja krzyżowa** – obserwacje dzielone są losowo na **Liczbę części**
+o podobnym składzie klas. Każda część jest raz zbiorem testowym dla modelu
+z pozostałych, a trafność to odsetek poprawnych klasyfikacji wszystkich
+obserwacji.
+
 **Wykres granicy decyzyjnej** – klasyfikator dopasowany ponownie do dwóch
 pierwszych predyktorów i zastosowany do regularnej siatki punktów.
 
@@ -159,6 +212,10 @@ pierwszych predyktorów i zastosowany do regularnej siatki punktów.
 - Hoots, F. R., Roehrich, R. L. (1980). *Models for Propagation of NORAD
   Element Sets* (Spacetrack Report No. 3). Colorado Springs: Aerospace
   Defense Command.
+- Matheron, G. (1963). Principles of geostatistics. *Economic Geology*, 58,
+  1246–1266.
+- Moran, P. A. P. (1950). Notes on continuous stochastic phenomena.
+  *Biometrika*, 37, 17–23.
 - Rouse, J. W., Haas, R. H., Schell, J. A., Deering, D. W. (1974). Monitoring
   vegetation systems in the Great Plains with ERTS. *Third ERTS Symposium*,
   NASA SP-351, 309–317.

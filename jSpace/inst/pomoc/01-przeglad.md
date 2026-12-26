@@ -10,8 +10,8 @@ orbitalnych (asteRisk), dlatego jest większy od plików innych modułów.
 | Analiza | Podgrupa | Zastosowanie |
 |---|---|---|
 | Orbita satelity (TLE / SGP4) | Orbity | propagacja orbity jednego satelity z elementów TLE |
-| Porównanie grup satelitów | Orbity | porównanie zmiennej ilościowej między grupami satelitów |
 | Mapa punktowa i statystyki regionalne | Dane przestrzenne | punkty o współrzędnych geograficznych na mapie, statystyki według państw |
+| Autokorelacja przestrzenna | Dane przestrzenne | I Morana i wariogram dla punktów lub komórek rastra |
 | Statystyki rastra (NDVI) | Dane przestrzenne | statystyki opisowe wartości komórek rastra |
 | Klasyfikacja pokrycia terenu (k-NN / drzewo) | Uczenie maszynowe | klasyfikacja pikseli na zbiorze treningowym i testowym |
 
@@ -30,11 +30,9 @@ orbity**, **Trasa naziemna na mapie**, **Profil wysokości**.
 
 ## Porównanie grup satelitów
 
-Dane: **Zmienna** (ilościowa) i **Zmienna grupująca**.
-
-Wyniki: **Statystyki opisowe według grup**; testy różnic między grupami:
-**ANOVA (test F)** i **Kruskal-Wallis**; **Wykres pudełkowy** z opcją
-**Średnie na wykresie**.
+Analizy nie ma już w menu, ale zapisane pliki nadal ją uruchamiają. Do nowych
+porównań służy [ANOVA](../03-analizy/05-anova.md): zmienna zależna, np.
+`wysokosc_km`, i czynnik, np. `konstelacja`.
 
 ## Mapa punktowa i statystyki regionalne
 
@@ -45,6 +43,26 @@ danych**, **Europa**, **Cały świat**.
 Wyniki: mapa punktowa; opcje: **Statystyki według państw**, **Korelacja
 wartości z szerokością geograficzną**, **Kartogram (państwa)**
 z **Agregacja na kartogramie** (**Średnia**, **Mediana**, **Liczba punktów**).
+
+## Autokorelacja przestrzenna
+
+Sprawdza, czy wartości w pobliskich punktach są do siebie podobne. Dane:
+**Współrzędna x (lon)**, **Współrzędna y (lat)**, **Wartość** i opcjonalnie
+**Zmienne wyjaśniające**. Z tymi ostatnimi analiza bada także reszty z regresji
+liniowej, czyli to, czego te zmienne nie wyjaśniają.
+
+Pole **Sąsiedzi**: **k najbliższych punktów** z **Liczba sąsiadów (k)** albo
+**Punkty w promieniu** z polem **Promień** (w km dla stopni, w jednostkach
+współrzędnych dla układu płaskiego).
+
+Wyniki: tabela **I Morana**; opcje: **Wykres Morana**, **Wariogram**, **Opis
+zastosowanych metod**. W sekcji **Zaawansowane**: **Współrzędne** (stopnie albo
+układ płaski), **Liczba permutacji**, **Ziarno losowe**, **Liczba klas
+odległości** i **Największa odległość** wariogramu.
+
+Przykłady: zbiór stacji Europy z wartością `temperatura` i zmiennymi
+wyjaśniającymi `lat` i `wysokosc`; zbiór NDVI z wartością `ndvi` i największą
+odległością wariogramu 5000 (metrów).
 
 ## Statystyki rastra (NDVI)
 
@@ -68,8 +86,9 @@ decyzyjne**. Podział na zbiór treningowy i testowy ustawiają **Procent
 danych treningowych** i **Ziarno losowe**.
 
 Wyniki: **Podział danych**, **Macierz pomyłek (zbiór testowy)**, **Jakość
-klasyfikacji (zbiór testowy)**, przy drzewie decyzyjnym jego reguły; opcja
-**Wykres granicy decyzyjnej (2 pierwsze predyktory)**.
+klasyfikacji (zbiór testowy)**, **Trafność** z przedziałem ufności i trafnością
+przy wskazywaniu zawsze najczęstszej klasy, przy drzewie decyzyjnym jego reguły; opcje **Walidacja krzyżowa** z polem **Liczba części**
+i **Wykres granicy decyzyjnej (2 pierwsze predyktory)**.
 
 ## Zbiory danych
 
@@ -79,8 +98,9 @@ Po instalacji moduł dodaje do
 | Zbiór | Opis | Obserwacje × zmienne |
 |---|---|---|
 | Satelity — konstelacje i orbity | satelity z 11 konstelacji: inklinacja, ekscentryczność, wysokość, okres | 562 × 9 |
-| Stacje pomiarowe Europy | stacje naziemne w miastach Europy: współrzędne i pomiary (temperatura, AOD, NDVI) | 150 × 8 |
+| Stacje meteorologiczne Europy | średnia temperatura w 2023 r., współrzędne i wysokość stacji (NOAA GHCN-Monthly) | 462 × 8 |
+| Stacje IMGW — Polska 2023 | średnia temperatura i suma opadów w 2023 r., współrzędne i wysokość stacji (IMGW-PIB) | 95 × 7 |
 | Landsat — próbki pikseli | piksele Landsat: 4 pasma, NDVI i klasa pokrycia terenu | 1500 × 6 |
-| NDVI — okolice Wrocławia (tabela) | symulowany raster NDVI (siatka 200×200) jako tabela x, y, ndvi | 40000 × 3 |
+| NDVI — okolice Wrocławia (tabela) | obraz Sentinel-2 z 14.08.2026: pasma czerwone i NIR oraz NDVI, siatka 200×160 | 32000 × 5 |
 
 Okno **O zbiorze** każdego zbioru opisuje zmienne i źródło danych.

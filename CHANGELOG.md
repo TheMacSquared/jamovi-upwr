@@ -152,6 +152,14 @@ pytanie Autorecenzji o niezależność pomiarów w ANOVA.
   z kolumn o współrzędnych w metrach bez opisu osi jako długości i szerokości
   geograficznej, informacja o k większym od zbioru treningowego w k-NN oraz
   komunikat zamiast błędu, gdy zmienna kartogramu nie ma żadnej wartości.
+- jSpace 0.4.0: nowa analiza **Autokorelacja przestrzenna** (I Morana z testem
+  permutacyjnym i wariogram, także dla reszt z regresji). Klasyfikacja podaje
+  przedział ufności trafności, trafność przy wskazywaniu zawsze najczęstszej
+  klasy i opcjonalnie walidację krzyżową. Zbiory symulowane zastąpiły prawdziwe
+  dane: obraz Sentinel-2 Wrocławia, stacje Europy (NOAA) i nowy zbiór stacji
+  IMGW. Wbudowany raster NDVI jest inny, więc zapisana analiza rastra po
+  ponownym obliczeniu da inne wyniki. „Porównanie grup satelitów” zniknęło
+  z menu, bo to samo robi ANOVA; stare pliki działają.
 - Pozostałe moduły wbudowane i opcjonalne zachowują wersje z 1.5.2.
 
 ## 1.5.2 — wcześniejsze zmiany (linia latest, jamovi 28.17 z poprawkami z 28.18–28.19)

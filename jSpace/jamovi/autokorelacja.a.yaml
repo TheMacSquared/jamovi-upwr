@@ -1,0 +1,121 @@
+---
+name: autokorelacja
+title: Autokorelacja przestrzenna
+menuGroup: Kosmos
+version: '1.0.0'
+jas: '1.2'
+
+completeWhenFilled: true
+
+options:
+    - name: data
+      type: Data
+
+    - name: x
+      title: Współrzędna x (lon)
+      type: Variable
+      suggested:
+        - continuous
+      permitted:
+        - numeric
+
+    - name: y
+      title: Współrzędna y (lat)
+      type: Variable
+      suggested:
+        - continuous
+      permitted:
+        - numeric
+
+    - name: wartosc
+      title: Wartość
+      type: Variable
+      suggested:
+        - continuous
+      permitted:
+        - numeric
+
+    - name: trend
+      title: Zmienne wyjaśniające (opcjonalnie)
+      type: Variables
+      default: []
+      suggested:
+        - continuous
+      permitted:
+        - numeric
+
+    - name: uklad
+      title: Współrzędne
+      type: List
+      options:
+        - name: auto
+          title: Rozpoznaj automatycznie
+        - name: geo
+          title: Geograficzne (stopnie)
+        - name: plaskie
+          title: Płaskie (np. metry)
+      default: auto
+
+    - name: sasiedztwo
+      title: Sąsiedzi
+      type: List
+      options:
+        - name: knn
+          title: k najbliższych punktów
+        - name: promien
+          title: Punkty w promieniu
+      default: knn
+
+    - name: k
+      title: Liczba sąsiadów (k)
+      type: Integer
+      min: 1
+      max: 50
+      default: 8
+
+    - name: promien
+      title: Promień
+      type: Number
+      min: 0
+      default: 100
+
+    - name: permutacje
+      title: Liczba permutacji
+      type: Integer
+      min: 99
+      max: 9999
+      default: 999
+
+    - name: ziarno
+      title: Ziarno losowe
+      type: Integer
+      default: 1
+
+    - name: wykresMorana
+      title: Wykres Morana
+      type: Bool
+      default: true
+
+    - name: wykresWariogram
+      title: Wariogram
+      type: Bool
+      default: true
+
+    - name: klasy
+      title: Liczba klas odległości
+      type: Integer
+      min: 5
+      max: 50
+      default: 15
+
+    - name: maksOdl
+      title: Największa odległość (0 = automatycznie)
+      type: Number
+      min: 0
+      default: 0
+
+    - name: metody
+      title: Opis zastosowanych metod
+      type: Bool
+      default: false
+...

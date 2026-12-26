@@ -91,3 +91,41 @@ buildMapaBazowa <- function(zakres = NULL, theme) {
             xlim = zakres$lon, ylim = zakres$lat, expand = FALSE)
     plot
 }
+
+# --- classification helpers -------------------------------------------------
+
+# 95% Wilson interval for a proportion
+przedzialWilsona <- function(k, n) {
+    z <- stats::qnorm(0.975)
+    p <- k / n
+    sr <- (p + z^2 / (2 * n)) / (1 + z^2 / n)
+    pol <- z / (1 + z^2 / n) * sqrt(p * (1 - p) / n + z^2 / (4 * n^2))
+    c(sr - pol, sr + pol)
+}
+
+# Random part (1..czesci) for every observation, with the classes spread
+# evenly over the parts and the parts of equal size (up to one observation)
+podzialNaCzesci <- function(klasa, czesci) {
+    kol <- order(as.integer(klasa), stats::runif(length(klasa)))
+    nr <- integer(length(klasa))
+    nr[kol] <- rep_len(sample.int(czesci), length(klasa))
+    nr
+}
+
+# Fit on the training part, predict the classes (as text) of the test part;
+# the same steps as in the main split of 'satclassify'
+przewidzKlasy <- function(trenX, trenY, testX, metoda, k) {
+    if (metoda == "knn") {
+        sr <- vapply(trenX, mean, numeric(1))
+        od <- vapply(trenX, stats::sd, numeric(1))
+        od[od == 0] <- 1
+        return(as.character(class::knn(
+            scale(trenX, center = sr, scale = od),
+            scale(testX, center = sr, scale = od),
+            trenY, k = min(k, length(trenY)))))
+    }
+    drzewo <- rpart::rpart(.klasa ~ ., method = "class",
+        data = data.frame(.klasa = trenY, trenX, check.names = FALSE))
+    as.character(stats::predict(
+        drzewo, data.frame(testX, check.names = FALSE), type = "class"))
+}

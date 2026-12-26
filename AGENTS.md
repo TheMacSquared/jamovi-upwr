@@ -383,6 +383,7 @@ wskazane dla niego w spisie. Nowe zadania i zmiany statusu wpisuj w
 | 44 | Źródła zbioru znikają z bibliografii po ponownym otwarciu pliku | klient | zrobione w 1.6.0 |
 | 45 | Ucięta ostatnia etykieta osi na histogramie | jmvcore | zrobione w 1.6.0 |
 | 46 | Obrazy wklejone do tekstu: rozmiar i eksport | klient, serwer (LaTeX) | zrobione |
+| 47 | Autokorelacja przestrzenna, prawdziwe dane, ocena klasyfikacji | jSpace | zrobione |
 
 ### Spis zadań technicznych
 

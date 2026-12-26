@@ -1,15 +1,15 @@
 ---
 title: Statystyka danych kosmicznych
 name: jSpace
-version: 0.3.7
+version: 0.4.0
 jms: '1.0'
 authors:
   - LOS-stat Team
 maintainer: LOS-stat Team <maciej.karczewski@upwr.edu.pl>
 description: >
   Statystyka na danych satelitarnych i geoprzestrzennych: orbity satelitów
-  (TLE/SGP4), mapy punktowe i statystyki regionalne, statystyki rastrów oraz
-  prosta klasyfikacja pokrycia terenu. Na potrzeby kursu statystyki dla
+  (TLE/SGP4), mapy punktowe i statystyki regionalne, autokorelacja przestrzenna,
+  statystyki rastrów oraz prosta klasyfikacja pokrycia terenu. Na potrzeby kursu statystyki dla
   inżynierii danych satelitarnych i kosmicznych.
 analyses:
   - title: Orbita satelity (TLE / SGP4)
@@ -31,6 +31,13 @@ analyses:
     ns: jSpace
     menuGroup: Kosmos
     menuTitle: Mapa punktowa i statystyki regionalne
+    menuSubgroup: Dane przestrzenne
+    category: analyses
+  - title: Autokorelacja przestrzenna
+    name: autokorelacja
+    ns: jSpace
+    menuGroup: Kosmos
+    menuTitle: Autokorelacja przestrzenna
     menuSubgroup: Dane przestrzenne
     category: analyses
   - title: Statystyki rastra (NDVI)
@@ -64,8 +71,8 @@ datasets:
         okres jako 1440/obiegi. Typ orbity: LEO poniżej 2000 km, MEO do 34 000 km,
         GEO powyżej. Satelity obecne w kilku grupach zostawiono raz. Zbiór ilustruje
         porównanie grup (ANOVA, Kruskal-Wallis), rozkłady i zależność
-        wysokość-okres. Analiza: Kosmos → Porównanie grup satelitów (zmienna =
-        wysokosc_km lub inklinacja, grupująca = konstelacja lub typ_orbity).
+        wysokość-okres. Analiza: ANOVA (zmienna zależna = wysokosc_km lub
+        inklinacja, czynnik = konstelacja lub typ_orbity).
       variables:
         - name: nazwa
           description: Nazwa satelity wg CelesTrak.
@@ -119,61 +126,123 @@ datasets:
       - kosmos
       - orbity
       - ANOVA
-  - name: Stacje pomiarowe Europy
+  - name: Stacje meteorologiczne Europy
     path: stacje_pomiarowe.csv
-    description: "Stacje naziemne w miastach Europy: współrzędne i pomiary (temperatura, AOD, NDVI)"
+    description: "Średnia temperatura w 2023 r. na 462 stacjach w 40 państwach, współrzędne i wysokość"
     documentation:
       summary: >-
-        150 stacji naziemnych w 50 miastach Europy: współrzędne i średnioroczne pomiary
-        — mapy punktowe i statystyki regionalne.
+        462 stacje meteorologiczne w 40 państwach: współrzędne, wysokość i średnia
+        temperatura w 2023 r. — mapy, statystyki według państw, regresja, autokorelacja.
       details: >-
-        Po 3 stacje na miasto, rozrzucone losowo do 0,25 stopnia od centrum.
-        Współrzędne miast to fakty publiczne (sprawdzone z Natural Earth); pomiary są
-        SYMULOWANE (ustalone ziarno): temperatura maleje o ok. 0,6 °C na stopień
-        szerokości, AOD ma łagodny gradient południe-północ, NDVI jest najwyższe
-        w strefie umiarkowanej i spada na dalekim południu i północy (zależność
-        nieliniowa). Zbiór ilustruje mapy punktowe, agregacje po kraju, korelacje
-        i regresje na danych geograficznych. Analiza: Kosmos → Mapa punktowa
-        i statystyki regionalne (lon = lon, lat = lat, wartość = temperatura,
-        grupa = kraj) lub Regresja → Korelacja (lat, temperatura, ndvi_sredni).
+        Rzeczywiste pomiary z bazy GHCN-Monthly v4 (NOAA), seria ujednolicona (qcf).
+        Zachowano stacje z kompletem 12 miesięcy, najwyżej 25 na państwo (losowanie
+        z ustalonym ziarnem), żeby gęste sieci krajowe nie zdominowały mapy. Państwo
+        wyznaczono z położenia stacji. Temperatura zależy od szerokości geograficznej
+        i wysokości, a reszty z takiej regresji nadal są podobne u sąsiadów. Analiza:
+        Kosmos → Mapa punktowa i statystyki regionalne (lon, lat, wartość =
+        temperatura) lub Kosmos → Autokorelacja przestrzenna (zmienne wyjaśniające =
+        lat, wysokosc).
       variables:
         - name: stacja
-          description: Identyfikator stacji (miasto-numer).
-        - name: miasto
-          description: Miasto, przy którym leży stacja (50 miast).
+          description: Nazwa stacji w bazie GHCN-Monthly.
         - name: kraj
-          description: Kraj (grupa do statystyk regionalnych).
+          description: Państwo, w którym leży stacja.
         - name: lon
           description: Długość geograficzna (stopnie, WGS84).
         - name: lat
           description: Szerokość geograficzna (stopnie, WGS84).
+        - name: wysokosc
+          description: Wysokość stacji nad poziomem morza (m).
         - name: temperatura
-          description: Symulowana średnia roczna temperatura (°C).
-        - name: aod
-          description: Symulowana grubość optyczna aerozolu (AOD, bezwymiarowa).
-        - name: ndvi_sredni
-          description: Symulowany średni roczny NDVI w otoczeniu stacji.
+          description: Średnia temperatura powietrza w 2023 r. (°C), średnia z 12 miesięcy.
+        - name: temp_styczen
+          description: Średnia temperatura powietrza w styczniu 2023 r. (°C).
+        - name: temp_lipiec
+          description: Średnia temperatura powietrza w lipcu 2023 r. (°C).
       source: >-
-        Dane syntetyczne LOS-stat (skrypt data-raw/stacje.R, ziarno 2026); współrzędne
-        miast za Natural Earth (populated places, domena publiczna).
+        NOAA National Centers for Environmental Information, GHCN-Monthly v4.0.1
+        (wydanie z 25.12.2026); przetworzone skryptem data-raw/stacje.R.
       references:
-        - Natural Earth. Populated Places. https://www.naturalearthdata.com/
+        - >-
+          Menne, M. J., Williams, C. N., Gleason, B. E., Rennie, J. J., Lawrimore, J. H.
+          (2018). The Global Historical Climatology Network Monthly Temperature Dataset,
+          Version 4. Journal of Climate, 31, 9835-9854.
+          https://doi.org/10.1175/JCLI-D-18-0094.1
       citations:
-        - type: 'dataset'
-          author: 'Natural Earth'
-          year: 'b.d.'
-          title: 'Populated Places'
-          publisher: '[Zbiór danych]. Pobrano z https://www.naturalearthdata.com/'
-          url: 'https://www.naturalearthdata.com/'
+        - type: 'article'
+          author: 'Menne, M. J., Williams, C. N., Gleason, B. E., Rennie, J. J. i Lawrimore, J. H.'
+          year: 2018
+          title: 'The Global Historical Climatology Network Monthly Temperature Dataset, Version 4'
+          publisher: 'Journal of Climate, 31, 9835-9854'
+          url: 'https://doi.org/10.1175/JCLI-D-18-0094.1'
       provenance:
-        package: jSpace
-        dataset: data-raw/stacje.R
+        package: NOAA NCEI
+        dataset: GHCN-Monthly v4.0.1 (tavg, qcf)
+        url: https://www.ncei.noaa.gov/pub/data/ghcn/v4/
       changes:
-        - Zbiór utworzony w LOS-stat; pomiary symulowane, nie pochodzą z rzeczywistych stacji.
+        - >-
+          Z wartości miesięcznych obliczono średnią roczną; dodano państwo, wybrano
+          stacje z kompletem danych i najwyżej 25 stacji na państwo.
     tags:
       - kosmos
       - dane przestrzenne
-      - korelacja
+      - regresja
+  - name: Stacje IMGW — Polska 2023
+    path: stacje_imgw.csv
+    description: "95 stacji IMGW-PIB: współrzędne, wysokość, średnia temperatura i suma opadów w 2023 r."
+    documentation:
+      summary: >-
+        95 stacji IMGW-PIB w Polsce: współrzędne, wysokość, średnia temperatura
+        i suma opadów w 2023 r. — regresja i autokorelacja przestrzenna.
+      details: >-
+        Rzeczywiste pomiary stacji klimatycznych i synoptycznych z kompletem
+        12 miesięcy, dla których publiczne API IMGW-PIB podaje współrzędne.
+        Wśród stacji są górskie (Śnieżka), więc wysokość silnie wpływa na temperaturę
+        i opad. Analiza: Kosmos → Autokorelacja przestrzenna (x = lon, y = lat,
+        wartość = temperatura lub opad, zmienne wyjaśniające = wysokosc).
+      variables:
+        - name: stacja
+          description: Nazwa stacji.
+        - name: typ
+          description: "Rodzaj stacji: klimatyczna lub synoptyczna."
+        - name: lon
+          description: Długość geograficzna (stopnie, WGS84).
+        - name: lat
+          description: Szerokość geograficzna (stopnie, WGS84).
+        - name: wysokosc
+          description: Wysokość stacji nad poziomem morza (m).
+        - name: temperatura
+          description: Średnia temperatura powietrza w 2023 r. (°C), średnia z 12 miesięcy.
+        - name: opad
+          description: Suma opadów w 2023 r. (mm).
+      source: >-
+        Źródłem pochodzenia danych jest Instytut Meteorologii i Gospodarki Wodnej –
+        Państwowy Instytut Badawczy. Dane Instytutu Meteorologii i Gospodarki Wodnej –
+        Państwowego Instytutu Badawczego zostały przetworzone
+        (skrypt data-raw/stacje_imgw.R).
+      references:
+        - >-
+          Instytut Meteorologii i Gospodarki Wodnej – Państwowy Instytut Badawczy.
+          Dane publiczne. https://danepubliczne.imgw.pl/
+      citations:
+        - type: 'dataset'
+          author: 'Instytut Meteorologii i Gospodarki Wodnej – Państwowy Instytut Badawczy'
+          year: 2023
+          title: 'Dane pomiarowo-obserwacyjne: miesięczne dane klimatyczne i synoptyczne'
+          publisher: '[Zbiór danych, przetworzony]. Pobrano 26.12.2026 z https://danepubliczne.imgw.pl/'
+          url: 'https://danepubliczne.imgw.pl/'
+      provenance:
+        package: IMGW-PIB
+        dataset: dane miesięczne klimat i synop, 2023
+        url: https://danepubliczne.imgw.pl/
+      changes:
+        - >-
+          Z wartości miesięcznych obliczono średnią roczną temperatury i sumę roczną
+          opadów; dodano współrzędne i wysokość stacji.
+    tags:
+      - kosmos
+      - dane przestrzenne
+      - regresja
   - name: Landsat — próbki pikseli
     path: landsat_probki.csv
     description: "Piksele Landsat: 4 pasma, NDVI i klasa pokrycia terenu — klasyfikacja"
@@ -233,33 +302,53 @@ datasets:
       - klasyfikacja
   - name: NDVI — okolice Wrocławia (tabela)
     path: ndvi_tabela.csv
-    description: "Symulowany raster NDVI (siatka 200x200) jako tabela x, y, ndvi"
+    description: "Obraz Sentinel-2 z 14.08.2026: pasma czerwone i NIR oraz NDVI, siatka 200×160 komórek"
     documentation:
       summary: >-
-        Symulowany raster NDVI okolic Wrocławia (200x200) jako tabela współrzędnych i
-        wartości — statystyki rastra i mapa.
+        Wrocław i okolice na obrazie Sentinel-2 z 14 sierpnia 2026 r.: 32 000 komórek
+        150 × 150 m z odbiciem w dwóch pasmach i NDVI — statystyki rastra, autokorelacja.
       details: >-
-        40 000 komórek siatki regularnej w układzie WGS84 (16,85-17,25° E,
-        50,98-51,24° N). Pole wygenerowano celowo syntetycznie (ustalone ziarno):
-        gładkie tło roślinne, spadek NDVI w centrum miasta i pas rzeki o NDVI
-        bliskim zera, tak by struktura przestrzenna przypominała rzeczywistość,
-        a moduł dał się odtworzyć bez pobierania danych Sentinel-2. Ten sam raster
-        jest dołączony jako GeoTIFF (inst/extdata/ndvi_wroclaw.tif). Analiza:
-        Kosmos → Statystyki rastra (x = x, y = y, wartość = ndvi) lub Eksploracja →
-        Statystyki opisowe (ndvi).
+        Rzeczywisty, bezchmurny obraz (Sentinel-2A, poziom L2A, kafel 33UXS). Odbicie
+        w paśmie czerwonym (B04) i bliskiej podczerwieni (B08) uśredniono z pikseli
+        10 m do komórek 150 m i z nich obliczono NDVI. Współrzędne są w metrach,
+        w układzie UTM 33N (EPSG:32633). Ten sam raster NDVI jest dołączony jako
+        GeoTIFF (inst/extdata/ndvi_wroclaw.tif). Sąsiednie komórki mają podobne
+        wartości, więc nie są niezależnymi obserwacjami. Analiza: Kosmos → Statystyki
+        rastra (x = x, y = y, wartość = ndvi) lub Kosmos → Autokorelacja przestrzenna.
       variables:
         - name: x
-          description: Długość geograficzna środka komórki (stopnie).
+          description: Współrzędna wschodnia środka komórki (m, UTM 33N).
         - name: y
-          description: Szerokość geograficzna środka komórki (stopnie).
+          description: Współrzędna północna środka komórki (m, UTM 33N).
+        - name: czerwony
+          description: Odbicie w paśmie czerwonym B04 (od 0 do 1).
+        - name: nir
+          description: Odbicie w bliskiej podczerwieni B08 (od 0 do 1).
         - name: ndvi
-          description: Symulowany NDVI komórki (od -0,1 do 0,95).
-      source: Dane syntetyczne LOS-stat (skrypt data-raw/ndvi.R, ziarno 2026, pakiet terra).
+          description: NDVI = (nir - czerwony)/(nir + czerwony).
+      source: >-
+        Zawiera zmodyfikowane dane Copernicus Sentinel 2026, pobrane z publicznego
+        zbioru Sentinel-2 Cloud-Optimized GeoTIFFs (Element 84, AWS); przetworzone
+        skryptem data-raw/ndvi.R.
+      references:
+        - >-
+          Sentinel-2 Cloud-Optimized GeoTIFFs, scena S2A_33UXS_20260814_1_L2A.
+          https://registry.opendata.aws/sentinel-2-l2a-cogs/
+      citations:
+        - type: 'dataset'
+          author: 'Copernicus / ESA'
+          year: 2026
+          title: 'Sentinel-2 L2A, scena S2A_33UXS_20260814_1_L2A'
+          publisher: '[Zbiór danych, zmodyfikowane dane Copernicus Sentinel 2026]. Pobrano 26.12.2026 z https://registry.opendata.aws/sentinel-2-l2a-cogs/'
+          url: 'https://registry.opendata.aws/sentinel-2-l2a-cogs/'
       provenance:
-        package: jSpace
-        dataset: data-raw/ndvi.R
+        package: Copernicus Sentinel-2
+        dataset: S2A_33UXS_20260814_1_L2A
+        url: https://registry.opendata.aws/sentinel-2-l2a-cogs/
       changes:
-        - Zbiór utworzony w LOS-stat; wartości nie pochodzą z rzeczywistych obrazów satelitarnych.
+        - >-
+          Wycinek 30 × 24 km, uśredniony z 10 m do 150 m; NDVI obliczono
+          z uśrednionych pasm.
     tags:
       - kosmos
       - dane przestrzenne
