@@ -15,8 +15,9 @@ export const JUPWR_VERSION = '1.6.0';
 // theme keys are stored in .omv files and in the user's settings.
 export const APP_NAME = 'LOS-stat';
 
-// Shown on the loading screen and in the settings menu.
-export const APP_VERSION_TEXT = `${ APP_NAME } ${ JUPWR_VERSION } (oparty na jamovi)`;
+// Shown on the loading screen and in the settings menu, and named as the
+// generator in exported documents.
+export const APP_VERSION_TEXT = `${ APP_NAME } ${ JUPWR_VERSION }`;
 
 // Upstream jmv analyses hidden from the ribbon menus in jUPWR. The analyses
 // still exist (files saved elsewhere open and re-run), they are only not

@@ -1195,7 +1195,7 @@ Etap 1 — klient i Electron (widoczna nazwa):
 - `client/index.html`: `<title>`, `aria-label`, napis „uruchamianie …”,
   `#header-text`;
 - `client/main/jupwrsplash.ts` i `ribbon/appmenu.ts`: tekst wersji
-  („LOS-stat 1.5.0 (jamovi …)”, od 1.6.0 „(oparty na jamovi)” bez numeru); etykiety palet w `appmenu.ts` i `i18n/src/pl.po`
+  („LOS-stat 1.5.0 (jamovi …)”, od 1.6.0 samo „LOS-stat 1.6.0”); etykiety palet w `appmenu.ts` i `i18n/src/pl.po`
   („jUPWR — jasny/ciemny”) — tylko etykiety, nie klucze;
 - `client/main/main.ts`: `document.title`;
 - `client/main/references.ts`: cytowanie (`name`, `title`: „LOS-stat: dystrybucja

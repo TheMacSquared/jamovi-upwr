@@ -20,7 +20,7 @@ describe('loading screen', () => {
         const { initSplash, hideSplash } = await import('../jupwrsplash');
         initSplash();
         const splash = document.getElementById('jupwr-splash')!;
-        expect(splash.textContent).toMatch(/^LOS-stat \S+ \(oparty na jamovi\)$/);
+        expect(splash.textContent).toMatch(/^LOS-stat \d+\.\d+\.\d+$/);
         hideSplash();
         expect(splash.classList.contains('done')).toBe(true);
         expect(document.getElementById('jupwr-splash')).not.toBeNull();

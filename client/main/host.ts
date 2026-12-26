@@ -19,7 +19,7 @@ declare global {
 }
 
 import { Future } from './utils/common';
-import { APP_NAME, JUPWR_VERSION } from '../common/jupwr';
+import { APP_VERSION_TEXT } from '../common/jupwr';
 import { clipboardFlavours, IClipboardData } from './formatio/clipboard';
 
 import { EventEmitter } from 'eventemitter3';
@@ -134,7 +134,7 @@ export const version = etron.version || new Promise((resolve, reject) => {
 });
 
 // the generator named in exported documents; `version` is jamovi's, not ours
-export const nameAndVersion = Promise.resolve(`${ APP_NAME } ${ JUPWR_VERSION }`);
+export const nameAndVersion = Promise.resolve(APP_VERSION_TEXT);
 
 export const currentZoom = etron.currentZoom || function() {
     return 100;
