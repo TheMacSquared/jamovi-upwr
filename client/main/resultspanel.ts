@@ -27,7 +27,7 @@ import { R } from './references';
 import { jmv } from './references';
 import { jupwr } from './references';
 import { referenceAsHTML } from './references';
-import { findDataset, datasetReferences } from './datasetdocs';
+import { datasetFinder, datasetReferences } from './datasetdocs';
 
 import { hydrate, measureTextImages, IElement } from './formatio/hydrate';
 
@@ -71,6 +71,7 @@ class ResultsPanel extends EventDistributor {
     resultsLooper: selectionLoop;
     _menuId: number | null;
     _refsTable: References;
+    _findDataset: ReturnType<typeof datasetFinder>;
     _ready: boolean = false;
     mode: string;
     iframeUrl: string;
@@ -205,14 +206,17 @@ class ResultsPanel extends EventDistributor {
         this.model.settings().on('change:uiStyle', () => this._updateAll());
         this.model.settings().on('change:refsMode', () => this._updateRefsMode());
         this.model.on('change:editState', () => this._updateEditState());
+        this._findDataset = datasetFinder(this.model);
         this.model.on('change:path change:title', () => this._updateDatasetRefs());
         this._updateDatasetRefs();
     }
 
     // jUPWR: cite the data set when it comes from a module library
     async _updateDatasetRefs() {
-        const refs = datasetReferences(await findDataset(this.model));
-        this._refsTable.setDatasetRefs(refs);
+        const found = await this._findDataset();
+        if (found === undefined)
+            return;
+        this._refsTable.setDatasetRefs(datasetReferences(found));
         this._updateRefs();
     }
 

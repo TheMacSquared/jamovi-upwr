@@ -24,9 +24,12 @@ rasterstatsClass <- if (requireNamespace('jmvcore', quietly = TRUE)) R6::R6Class
                     stop(sprintf("Nie można utworzyć rastra: liczba poprawnych par współrzędnych: %d; wymagane co najmniej 4.", sum(ok)), call. = FALSE)
                 # a regular x/y grid in a spreadsheet IS a raster —
                 # teaching bridge to how terra/TorchGeo see imagery
+                # coordinates outside the range of degrees are metres or
+                # row/column numbers, not longitude and latitude
+                geo <- all(abs(x[ok]) <= 180) && all(abs(y[ok]) <= 90)
                 r <- tryCatch(
                     terra::rast(data.frame(x = x[ok], y = y[ok], z = w[ok]),
-                                type = "xyz", crs = "EPSG:4326"),
+                                type = "xyz", crs = if (geo) "EPSG:4326" else ""),
                     error = function(e) stop(paste("Nie udało się utworzyć rastra z kolumn x, y i wartości. Szczegóły:", conditionMessage(e)), call. = FALSE))
                 list(r = r, etykieta = self$options$wartoscKol)
             }
@@ -67,7 +70,9 @@ rasterstatsClass <- if (requireNamespace('jmvcore', quietly = TRUE)) R6::R6Class
             df <- terra::as.data.frame(zr$r, xy = TRUE)
             names(df) <- c("x", "y", "wartosc")
             stan <- list(df = df, etykieta = zr$etykieta,
-                         geograficzny = terra::is.lonlat(zr$r))
+                         # NA (with a warning) when the raster has no CRS
+                         geograficzny = isTRUE(suppressWarnings(
+                             terra::is.lonlat(zr$r))))
             self$results$histogram$setState(
                 list(wartosci = w, etykieta = zr$etykieta))
             self$results$mapa$setState(stan)

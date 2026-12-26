@@ -171,6 +171,8 @@ geomapClass <- if (requireNamespace('jmvcore', quietly = TRUE)) R6::R6Class(
             agregacja <- self$options$agregacja
             if (agregacja != "n" && is.null(s$wartosc))
                 agregacja <- "n"
+            if (agregacja != "n" && all(is.na(s$wartosc)))
+                stop(sprintf("Nie można narysować kartogramu: «%s» nie ma wartości w żadnym z punktów na mapie.", s$wartoscLabel), call. = FALSE)
 
             dfp <- data.frame(panstwo = s$panstwo)
             if (!is.null(s$wartosc)) dfp$wartosc <- s$wartosc

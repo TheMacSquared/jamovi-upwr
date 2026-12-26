@@ -51,8 +51,14 @@ satclassifyClass <- if (requireNamespace('jmvcore', quietly = TRUE)) R6::R6Class
                 odch[odch == 0] <- 1
                 trenZ <- scale(trenX, center = srednie, scale = odch)
                 testZ <- scale(testX, center = srednie, scale = odch)
-                predykcja <- class::knn(trenZ, testZ, trenY,
-                                        k = self$options$k)
+                # knn() cuts k down to the training set size on its own,
+                # with nothing but a console warning
+                k <- min(self$options$k, length(trenY))
+                if (k < self$options$k)
+                    self$results$macierz$setNote("k", sprintf(
+                        "Użyto k = %d, bo tyle obserwacji ma zbiór treningowy.",
+                        k))
+                predykcja <- class::knn(trenZ, testZ, trenY, k = k)
                 model <- list(srednie = srednie, odch = odch,
                               trenZ = trenZ, trenY = trenY)
             } else {
@@ -133,7 +139,8 @@ satclassifyClass <- if (requireNamespace('jmvcore', quietly = TRUE)) R6::R6Class
                 siatkaZ <- cbind((siatka$x1 - m1) / s1,
                                  (siatka$x2 - m2) / s2)
                 siatka$klasa <- as.character(
-                    class::knn(trenZ, siatkaZ, s$trenY, k = self$options$k))
+                    class::knn(trenZ, siatkaZ, s$trenY,
+                               k = min(self$options$k, length(s$trenY))))
             } else {
                 d <- data.frame(.klasa = factor(s$trenY), x1 = x1, x2 = x2)
                 drzewo <- rpart::rpart(.klasa ~ x1 + x2, data = d,

@@ -235,10 +235,11 @@ export class View extends Elem.View<Model> {
     }
 
     applyScaleValues() {
-        if (manualImageResize.active) {
-            manualImageResize.active = false;
+        manualImageResize.active = false;
+        // only when the size has changed: a plain click on a plot is no
+        // reason to hold back the scrolling of the results
+        if (this.updating)
             markManualImageResize();
-        }
         this.manualResize = false;
         
         if (this.updating) {

@@ -63,8 +63,14 @@ def _write(project, path, prog_cb, html, is_template, scratch, files):
         content = None
         string_table_required = False
 
+        # jUPWR: rules belong to one column. Those whose column has been deleted
+        # stay in the session (undo brings the column back), but not in the file.
+        used_transforms = set(column.transform for column in data if not column.is_virtual)
+
         transforms = [ ]
         for transform in data.transforms:
+            if transform.is_rules and transform.id not in used_transforms:
+                continue
             transform_field = { }
             transform_field['name'] = transform.name
             transform_field['id'] = transform.id

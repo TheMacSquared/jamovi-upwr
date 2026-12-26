@@ -96,6 +96,11 @@ function loadModule(name: string): Promise<ModuleDefinition | null> {
             })
             .catch(() => null);
         modules.set(name, module);
+        // a failure may be passing, so the next call tries again
+        module.then((definition) => {
+            if (definition === null)
+                modules.delete(name);
+        });
     }
     return module;
 }
@@ -173,6 +178,18 @@ export async function findDataset(instance: Instance): Promise<FoundDataset | nu
     // another file may have been opened in the meantime
     return await matchPathOrTitle(instance)
         ?? matchVariables(importNames(instance), candidates);
+}
+
+// findDataset for something that is kept up to date: resolves to undefined when
+// it was called again in the meantime, as an earlier answer can arrive later
+// than the current one.
+export function datasetFinder(instance: Instance): () => Promise<FoundDataset | null | undefined> {
+    let latest = 0;
+    return async () => {
+        const call = ++latest;
+        const found = await findDataset(instance);
+        return call === latest ? found : undefined;
+    };
 }
 
 export function datasetReferences(found: FoundDataset | null): IReference[] {

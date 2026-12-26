@@ -5,9 +5,64 @@ import re
 from ..i18n import _
 
 
+class _Name(str):
+    """jUPWR: a chunk written in backticks, always the name of a column"""
+
+
 class Parser:
 
+    # jUPWR: a name in backticks, or text in quotes (read literally up to the
+    # closing quote); whichever opens first counts, so an apostrophe inside
+    # backticks does not start a text
+    QUOTED = re.compile(r'`[^`]*`|"[^"]*"|\'[^\']*\'')
+
+    _NAMES = re.compile(QUOTED.pattern + r'|[^\s~!@#$%^&*()+=\-\[\]{};,<>?/\\"\'`]+')
+    _WHITESPACE = re.compile(QUOTED.pattern + r'|\s+')
+    _PLAIN_NAME = re.compile(r'[A-Za-z_][A-Za-z0-9_.]*')
+    _RESERVED = ('and', 'or', 'not', 'NA')
+
     _SPECIAL_CHARS = ' ~!@#$%^&*()+=-[]{};,<>?/\\'
+
+    @staticmethod
+    def collapse_whitespace(formula):
+        # jUPWR: runs of spaces, except in names and in text, where they are
+        # part of what is being referred to ("M  K" matched nothing before)
+        def collapse(match):
+            chunk = match.group(0)
+            if chunk[0] == '`':
+                return chunk
+            elif chunk[0] in '"\'':
+                return re.sub(r'[\r\n]+', ' ', chunk)
+            return ' '
+        return Parser._WHITESPACE.sub(collapse, formula)
+
+    @staticmethod
+    def rename_column(formula, old_name, new_name):
+        # jUPWR: the formula with references to a column renamed. A name the
+        # formula could not refer to afterwards leaves it as it was.
+        if new_name == 'NA' or '`' in new_name:
+            return formula
+
+        if Parser._PLAIN_NAME.fullmatch(new_name) and new_name not in Parser._RESERVED:
+            replacement = new_name
+        else:
+            replacement = '`' + new_name + '`'
+
+        def rename(match):
+            chunk = match.group(0)
+            if chunk[0] == '`':
+                name = chunk[1:-1]
+            elif chunk[0] in '"\'' or chunk in Parser._RESERVED:
+                return chunk
+            elif formula[:match.start()].endswith('$'):  # $source
+                return chunk
+            elif formula[match.end():].lstrip().startswith('('):  # a function
+                return chunk
+            else:
+                name = chunk
+            return replacement if name == old_name else chunk
+
+        return Parser._NAMES.sub(rename, formula)
 
     @staticmethod
     def parse(str):
@@ -35,6 +90,9 @@ class Parser:
     def escape_chunk(chunk):
         if len(chunk) == 0:
             return chunk
+        elif isinstance(chunk, _Name):
+            # jUPWR: so that a column can be called "or", or "2024"
+            return Parser._encode_name(chunk)
         elif chunk == '^':
             return '**'
         elif chunk == 'and':
@@ -50,7 +108,11 @@ class Parser:
         elif re.match(r'^[0-9]*\.?[0-9]+$', chunk):
             return chunk
         else:
-            return '_' + base64.b16encode(chunk.encode('utf-8')).decode('utf-8')
+            return Parser._encode_name(chunk)
+
+    @staticmethod
+    def _encode_name(name):
+        return '_' + base64.b16encode(name.encode('utf-8')).decode('utf-8')
 
     @staticmethod
     def unescape_chunk(chunk):
@@ -90,7 +152,7 @@ class Parser:
                 ec = str[e]
                 if ec == q:
                     if q == '`':
-                        term = ''.join(str[s + 1:e])
+                        term = _Name(''.join(str[s + 1:e]))
                     else:
                         # jUPWR: the text between the quotes is taken
                         # literally; a backslash was read as a Python escape

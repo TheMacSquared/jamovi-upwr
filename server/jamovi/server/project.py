@@ -31,6 +31,7 @@ class Project:
     _results_language: str
     _is_edited: bool
     _is_blank: bool
+    _edit_count: int
     file_sync: HttpSync | None
 
     def __init__(self, instance: Instance):
@@ -44,6 +45,7 @@ class Project:
         self._results_language = ''
         self._is_edited = False
         self._is_blank = False
+        self._edit_count = 0
         self.file_sync = None
 
     @property
@@ -181,9 +183,22 @@ class Project:
     @is_edited.setter
     def is_edited(self, edited: bool):
         self._is_edited = edited
-        if not edited:
+        if edited:
+            self.touch()
+        else:
             for dataset in self._datasets.values():
                 dataset.is_edited = False
+
+    def touch(self):
+        """jUPWR: note that the content has changed, also where that alone
+        does not call for a save (results which have been recalculated)."""
+        self._edit_count += 1
+
+    @property
+    def revision(self) -> tuple:
+        """jUPWR: differs whenever the content has changed in between."""
+        return (self._edit_count,
+                tuple((id, ds.edit_count) for id, ds in self._datasets.items()))
 
     @property
     def is_blank(self) -> bool:

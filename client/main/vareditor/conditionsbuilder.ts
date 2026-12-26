@@ -85,7 +85,7 @@ export function badQuotes(value: string): boolean {
 }
 
 function quoteName(name: string): string {
-    if (/^[A-Za-z_][A-Za-z0-9_.]*$/.test(name))
+    if (/^[A-Za-z_][A-Za-z0-9_.]*$/.test(name) && ! ['and', 'or', 'not'].includes(name))
         return name;
     return '`' + name + '`';
 }
@@ -415,6 +415,7 @@ export class ConditionsBuilder extends HTMLElement {
     lastRepresentable = true;
     decSymbol: () => string;
     lastDecSymbol = '.';
+    owner: string | null = null;
     // called whenever validationMessage() may have changed
     onValidity: () => void = () => {};
 
@@ -455,6 +456,14 @@ export class ConditionsBuilder extends HTMLElement {
 
     _columnNames(): string[] {
         return this.columns().map(c => c.name);
+    }
+
+    // which variable the rules belong to. Another one with the same formula
+    // (none yet, most often) is not to inherit rows that were never finished.
+    setOwner(owner: string) {
+        if (owner !== this.owner)
+            this.lastFormula = null;
+        this.owner = owner;
     }
 
     // load a formula; returns false when it could not be represented as rows
