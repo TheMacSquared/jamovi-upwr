@@ -8,6 +8,7 @@ import Quill from 'quill';
 import hljs from 'highlight.js';
 
 const Parchment = Quill.import('parchment');
+const Delta = Quill.import('delta');
 const TextBlot = Quill.import('blots/text');
 
 import { QuillDeltaToHtmlConverter } from 'quill-delta-to-html';
@@ -680,6 +681,23 @@ class Annotation extends HTMLElement implements IAnnotation {
         }
     }
 
+    // content is the clipboard, as read by the host (see textPaste in
+    // main/results.ts). this replaces the selection as quill's own paste
+    // handler would (see onPaste in quill/modules/clipboard.js)
+    paste(content: { text: string, html: string }) {
+        if ( ! content || ! (content.html || content.text))
+            return;
+        const range = this.editor.getSelection(true);
+        let pasted;
+        if (content.html)
+            pasted = this.editor.clipboard.convert(content.html);
+        else
+            pasted = new Delta().insert(content.text);
+        const delta = new Delta().retain(range.index).concat(pasted).delete(range.length);
+        this.editor.updateContents(delta, 'user');
+        this.editor.setSelection(range.index + pasted.length(), 0, 'user');
+    }
+
     getHTML() {
 
         if (this.isEmpty())
@@ -701,7 +719,15 @@ class Annotation extends HTMLElement implements IAnnotation {
             this.cancelBlur();
             return;
         }
-            
+
+        if (action.type === 'release') {
+            // whatever held up the blur is done: finish it, unless the
+            // focus has come back
+            if ( ! this.editor.hasFocus())
+                this._blur(null);
+            return;
+        }
+
         this.editor.focus();
         if (this.lastSelection)
             this.editor.setSelection(this.lastSelection.index, this.lastSelection.length);
@@ -712,7 +738,7 @@ class Annotation extends HTMLElement implements IAnnotation {
                 document.execCommand("copy");
             break;
             case 'paste':
-                document.execCommand("paste");
+                this.paste(action.value);
             break;
             case 'cut':
                 document.execCommand("cut");

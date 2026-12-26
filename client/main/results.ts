@@ -3,6 +3,7 @@
 import ActionHub from './actionhub';
 
 import ResultsPanel from './resultspanel';
+import host from './host';
 import { keyTips } from '../common/interactionmanager';
 import jamoviIcon from '../common/icon';
 import Instance from './instance';
@@ -54,7 +55,28 @@ export class ResultsView extends HTMLElement {
         ActionHub.get('textUndo').on('request', (source) => this.selectedView.annotationAction({ type: 'undo', name: '', value: '' }));
         ActionHub.get('textRedo').on('request', (source) => this.selectedView.annotationAction({ type: 'redo', name: '', value: '' }));
         ActionHub.get('textCopy').on('request', (source) => this.selectedView.annotationAction({ type: 'copy', name: '', value: '' }));
-        ActionHub.get('textPaste').on('request', (source) => this.selectedView.annotationAction({ type: 'paste', name: '', value: '' }));
+        ActionHub.get('textPaste').on('request', async (source) => {
+            // the results iframe can't read the clipboard itself (execCommand
+            // 'paste' is refused by browsers, and by electron as of 33), so
+            // it's read here and handed in with the action
+            const content = host.pasteFromClipboard();
+            if (content === null)
+                return;
+            // the browser may ask before it gives up the clipboard, so the
+            // annotation is kept from finishing its blur in the meantime (as
+            // for the colour pickers)
+            this.selectedView.annotationAction({ type: 'authentication', name: 'textPaste', value: '' });
+            let value = null;
+            try {
+                value = await content;
+            }
+            catch (e) {
+                // clipboard access not allowed
+                console.log(e);
+            }
+            // sent even without content, so that the annotation gets its focus back
+            this.selectedView.annotationAction({ type: 'paste', name: '', value });
+        });
         ActionHub.get('textCut').on('request', (source) => this.selectedView.annotationAction({ type: 'cut', name: '', value: '' }));
 
         ActionHub.get('textBold').on('request', (source) => this.selectedView.annotationAction({ type: 'format', name: 'bold', value: ! source.value }));
@@ -69,6 +91,11 @@ export class ResultsView extends HTMLElement {
             else
                 this.selectedView.annotationAction({ type: 'format', name: 'color', value: source.name === 'tcReset' ? '' : source.title });
         });
+        // opening a colour picker holds the annotation's blur (authentication,
+        // above); closing it lets go, which finishes the blur unless the
+        // annotation has its focus back (a colour was chosen)
+        ActionHub.get('textColor').on('menuHidden', () => this.selectedView.annotationAction({ type: 'release', name: 'textColor', value: '' }));
+        ActionHub.get('textBackColor').on('menuHidden', () => this.selectedView.annotationAction({ type: 'release', name: 'textBackColor', value: '' }));
         ActionHub.get('textBackColor').on('request', (source) => {
             if (source.name === 'textBackColor')
                 this.selectedView.annotationAction({ type: 'authentication', name: 'textBackColor', value: '' });

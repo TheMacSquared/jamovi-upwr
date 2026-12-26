@@ -30,7 +30,6 @@ Table <- R6::R6Class('Table',
         .rowSelect='',
         .sortSelect='',
         .footnotes=NA,
-        .footnotesUpdated=FALSE,
         .notes=NA,
         deep_clone=function(name, value) {
             if (name == '.columns') {
@@ -41,9 +40,10 @@ Table <- R6::R6Class('Table',
             }
             value
         },
+        # collects the footnotes from the cells, and numbers them. this is
+        # done afresh each time, as the cells (and the visibility of their
+        # columns) can change without the table knowing
         .updateFootnotes=function() {
-            if (private$.footnotesUpdated)
-                return()
 
             private$.footnotes <- character()
 
@@ -64,8 +64,6 @@ Table <- R6::R6Class('Table',
                     cell$sups <- indices
                 }
             }
-
-            private$.footnotesUpdated <- TRUE
         }),
     active=list(
         names=function() private$.rowNames,
@@ -285,6 +283,7 @@ Table <- R6::R6Class('Table',
         },
         deleteRows=function() {
             private$.rowKeys <- list()
+            private$.rowNames <- character()
             for (column in private$.columns)
                 column$clear()
             private$.rowCount <- 0
@@ -368,7 +367,7 @@ Table <- R6::R6Class('Table',
 
             private$.rowKeys[length(private$.rowKeys)+1] <- list(rowKey)  # allow NULL
             private$.rowCount <- private$.rowCount + 1
-            private$.rowNames <- sapply(private$.rowKeys, toJSON, USE.NAMES=FALSE)
+            private$.rowNames[length(private$.rowNames)+1] <- toJSON(rowKey)
 
             valueNames <- names(values)
 
@@ -479,7 +478,6 @@ Table <- R6::R6Class('Table',
             values
         },
         addFootnote=function(col, note, rowNo=NA, rowKey=NULL) {
-            private$.footnotesUpdated <- FALSE
             self$getCell(col=col, rowNo=rowNo, rowKey=rowKey)$addFootnote(note)
         },
         addSymbol=function(col, symbol, rowNo=NA, rowKey=NULL) {
@@ -632,8 +630,6 @@ Table <- R6::R6Class('Table',
                 paragraph <- paste(lines, collapse='\n')
                 pieces <- c(pieces, paragraph, '\n')
             }
-
-            private$.updateFootnotes()
 
             for (i in seq_along(private$.footnotes)) {
 

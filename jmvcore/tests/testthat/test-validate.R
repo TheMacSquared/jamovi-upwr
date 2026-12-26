@@ -12,6 +12,15 @@ testthat::test_that('asFormula supports additional allowed functions per call', 
     testthat::expect_silent(jmvcore:::asFormula("y ~ identity(x)", additional_allowed_functions = "identity"))
 })
 
+testthat::test_that('asFormula validates strings before evaluating them', {
+
+    for (template in c("(file.create('%s'))", "{file.create('%s')}")) {
+        path <- tempfile()
+        testthat::expect_error(jmvcore::asFormula(sprintf(template, path)), "Security violation")
+        testthat::expect_false(file.exists(path))
+    }
+})
+
 testthat::test_that('validateSafeFormula accepts safe formulas', {
 
     # Basic formula syntax
@@ -40,6 +49,11 @@ testthat::test_that('validateSafeFormula accepts safe formulas', {
     testthat::expect_silent(validateSafeFormula("y ~ ns(x, df=3) + bs(x, df=3)"))
     testthat::expect_silent(validateSafeFormula("y ~ mean(x) + sd(z) + var(w) + median(v)"))
     testthat::expect_silent(validateSafeFormula("y ~ min(x) + max(z) + sum(w) + length(v)"))
+
+    # Distribution functions
+    testthat::expect_silent(validateSafeFormula("plogis(y) ~ x"))
+    testthat::expect_silent(validateSafeFormula("y ~ qlogis(x) + dlogis(z)"))
+    testthat::expect_silent(validateSafeFormula("y ~ pnorm(x) + qnorm(z) + dnorm(w)"))
 
     # Type coercions
     testthat::expect_silent(validateSafeFormula("y ~ as.numeric(x) + as.integer(z)"))
