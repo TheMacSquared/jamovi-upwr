@@ -328,7 +328,8 @@ export abstract class View<M extends Model<T> = any, T extends ElementModel = In
                     { name: 'export', label: `${_('Export')}...` },
                     { name: 'exportTransparent', label: 'Eksportuj bez tła...' },
                 ] },
-                { name: 'resize', label: _('Set size') },
+                // a drawing by a module's own script has no size to set
+                ...(this.getResizeTarget() !== null ? [ { name: 'resize', label: _('Set size') } ] : [ ]),
                 { name: 'addNote', label: _('Add Note') },
             ];
 

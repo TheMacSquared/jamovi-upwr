@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, afterEach } from 'vitest';
-import { findDataset, matchVariables } from '../datasetdocs';
+import { datasetFinder, findDataset, matchVariables } from '../datasetdocs';
 
 const citation = { type: 'article', author: 'A', year: 2000, title: 'T', publisher: 'P' };
 
@@ -61,5 +61,30 @@ describe('findDataset', () => {
         expect(original?.ownFile).toBeUndefined();
 
         expect(await findDataset(instance('/home/me/inne.omv', 'inne', [ 'x', 'y', 'z' ]))).toBeNull();
+    });
+
+    it('asks again after a failure', async () => {
+        // a module of its own, as definitions are kept for the whole session
+        const file = instance('/x/modules/jProba/data/proba.csv', 'proba', [ ]);
+        const definition = { ...dataset('proba', letters(3)).dataset };
+        const module = JSON.stringify({ datasets: [ definition ] });
+        const fetch = vi.fn(async () => new Response('', { status: 503 }));
+        vi.stubGlobal('fetch', fetch);
+        expect(await findDataset(file)).toBeNull();
+        fetch.mockImplementation(async () => new Response(module));
+        expect((await findDataset(file))?.dataset.name).toBe('proba');
+        await findDataset(file);
+        expect(fetch).toHaveBeenCalledTimes(2);
+    });
+
+    it('drops an answer overtaken by a later question', async () => {
+        const answers: ((response: Response) => void)[] = [ ];
+        vi.stubGlobal('fetch', vi.fn(() => new Promise(resolve => answers.push(resolve))));
+        const find = datasetFinder(instance('/x/modules/jWolny/data/a.csv', 'a', [ ]));
+        const first = find();
+        const second = find();
+        answers.forEach(answer => answer(new Response('{}')));
+        expect(await first).toBeUndefined();
+        expect(await second).toBeNull();
     });
 });

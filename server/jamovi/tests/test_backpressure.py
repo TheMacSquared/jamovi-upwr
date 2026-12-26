@@ -70,6 +70,33 @@ async def test_overflow_closes_connection_instead_of_dropping_critical_replies(l
 
 
 @pytest.mark.asyncio
+async def test_message_above_the_limit_is_sent_and_does_not_block_others():
+    gate = asyncio.Event()
+    sent = []
+
+    async def send(data):
+        await gate.wait()
+        sent.append(data)
+
+    ws = SimpleNamespace(send_bytes=send, close=AsyncMock())
+    queue = WebSocketQueue(ws, 10, 5, 1)
+    queue.send(b'large message')
+    queue.send(b'abc')
+    assert not queue.failed
+    gate.set()
+    await until(lambda: len(sent) == 2)
+    assert sent == [b'large message', b'abc']
+    assert queue._bytes == 0 and queue._oversized is None
+
+    # memory stays bounded: only one of them at a time
+    gate.clear()
+    queue.send(b'large message')
+    queue.send(b'another large message')
+    assert queue.failed
+    await queue.wait_closed()
+
+
+@pytest.mark.asyncio
 @pytest.mark.parametrize('failure', ['timeout', 'error'])
 async def test_slow_or_broken_socket_has_one_bounded_writer_and_is_closed(failure):
     async def send(data):

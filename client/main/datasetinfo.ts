@@ -3,11 +3,12 @@
 import ActionHub from './actionhub';
 import { h, url } from '../common/htmlelementcreator';
 import type Instance from './instance';
-import { findDataset, type DatasetDefinition } from './datasetdocs';
+import { datasetFinder, type DatasetDefinition } from './datasetdocs';
 import { APP_NAME } from '../common/jupwr';
 
 class DatasetInfo extends HTMLElement {
     private instance: Instance;
+    private findDataset: ReturnType<typeof datasetFinder>;
     private activeDataset: DatasetDefinition | null = null;
     private closeButton: HTMLButtonElement;
     private content: HTMLElement;
@@ -16,6 +17,7 @@ class DatasetInfo extends HTMLElement {
     constructor(instance: Instance) {
         super();
         this.instance = instance;
+        this.findDataset = datasetFinder(instance);
         this.classList.add('jmv-dataset-info');
         this.setAttribute('role', 'dialog');
         this.setAttribute('aria-modal', 'false');
@@ -54,7 +56,9 @@ class DatasetInfo extends HTMLElement {
     }
 
     private async updateForDataset() {
-        const found = await findDataset(this.instance);
+        const found = await this.findDataset();
+        if (found === undefined)
+            return;
         if (found !== null) {
             this.activeDataset = found.dataset;
             this.render(found.dataset);

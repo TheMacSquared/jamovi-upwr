@@ -140,6 +140,7 @@ class Instance:
         self._last_recovered = now
         self._last_recovery_attempt = 0
         self._recovery_file = None
+        self._recovered_revision = None  # jUPWR: what the recovery copy holds
         self._edit_started: float | None = None
 
         self._project.analyses.add_results_changed_listener(self._on_results)
@@ -455,10 +456,12 @@ class Instance:
                     analysis.notify_changes([])
 
     def _on_results(self, analysis):
+        self._project.touch()
         if self._coms is not None:
             self._coms.send(analysis.results, self._instance_id, complete=analysis.complete)
 
     def _on_output_received(self, analysis, outputs):
+        self._project.touch()
 
         def gen_output_column_name(desired_name):
             name = desired_name
@@ -863,6 +866,7 @@ class Instance:
         # left in place, copies piled up (shared computers in teaching rooms)
         path = self._recovery_file
         self._recovery_file = None
+        self._recovered_revision = None
         if path is None:
             return
         try:
@@ -883,6 +887,13 @@ class Instance:
             return
         self._recovering = True
         self._last_recovery_attempt = monotonic()
+        # taken before the copy is made, so that an edit made meanwhile counts
+        revision = self._project.revision
+        if (revision == self._recovered_revision and self._recovery_file is not None
+                and os.path.isfile(self._recovery_file)):
+            # jUPWR: the copy is up to date, no need to write it again
+            self._recovering = False
+            return
         try:
             os.makedirs(self.recovery_directory(), exist_ok=True)
             if self._recovery_file is None:
@@ -892,6 +903,7 @@ class Instance:
             async for _ in self._on_save_everything(self._recovery_file, None, True):
                 pass
             self._last_recovered = monotonic()
+            self._recovered_revision = revision
         finally:
             self._recovering = False
 
@@ -1472,6 +1484,7 @@ class Instance:
         elif request.perform == jcoms.AnalysisRequest.Perform.Value('DELETE') and request.analysisId == 0:  # request to delete all analyses
             # delete all analyses
             self._project.analyses.remove_all()
+            self._project.touch()
 
             header = self._project.analyses.create_annotation(0)
             header.results.index = 1

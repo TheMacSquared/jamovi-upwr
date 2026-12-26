@@ -7,7 +7,7 @@
 
 import { h } from '../common/htmlelementcreator';
 import ActionHub from './actionhub';
-import { findDataset } from './datasetdocs';
+import { datasetFinder } from './datasetdocs';
 import type Instance from './instance';
 import type { DataSetModel } from './dataset';
 
@@ -52,8 +52,11 @@ export function setupCardHeaders(instance: Instance, dataSetModel: DataSetModel,
         $dataInfo.textContent = `${ title ? title + ' · ' : '' }${ rows } × ${ columns } · filtry ${ dataSetModel.filterCount(true) }`;
     };
 
+    const findDataset = datasetFinder(instance);
     const updateDataset = async () => {
-        const found = await findDataset(instance);
+        const found = await findDataset();
+        if (found === undefined)
+            return;
         datasetName = found !== null && ! found.ownFile ? found.dataset.name : '';
         update();
     };

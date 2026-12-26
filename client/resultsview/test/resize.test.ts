@@ -212,6 +212,14 @@ describe('result resize adapters', () => {
         expect(document.querySelector('dialog')).toBeNull();
     });
 
+    it('offers Set size only for an element that has a size to set', () => {
+        const names = (view: any) => view._menuOptions().map((option: any) => option.name);
+        const view = imageView();
+        expect(names(view)).toContain('resize');
+        vi.spyOn(view, 'getResizeTarget').mockReturnValue(null as any);
+        expect(names(view)).not.toContain('resize');
+    });
+
     it('suppresses scroll-into-view during and shortly after a manual resize', () => {
         vi.useFakeTimers();
         try {
@@ -221,8 +229,15 @@ describe('result resize adapters', () => {
             const view = imageView();
             view.imagePointerDown();
             expect(isManualImageResize()).toBe(true);
+            // a click which has not changed the size
             view.applyScaleValues();
             expect(manualImageResize.active).toBe(false);
+            expect(isManualImageResize()).toBe(false);
+            // a resize, also when another plot hears of the release first
+            view.imagePointerDown();
+            view.updating = true;
+            imageView().applyScaleValues();
+            view.applyScaleValues();
             expect(isManualImageResize()).toBe(true);
             vi.advanceTimersByTime(2000);
             expect(isManualImageResize()).toBe(false);

@@ -250,11 +250,60 @@ async def test_failed_recovery_keeps_last_good_copy(instance, tmp_path, monkeypa
         raise OSError('disk full')
 
     monkeypatch.setattr(formatio.omv, 'write', fail)
+    instance.project.is_edited = True
     with pytest.raises(OSError):
         await instance.recover()
     assert copy.read_bytes() == before
     assert instance.project.is_edited and instance.project.path == ''
     assert not instance._recovering
+
+
+@pytest.mark.asyncio
+async def test_recovery_copy_is_written_only_after_a_change(instance, tmp_path, monkeypatch):
+    monkeypatch.setitem(conf.config_values, 'recovery_path', str(tmp_path / 'recovery'))
+    await edited_document(instance)
+    writes = []
+    real_write = formatio.omv.write
+
+    def write(*args, **kwargs):
+        writes.append(1)
+        real_write(*args, **kwargs)
+
+    monkeypatch.setattr(formatio.omv, 'write', write)
+    await instance.recover()
+    await instance.recover()
+    assert len(writes) == 1
+
+    # an edit of the data, new results, and a copy which has gone missing
+    instance.project.get_dataset().is_edited = True
+    await instance.recover()
+    assert len(writes) == 2
+    instance.project.touch()
+    await instance.recover()
+    assert len(writes) == 3
+    Path(instance._recovery_file).unlink()
+    await instance.recover()
+    assert len(writes) == 4 and Path(instance._recovery_file).is_file()
+
+
+@pytest.mark.asyncio
+async def test_edit_made_while_the_copy_is_written_calls_for_another(instance, tmp_path, monkeypatch):
+    monkeypatch.setitem(conf.config_values, 'recovery_path', str(tmp_path / 'recovery'))
+    await edited_document(instance)
+    writes = []
+    real_write = formatio.omv.write
+
+    def write(*args, **kwargs):
+        if not writes:
+            instance.project.is_edited = True
+        writes.append(1)
+        real_write(*args, **kwargs)
+
+    monkeypatch.setattr(formatio.omv, 'write', write)
+    await instance.recover()
+    await instance.recover()
+    await instance.recover()
+    assert len(writes) == 2
 
 
 @pytest.mark.asyncio
