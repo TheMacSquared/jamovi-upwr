@@ -3,6 +3,7 @@
 import ActionHub from './actionhub';
 
 import ResultsPanel from './resultspanel';
+import host from './host';
 import { keyTips } from '../common/interactionmanager';
 import jamoviIcon from '../common/icon';
 import Instance from './instance';
