@@ -21,6 +21,18 @@ testthat::test_that('asFormula validates strings before evaluating them', {
     }
 })
 
+testthat::test_that('validateSafeFormula rejects calls to unnamed functions', {
+
+    for (fmla in c("y ~ (file.create)('x')", "y ~ I((file.create)('x'))",
+                   "y ~ x + ((system))('x')", "y ~ (function(x) 1)(2)",
+                   "y ~ log(x)(2)")) {
+        testthat::expect_error(validateSafeFormula(stats::as.formula(fmla)), "Security violation")
+        testthat::expect_error(jmvcore::asFormula(fmla), "Security violation")
+    }
+
+    testthat::expect_silent(validateSafeFormula(y ~ stats::poly(x, 2) + (a + b)^2 + z[1, ]))
+})
+
 testthat::test_that('validateSafeFormula accepts safe formulas', {
 
     # Basic formula syntax
